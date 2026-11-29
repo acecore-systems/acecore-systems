@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import vm from "node:vm";
+import { load } from "cheerio/slim";
 
 const source = await readFile(
   new URL("../public/admin/init.js", import.meta.url),
@@ -116,6 +117,20 @@ test("未知codeと過大JSON本文は共通案内に制限する", async () => 
     assert.equal(status.textContent.includes("server detail"), false);
     assert.deepEqual(cmsCalls, []);
   }
+});
+
+test("ログアウト完了画面からAcecore Accountの管理画面に戻れる", async () => {
+  const assets = new URL("../public/", import.meta.url);
+  const config = await readFile(new URL("admin/config.yml", assets), "utf8");
+  const redirect = config.match(/^logout_redirect_url: (\S+)$/m)?.[1];
+  assert.equal(redirect, "/admin/signed-out/");
+  const page = await readFile(
+    new URL(`.${redirect}index.html`, assets),
+    "utf8",
+  );
+  const $ = load(page);
+  assert.match($('main a[href="/admin/"]').text(), /Acecore Account/);
+  assert.equal($("form, input, script").length, 0);
 });
 
 test("CMS初期化成功時は既存main設定で開始する", async () => {

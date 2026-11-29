@@ -1,3 +1,16 @@
+.cms-signed-out {
+  display: grid;
+  min-height: 100svh;
+  margin: 0;
+  place-items: center;
+  color: #20252b;
+  font-family: system-ui, sans-serif;
+}
+
+.cms-signed-out main {
+  padding: 1.5rem;
+}
+
 .cms-publish-notice {
   position: fixed;
   right: 1rem;
