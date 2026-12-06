@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createPendingContentState } from "./pending-content.mjs";
+import { createTranslationBaseline } from "./translation-baseline.mjs";
 import { pendingSourceOverrides } from "./stage-seo-translation.mjs";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -94,13 +95,21 @@ export function createTranslationState(root, previousState) {
     }
   }
   const pendingContent = createPendingContentState(root, previousState);
+  const options = {
+    excludedInsightSlugs: Object.keys(pendingInsights),
+    sourceOverrides: pendingSourceOverrides(root),
+  };
+  const sourceHash = calculateTranslationSourceHash(root, options);
   return {
     ...(Object.keys(pendingContent).length > 0 ? { pendingContent } : {}),
-    sourceHash: calculateTranslationSourceHash(root, {
-      excludedInsightSlugs: Object.keys(pendingInsights),
-      sourceOverrides: pendingSourceOverrides(root),
-    }),
+    sourceHash,
     locales: translatedLocales,
+    translationBaseline: createTranslationBaseline(
+      root,
+      sourceHash,
+      pendingInsights,
+      options.sourceOverrides,
+    ),
     ...(Object.keys(pendingInsights).length > 0 ? { pendingInsights } : {}),
   };
 }

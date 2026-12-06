@@ -18,6 +18,10 @@ import {
 import { contactFormCopy } from "../src/i18n/contact-form.ts";
 import { ui } from "../src/i18n/ui.ts";
 import { calculateTranslationSourceHash } from "./i18n-source-hash.mjs";
+import {
+  canKeepPendingTranslations,
+  pendingArticleRevisions,
+} from "./translation-baseline.mjs";
 import { validatePendingInsights } from "./pending-insights.mjs";
 import { withoutInlineCode } from "./inline-code-prose.mjs";
 
@@ -460,6 +464,9 @@ function validateSourceTranslations({
     calculateTranslationSourceHash(root, {
       excludedInsightSlugs: Object.keys(pendingInsights),
     });
+  const pendingArticles = translationStateCurrent
+    ? new Map()
+    : pendingArticleRevisions(root, state, pendingInsights);
   pendingContent = validatePendingContent(root, state);
   const localesToValidate = onlyLocale ? [onlyLocale] : translatedLocales;
   const sourceTree = readSourceTree(sourceFiles);
@@ -536,7 +543,13 @@ function validateSourceTranslations({
       const translated = read(translatedPath);
       const source = translationStateCurrent
         ? read(sourcePath)
-        : translationBaseline(root, sourcePath, locale, translated);
+        : translationBaseline(
+            root,
+            sourcePath,
+            locale,
+            translated,
+            pendingArticles.has(sourcePath),
+          );
       const sourceFrontmatter = getFrontmatter(source);
       const translatedFrontmatter = getFrontmatter(translated);
 
@@ -548,9 +561,14 @@ function validateSourceTranslations({
         );
       }
       for (const field of ["date", "lastUpdated"]) {
+        const pending = pendingArticles.get(sourcePath);
+        const expected =
+          field === "lastUpdated" && pending
+            ? pending.lastUpdated
+            : getScalar(sourceFrontmatter, field);
         assert.equal(
           getScalar(translatedFrontmatter, field),
-          getScalar(sourceFrontmatter, field),
+          expected,
           `${translatedPath}: ${field} differs from Japanese source`,
         );
       }
@@ -631,16 +649,17 @@ function validateSourceTranslations({
   const sourceHash = calculateTranslationSourceHash(root, {
     excludedInsightSlugs: Object.keys(pendingInsights),
   });
-  assert.equal(
-    state.sourceHash === sourceHash ||
-      state.sourceHash ===
-        calculateTranslationSourceHash(root, {
-          excludedInsightSlugs: Object.keys(pendingInsights),
-          sourceOverrides: pendingSourceOverrides(root),
-        }),
-    true,
-    "translation-state sourceHash is stale without an exact pending revision",
-  );
+  if (state.sourceHash !== sourceHash) {
+    const options = {
+      excludedInsightSlugs: Object.keys(pendingInsights),
+      sourceOverrides: pendingSourceOverrides(root, pendingArticles),
+    };
+    assert.ok(
+      state.sourceHash === calculateTranslationSourceHash(root, options) ||
+        canKeepPendingTranslations(root, state, pendingArticles),
+      "translation-state sourceHash is stale without an exact pending revision",
+    );
+  }
   assert.deepEqual(
     [...state.locales].sort(),
     [...translatedLocales].sort(),

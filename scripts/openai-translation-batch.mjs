@@ -20,6 +20,12 @@ import {
 } from "./translation-protected-text.mjs";
 
 import { getPendingContentSourcePaths } from "./pending-content.mjs";
+import {
+  pendingArticleRevisions,
+  pendingFixedRevisionPaths,
+} from "./translation-baseline.mjs";
+import { validatePendingInsights } from "./pending-insights.mjs";
+import { pendingSourceOverrides } from "./stage-seo-translation.mjs";
 
 const API_BASE_URL = "https://api.openai.com/v1";
 const BATCH_ENDPOINT = "/v1/responses";
@@ -612,6 +618,27 @@ async function closeStalePullRequests(currentSourceHash) {
   return pulls;
 }
 
+export function pendingTranslationSourcePaths(root, state) {
+  const pendingInsights = validatePendingInsights(root, state);
+  const pendingArticles = pendingArticleRevisions(root, state, pendingInsights);
+  return [
+    ...new Set([
+      ...getPendingContentSourcePaths(state),
+      ...pendingFixedRevisionPaths(root, state),
+      ...pendingArticles.keys(),
+      ...pendingSourceOverrides(root, pendingArticles).keys(),
+      ...Object.keys(pendingInsights).map(
+        (slug) => `src/content/insights/${slug}.md`,
+      ),
+    ]),
+  ].sort();
+}
+
+function localesAwaitingTranslation(path, state) {
+  const slug = path.match(/^src\/content\/insights\/([^/]+)\.md$/u)?.[1];
+  return (slug && state.pendingInsights?.[slug]?.locales) || translatedLocales;
+}
+
 export async function submitBatch(options) {
   const eventBase = options.base ?? process.env.GITHUB_EVENT_BEFORE ?? null;
   const base = eventBase === ZERO_SHA ? null : eventBase;
@@ -621,7 +648,7 @@ export async function submitBatch(options) {
   const sourcePaths = [
     ...new Set([
       ...listChangedSourcePaths(base, options.head),
-      ...getPendingContentSourcePaths(state),
+      ...pendingTranslationSourcePaths(process.cwd(), state),
     ]),
   ].sort();
   if (sourcePaths.length === 0) {
@@ -652,7 +679,7 @@ export async function submitBatch(options) {
     const source = insight
       ? readFileSync(sourcePath, "utf8")
       : getSourceValue(sourcePath);
-    for (const locale of translatedLocales) {
+    for (const locale of localesAwaitingTranslation(sourcePath, state)) {
       const metadata = {
         version: 1,
         kind: insight
@@ -1659,6 +1686,29 @@ function writeCollectedOutputs({ batchId, hasChanges, bodyPath, processed }) {
   if (processed && batchId) writeOutput("marker_path", writeMarker(batchId));
 }
 
+export function assertPendingTranslationCoverage(
+  lines,
+  sourcePaths,
+  state = {},
+) {
+  if (!sourcePaths.length) return;
+  const included = new Set(
+    lines.map((line) => {
+      const { locale, sourcePath } = decodeMetadata(line.custom_id);
+      return `${sourcePath}:${locale}`;
+    }),
+  );
+  for (const path of sourcePaths) {
+    for (const locale of localesAwaitingTranslation(path, state)) {
+      if (!included.has(`${path}:${locale}`)) {
+        throw new Error(
+          `Pending source missing from Batch result: ${path} (${locale})`,
+        );
+      }
+    }
+  }
+}
+
 export async function collectBatch(options) {
   const currentSourceHash = calculateTranslationSourceHash(process.cwd());
   const translationsCurrent = areTranslationsCurrent(currentSourceHash);
@@ -1798,7 +1848,20 @@ export async function collectBatch(options) {
         batch.metadata.retry_identities_hash,
       );
     }
-    hasChanges = applyBatchTranslations(outputLines, currentSourceHash);
+    const state = JSON.parse(
+      readFileSync("src/i18n/translation-state.json", "utf8"),
+    );
+    assertPendingTranslationCoverage(
+      outputLines,
+      pendingTranslationSourcePaths(process.cwd(), state),
+      state,
+    );
+    const translationsChanged = applyBatchTranslations(
+      outputLines,
+      currentSourceHash,
+    );
+    // Confirm a covered revision even when validated output preserves every existing word.
+    hasChanges = translationsChanged || !translationsCurrent;
   } catch (error) {
     const directory = process.env.RUNNER_TEMP ?? ".tmp";
     mkdirSync(directory, { recursive: true });
