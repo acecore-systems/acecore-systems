@@ -158,6 +158,23 @@ test("翻訳待ちから一部完成・全言語完成へ進むと、宣言とso
       mkdirSync(dirname(target), { recursive: true });
       cpSync(join(root, relativePath), target);
     }
+    cpSync(
+      join(root, "src/i18n/content"),
+      join(fixtureRoot, "src/i18n/content"),
+      {
+        recursive: true,
+      },
+    );
+    for (const locale of translatedLocales) {
+      const directory = `src/content/insights/${locale}`;
+      mkdirSync(join(fixtureRoot, directory), { recursive: true });
+      for (const publishedSlug of insightSlugs.filter(
+        (value) => value !== slug,
+      )) {
+        const path = `${directory}/${publishedSlug}.md`;
+        cpSync(join(root, path), join(fixtureRoot, path));
+      }
+    }
     const fullHash = calculateTranslationSourceHash(fixtureRoot);
     const initial = createTranslationState(fixtureRoot, pendingState);
     assert.equal(
@@ -233,7 +250,7 @@ test("新記事の待機宣言があっても、別の翻訳欠落はsource検�
     }
     writeFileSync(
       join(fixtureRoot, "src/i18n/translation-state.json"),
-      JSON.stringify(pendingState),
+      JSON.stringify(createTranslationState(fixtureRoot, pendingState)),
     );
     rmSync(
       join(

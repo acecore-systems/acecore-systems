@@ -52,19 +52,28 @@ export function loadPending(root) {
 
 // Only exact, unchanged translations may still be checked against the prior source.
 // Updated translations always undergo the ordinary current-source validation.
-export function translationBaseline(root, sourcePath, locale, translated) {
+export function translationBaseline(
+  root,
+  sourcePath,
+  locale,
+  translated,
+  verifiedArticleRevision = false,
+) {
+  const current = read(root, sourcePath);
   const entry = loadPending(root)[sourcePath];
+  if (verifiedArticleRevision && hashText(current) !== entry?.sourceHash)
+    return current;
   if (!entry || hashText(translated) !== entry.translations[locale])
-    return read(root, sourcePath);
+    return current;
   assert.equal(
-    hashText(read(root, sourcePath)),
+    hashText(current),
     entry.sourceHash,
     "pending SEO source changed",
   );
   return entry.previousSource;
 }
 
-export function pendingSourceOverrides(root) {
+export function pendingSourceOverrides(root, verifiedArticles = new Map()) {
   const overrides = new Map();
   for (const [path, entry] of Object.entries(loadPending(root))) {
     const unchanged = locales.every(
@@ -73,11 +82,10 @@ export function pendingSourceOverrides(root) {
         entry.translations[locale],
     );
     if (!unchanged) continue;
-    assert.equal(
-      hashText(read(root, path)),
-      entry.sourceHash,
-      "pending SEO source changed",
-    );
+    const currentHash = hashText(read(root, path));
+    if (currentHash !== entry.sourceHash && verifiedArticles.has(path))
+      continue;
+    assert.equal(currentHash, entry.sourceHash, "pending SEO source changed");
     overrides.set(path, entry.previousSource);
   }
   return overrides;
@@ -117,7 +125,14 @@ export function stageTranslation(root, source, baseSha) {
     );
     if (!stillPending) delete revisions[path];
   }
-  assert.ok(!revisions[source], "previous translation is still pending");
+  const previousRevision = revisions[source];
+  if (previousRevision) {
+    assert.equal(
+      hashText(previousSource),
+      previousRevision.sourceHash,
+      "previous translation is still pending at a different revision",
+    );
+  }
   const translations = {};
   for (const locale of locales) {
     const path = translationPath(source, locale);
@@ -129,12 +144,23 @@ export function stageTranslation(root, source, baseSha) {
     );
     translations[locale] = hashText(original);
   }
-  revisions[source] = {
-    sourceHash,
-    previousSource,
-    previousSourceHash: hashText(previousSource),
-    translations,
-  };
+  if (previousRevision) {
+    assert.deepEqual(
+      translations,
+      previousRevision.translations,
+      "previous translation no longer matches its protected baseline",
+    );
+  }
+  const translatedSource = previousRevision?.previousSource ?? previousSource;
+  const previousSourceHash = hashText(translatedSource);
+  if (sourceHash === previousSourceHash) delete revisions[source];
+  else
+    revisions[source] = {
+      sourceHash,
+      previousSource: translatedSource,
+      previousSourceHash,
+      translations,
+    };
   mkdirSync(dirname(join(root, pendingPath)), { recursive: true });
   writeFileSync(
     join(root, pendingPath),
