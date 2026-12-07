@@ -1,9 +1,6 @@
 ---
 title: "Astroブログを9言語対応にする方法 ― 翻訳・URL・hreflangの実装記録"
-description:
-  "Astroのブログを9言語化した実装記録です。prefixDefaultLocaleによるURL設計、翻訳ファイルの配置、未翻訳ロ\
-  ケールで記事URL・sitemap・hreflangを生成しない条件、Viewコンポーネントによる表示切替、OG画像・CMS・RSSの注意点を、2026年\
-  7月時点の構成と現行差分を分けて説明し、同じ構成を検討する際の判断材料を示します。"
+description: "Astroでブログを9言語化した実例をもとに、翻訳ファイルの配置と言語別URLの設計を解説します。翻訳済みの記事だけをサイトマップに載せ、hreflangで各言語版を結ぶ実装も紹介します。"
 date: 2026-03-25T10:00
 lastUpdated: "2026-11-17T00:00:00+09:00"
 author: gui
