@@ -24,6 +24,10 @@ import {
 } from "./translation-baseline.mjs";
 import { validatePendingInsights } from "./pending-insights.mjs";
 import { withoutInlineCode } from "./inline-code-prose.mjs";
+import { createLagReporter, resolveLagMode } from "./i18n-translation-lag.mjs";
+
+const lagMode = resolveLagMode(process.env);
+const lag = createLagReporter(lagMode);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const siteOrigin = "https://systems.acecore.net";
@@ -203,10 +207,12 @@ function isStableKey(key) {
 
 function assertProtectedTokens(source, translated, label) {
   for (const term of protectedTerms) {
-    assert.equal(
-      occurrences(translated, term),
-      occurrences(source, term),
-      `${label}: protected term changed: ${term}`,
+    lag.tolerate(() =>
+      assert.equal(
+        occurrences(translated, term),
+        occurrences(source, term),
+        `${label}: protected term changed: ${term}`,
+      ),
     );
   }
 
@@ -221,10 +227,12 @@ function assertProtectedTokens(source, translated, label) {
       `${label}: ${name} tokens changed`,
     );
   }
-  assert.deepEqual(
-    numericValues(translated),
-    numericValues(source),
-    `${label}: numeric values changed`,
+  lag.tolerate(() =>
+    assert.deepEqual(
+      numericValues(translated),
+      numericValues(source),
+      `${label}: numeric values changed`,
+    ),
   );
 }
 
@@ -255,6 +263,10 @@ function validateOverlayNode(
   }
 
   if (typeof source === "string") {
+    if (translated === undefined) {
+      lag.record(`${label}: translation missing`);
+      return;
+    }
     assert.equal(typeof translated, "string", `${label}: translation missing`);
     if (source.length > 0) {
       assert.notEqual(translated.trim(), "", `${label}: translation is empty`);
@@ -282,15 +294,22 @@ function validateOverlayNode(
   }
 
   if (Array.isArray(source)) {
+    if (translated === undefined) {
+      lag.record(`${label}: array missing`);
+      return;
+    }
     assert.equal(Array.isArray(translated), true, `${label}: array missing`);
-    assert.equal(
-      translated.length,
-      source.filter(
-        (_, index) =>
-          !pendingContent[`${pointer}/${index}`]?.locales.includes(locale),
-      ).length,
-      `${label}: array length differs from Japanese source`,
+    const lengthMatches = lag.tolerate(() =>
+      assert.equal(
+        translated.length,
+        source.filter(
+          (_, index) =>
+            !pendingContent[`${pointer}/${index}`]?.locales.includes(locale),
+        ).length,
+        `${label}: array length differs from Japanese source`,
+      ),
     );
+    if (!lengthMatches) return;
     source.forEach((child, index) =>
       validateOverlayNode(
         child,
@@ -305,6 +324,10 @@ function validateOverlayNode(
   }
 
   if (source && typeof source === "object") {
+    if (translated === undefined) {
+      lag.record(`${label}: object missing`);
+      return;
+    }
     assert.ok(
       translated &&
         typeof translated === "object" &&
@@ -312,10 +335,12 @@ function validateOverlayNode(
       `${label}: object missing`,
     );
     for (const translatedKey of Object.keys(translated)) {
-      assert.equal(
-        Object.hasOwn(source, translatedKey),
-        true,
-        `${label}.${translatedKey}: unknown translation key`,
+      lag.tolerate(() =>
+        assert.equal(
+          Object.hasOwn(source, translatedKey),
+          true,
+          `${label}.${translatedKey}: unknown translation key`,
+        ),
       );
     }
     for (const [childKey, child] of Object.entries(source)) {
@@ -333,6 +358,10 @@ function validateOverlayNode(
 
 function validateInterfaceNode(source, translated, label, locale) {
   if (typeof source === "string") {
+    if (translated === undefined) {
+      lag.record(`${label}: translation missing`);
+      return;
+    }
     assert.equal(typeof translated, "string", `${label}: translation missing`);
     if (source.length > 0) {
       assert.notEqual(translated.trim(), "", `${label}: translation is empty`);
@@ -364,12 +393,19 @@ function validateInterfaceNode(source, translated, label, locale) {
   }
 
   if (Array.isArray(source)) {
+    if (translated === undefined) {
+      lag.record(`${label}: array missing`);
+      return;
+    }
     assert.equal(Array.isArray(translated), true, `${label}: array missing`);
-    assert.equal(
-      translated.length,
-      source.length,
-      `${label}: array length differs from Japanese source`,
+    const lengthMatches = lag.tolerate(() =>
+      assert.equal(
+        translated.length,
+        source.length,
+        `${label}: array length differs from Japanese source`,
+      ),
     );
+    if (!lengthMatches) return;
     source.forEach((child, index) =>
       validateInterfaceNode(
         child,
@@ -382,18 +418,26 @@ function validateInterfaceNode(source, translated, label, locale) {
   }
 
   if (source && typeof source === "object") {
+    if (translated === undefined) {
+      lag.record(`${label}: object missing`);
+      return;
+    }
     assert.ok(
       translated &&
         typeof translated === "object" &&
         !Array.isArray(translated),
       `${label}: object missing`,
     );
-    assert.deepEqual(
-      Object.keys(translated).sort(),
-      Object.keys(source).sort(),
-      `${label}: key set differs from Japanese source`,
+    lag.tolerate(() =>
+      assert.deepEqual(
+        Object.keys(translated).sort(),
+        Object.keys(source).sort(),
+        `${label}: key set differs from Japanese source`,
+      ),
     );
     for (const [key, child] of Object.entries(source)) {
+      // 欠けたキーは上の key set の検査で報告済みのため、子の検証は省く
+      if (!Object.hasOwn(translated, key)) continue;
       validateInterfaceNode(child, translated[key], `${label}.${key}`, locale);
     }
     return;
@@ -531,13 +575,26 @@ function validateSourceTranslations({
       .filter((entry) => entry.isFile() && extname(entry.name) === ".md")
       .map((entry) => entry.name.replace(/\.md$/u, ""))
       .sort();
+    const expectedNames = [...availableSlugs].sort();
+    const missingNames = expectedNames.filter(
+      (slug) => !translatedNames.includes(slug),
+    );
+    const extraNames = translatedNames.filter(
+      (slug) => !expectedNames.includes(slug),
+    );
     assert.deepEqual(
-      translatedNames,
-      [...availableSlugs].sort(),
+      extraNames,
+      [],
       `${locale}: Insights set differs from declared available translations`,
     );
+    for (const slug of missingNames) {
+      lag.record(
+        `${locale}: Insights set differs from declared available translations (translation missing: ${slug})`,
+      );
+    }
 
     for (const slug of availableSlugs) {
+      if (missingNames.includes(slug)) continue;
       const sourcePath = `src/content/insights/${slug}.md`;
       const translatedPath = `src/content/insights/${locale}/${slug}.md`;
       const translated = read(translatedPath);
@@ -654,10 +711,12 @@ function validateSourceTranslations({
       excludedInsightSlugs: Object.keys(pendingInsights),
       sourceOverrides: pendingSourceOverrides(root, pendingArticles),
     };
-    assert.ok(
-      state.sourceHash === calculateTranslationSourceHash(root, options) ||
-        canKeepPendingTranslations(root, state, pendingArticles),
-      "translation-state sourceHash is stale without an exact pending revision",
+    lag.tolerate(() =>
+      assert.ok(
+        state.sourceHash === calculateTranslationSourceHash(root, options) ||
+          canKeepPendingTranslations(root, state, pendingArticles),
+        "translation-state sourceHash is stale without an exact pending revision",
+      ),
     );
   }
   assert.deepEqual(
@@ -1121,4 +1180,8 @@ if (process.argv.includes("--dist")) {
     articlesOnly: process.argv.includes("--articles-only"),
     onlyLocale,
   });
+  if (lag.relaxed) {
+    console.log(`i18n: 翻訳の遅れを警告扱いにしています（${lagMode.reason}）`);
+  }
+  lag.report();
 }

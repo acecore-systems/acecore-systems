@@ -38,6 +38,12 @@ mainの日本語更新から既存Batchが再翻訳する。旧global sourceHash
 
 検証は、宣言と一致する新正本に対して原バイトhashが保持された旧訳だけを元正本と比較する。変更された訳は現行正本との通常検査へ戻る。翻訳待ち宣言なし・正本不一致・旧訳改ざんは許可しない。旧訳は既存URLで保持し、その更新日を日本語改訂日に偽更新しない。
 
+### 翻訳の遅れの扱い
+
+PRとCloudflare Pagesのプレビューでは、日本語正本の変更に8訳が追いついていないことだけが原因の検証エラーを警告扱いにし、終了コードは0とする。対象は、sourceHashの古さ、数値・配列長・キー集合の不一致、訳の欠落である。mainとCloudflare Pagesのmain、翻訳Bot（`translation/` で始まるbranch）、ローカル既定は従来どおり失敗する。URL・placeholder・inline code・リンク・禁止文字・翻訳待ち宣言の不正は、環境によらず常に失敗する。判定は `scripts/i18n-translation-lag.mjs` の `resolveLagMode` が行う。
+
+`I18N_STRICT=1` で強制厳格、`I18N_ALLOW_TRANSLATION_LAG=1` で強制緩和にできる。GitHub Actionsでは、警告を `::warning::` としても表示する。
+
 ## 切り戻し
 
 該当なし
