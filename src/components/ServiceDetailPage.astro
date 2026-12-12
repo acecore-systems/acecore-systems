@@ -44,10 +44,21 @@ const resolvePricing = (key: string) => {
   if (!item) throw new Error(`Unknown pricing key: ${key}`);
   return item;
 };
-const offerings = data.offerings.map((offering) => ({
-  ...offering,
-  pricing: offering.pricingKeys.map(resolvePricing),
-}));
+const offerings = data.offerings.map((offering) => {
+  // A pricing summary with its own price (for example a plan range) replaces the single plan price shown on the card.
+  const summary = data.advisor?.pricingSummaries.find(
+    (item) => item.id === offering.id,
+  );
+  return {
+    ...offering,
+    pricing: offering.pricingKeys.map((key) => {
+      const item = resolvePricing(key);
+      return summary?.price
+        ? { ...item, label: summary.label, price: summary.price }
+        : item;
+    }),
+  };
+});
 const supportOfferingIds = new Set(["care", "updates", "growth"]);
 const offeringGroups =
   serviceKey === "website"

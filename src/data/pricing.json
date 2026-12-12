@@ -8,16 +8,32 @@
       "key": "it-advisor-light",
       "track": "it-advisor",
       "label": "IT顧問エンジニア・ライト",
-      "price": "月額49,500円〜",
-      "note": "月1〜2回の相談、AI・ITツール選定、初期設定、同時進行1件までの小規模な公開支援など。作業時間上限と追加費用は契約前に明示します。 相談・調査・作業・確認・連絡を合わせて月4時間まで。未使用時間の繰越はなく、超過は着手前に別途見積ります。",
+      "price": "月額3,000円",
+      "note": "まず相談相手として始めたい事業者向けです。メール相談は無制限。オンライン面談は月2回まで（1枠1時間の目安、同時予約1枠）。訪問は含みません（単発16,500円＋交通費）。当社納品のWeb・システムの保守と軽微な修正は含みません。大規模修正・新規制作は個別見積りです。サーバー・ドメインなどの設備費は顧問料と別に実費で請求します。",
       "detailUrl": "/services/it-advisor/#retainer"
     },
     {
       "key": "it-advisor-standard",
       "track": "it-advisor",
       "label": "IT顧問エンジニア・スタンダード",
-      "price": "月額102,300円〜",
-      "note": "契約時に定める相談回数・作業時間上限内のデプロイ、デバッグ・テスト、状況報告、利用状況と改善候補の確認など。24時間監視と即時障害対応は含みません。 相談・調査・作業・確認・連絡を合わせて月12時間まで。未使用時間の繰越はなく、超過は着手前に別途見積ります。",
+      "price": "月額5,000円",
+      "note": "当社の納品物があり、保守と相談窓口をまとめて持っておきたい事業者向けです。メール相談は無制限。オンライン面談は無制限（同時予約1枠）。訪問は含みません（単発16,500円＋交通費）。当社納品のWeb・システムの保守を含みます。軽微な修正はテキスト・画像の差し替え程度を月1件まで。大規模修正・新規制作は個別見積りです。サーバー・ドメインなどの設備費は顧問料と別に実費で請求します。",
+      "detailUrl": "/services/it-advisor/#retainer"
+    },
+    {
+      "key": "it-advisor-plus",
+      "track": "it-advisor",
+      "label": "IT顧問エンジニア・プラス",
+      "price": "月額15,000円",
+      "note": "ときどき訪問してほしい事業者向けです。メール相談は無制限。オンライン面談は無制限（同時予約2枠）。訪問は月1回まで無料（交通費込み）、2回目以降は15,000円＋交通費。無料枠は翌月へ繰り越しません。当社納品のWeb・システムの保守を含みます。軽微な修正は月2時間相当まで。大規模修正・新規制作は個別見積りです。サーバー・ドメインなどの設備費は顧問料と別に実費で請求します。",
+      "detailUrl": "/services/it-advisor/#retainer"
+    },
+    {
+      "key": "it-advisor-prime",
+      "track": "it-advisor",
+      "label": "IT顧問エンジニア・プライム",
+      "price": "月額50,000円",
+      "note": "社内IT担当の代わりを任せたい組織向けです。メール相談は無制限。オンライン面談は無制限（同時予約3枠）。訪問は無料・回数無制限（同時予約1件）。交通費は月3回まで当社負担、4回目以降は実費です。無料枠は翌月へ繰り越しません。当社納品のWeb・システムの保守を含みます。軽微な修正は月5時間相当まで。大規模修正・新規制作は個別見積りで、優先して見積ります。サーバー・ドメインなどの設備費は顧問料と別に実費で請求します。",
       "detailUrl": "/services/it-advisor/#retainer"
     },
     {
@@ -27,6 +43,46 @@
       "price": "5万円〜",
       "note": "既存Webアプリ1件・1環境を基本に、推奨環境の選定、ドメイン・SSL・VPSやクラウドの初期構築、公開、動作確認、引き継ぎ。コード修正、移行、CI/CD、監視・バックアップ設計、継続運用は別途見積ります。 打合せ・構築・動作確認・引き継ぎ・連絡を合わせて4時間までの標準構成が基本です。複雑な構成や時間超過は着手前に別途見積ります。",
       "detailUrl": "/services/it-advisor/#spot"
+    },
+    {
+      "key": "lan-small",
+      "track": "it-advisor",
+      "label": "小規模LAN構築（10台程度）",
+      "price": "8万円〜",
+      "note": "10台程度の小規模なLANの設計と設定を行います。配線工事は含みません。 サーバー・ドメイン・機器・ライセンス・外注工事などの実費は別途です。",
+      "detailUrl": "/services/it-advisor/#deployment"
+    },
+    {
+      "key": "lan-wired-wireless",
+      "track": "it-advisor",
+      "label": "有線＋無線LAN構築（30台程度まで）",
+      "price": "15万円〜",
+      "note": "30台程度までの有線・無線LANの設計と設定を行います。配線工事は含みません。 サーバー・ドメイン・機器・ライセンス・外注工事などの実費は別途です。",
+      "detailUrl": "/services/it-advisor/#deployment"
+    },
+    {
+      "key": "m365-google-migration",
+      "track": "it-advisor",
+      "label": "Microsoft 365 / Google Workspace 導入・移行",
+      "price": "基本5万円＋1人3,000円〜",
+      "note": "移行するデータが少ない場合の目安です。 サーバー・ドメイン・機器・ライセンス・外注工事などの実費は別途です。",
+      "detailUrl": "/services/it-advisor/#deployment"
+    },
+    {
+      "key": "device-kitting",
+      "track": "it-advisor",
+      "label": "PC・端末のキッティング",
+      "price": "1台5,000円〜",
+      "note": "同じ設定を複数台に入れる場合の目安です。 サーバー・ドメイン・機器・ライセンス・外注工事などの実費は別途です。",
+      "detailUrl": "/services/it-advisor/#deployment"
+    },
+    {
+      "key": "ai-training",
+      "track": "it-advisor",
+      "label": "AI・ITツール活用研修",
+      "price": "1回3万円〜",
+      "note": "既存の教材を使う2時間程度の研修の目安です。 サーバー・ドメイン・機器・ライセンス・外注工事などの実費は別途です。",
+      "detailUrl": "/services/it-advisor/#improvement"
     },
     {
       "key": "ai-improvement-starter",
@@ -45,18 +101,26 @@
       "detailUrl": "/services/development/#ai-system-implementation"
     },
     {
+      "key": "ai-chatbot-internal",
+      "track": "development",
+      "label": "社内AIチャットボット（社内資料を参照）",
+      "price": "20万円〜",
+      "note": "既製の構築ツールを使う場合の目安です。外部AIサービスの利用料、サーバー・ドメイン・ライセンスなどの実費は別途です。",
+      "detailUrl": "/services/development/#ai-system-implementation"
+    },
+    {
       "key": "small-automation",
       "track": "development",
       "label": "小規模自動化・業務補助",
-      "price": "30万円〜",
-      "note": "既存の入力作業、集計、通知、確認作業を小さく自動化します。 表示額は最小構成の目安です。対象業務・画面数・権限・外部連携・移行範囲を合意して個別に見積ります。",
+      "price": "5万円〜",
+      "note": "既存の入力作業、集計、通知、確認作業を小さく自動化します。GAS・Excel・kintone改修などの簡易自動化を含みます。 表示額は最小構成の目安です。対象業務・画面数・権限・外部連携・移行範囲を合意して個別に見積ります。",
       "detailUrl": "/services/development/#small-automation"
     },
     {
       "key": "internal-tool",
       "track": "development",
       "label": "社内向け業務ツール",
-      "price": "50万円〜",
+      "price": "40万円〜",
       "note": "管理画面、フォーム、一覧、CSV出力、権限などを備えた小〜中規模ツール。 表示額は最小構成の目安です。対象業務・画面数・権限・外部連携・移行範囲を合意して個別に見積ります。",
       "detailUrl": "/services/development/#internal-tool"
     },
@@ -221,10 +285,18 @@
       "detailUrl": "/services/security/#ongoing-support"
     },
     {
+      "key": "lp-single-page",
+      "track": "website",
+      "label": "LP制作（1ページ）",
+      "price": "80,000円〜",
+      "note": "テンプレートを利用した1ページのLP制作です。原稿と写真は支給いただく場合の目安です。 税込の目安。外部費用は実費別途、合意した制作範囲を超える追加要望は着手前に見積り。",
+      "detailUrl": "/services/website/#launch"
+    },
+    {
       "key": "website-launch",
       "track": "website",
       "label": "開設プラン",
-      "price": "156,750円",
+      "price": "150,000円〜",
       "note": "固定ページ5ページまで。標準デザイン、提供資料からの文章整理、スマートフォン対応、お知らせ、基本SEO、フォーム、公開・更新案内。 税込の目安。外部費用は実費別途、合意した制作範囲を超える追加要望は着手前に見積り。",
       "detailUrl": "/services/website/#launch"
     },
@@ -232,9 +304,17 @@
       "key": "website-renewal",
       "track": "website",
       "label": "充実・リニューアルプラン",
-      "price": "330,000円〜",
+      "price": "350,000円〜",
       "note": "固定ページ10ページまでを基準に、合意したヒアリングと文章・構成案。既存コンテンツの移行は別途範囲を見積ります。 税込の目安。外部費用は実費別途、合意した制作範囲を超える追加要望は着手前に見積り。",
       "detailUrl": "/services/website/#renewal"
+    },
+    {
+      "key": "ecommerce-small",
+      "track": "website",
+      "label": "ECサイト（小規模）",
+      "price": "300,000円〜",
+      "note": "Shopifyなどの既製テーマを使う小規模なECサイトの構築です。独自デザイン、多数の商品登録、外部システム連携は別途見積ります。 税込の目安。外部費用は実費別途、合意した制作範囲を超える追加要望は着手前に見積り。",
+      "detailUrl": "/services/website/#custom"
     },
     {
       "key": "website-custom",
@@ -248,16 +328,16 @@
       "key": "website-care",
       "track": "website",
       "label": "ホームページ保守",
-      "price": "月額5,500円",
-      "note": "自動の稼働確認・バックアップ、定期点検、初期切り分け・所定の復元と連絡を月30分まで。内容更新は含みません。 税込の目安。外部費用は実費別途、時間超過は着手前に見積り。",
-      "detailUrl": "/services/website/#care"
+      "price": "月額5,000円",
+      "note": "ホームページの保守は、IT顧問エンジニアのスタンダードプランでご案内します。保守に加えて、IT・AIの相談窓口も使えます。 税込の目安。外部費用は実費別途です。",
+      "detailUrl": "/services/it-advisor/#retainer"
     },
     {
       "key": "website-updates",
       "track": "website",
       "label": "更新おまかせ",
       "price": "月額15,400円",
-      "note": "保守月30分に、確認・やり取り・公開を含む文章・画像・お知らせの更新月60分を追加（合計月90分まで）。 税込の目安。外部費用は実費別途、時間超過は着手前に見積り。",
+      "note": "ホームページ保守に、確認・やり取り・公開を含む文章・画像・お知らせの更新を月60分まで追加します。 税込の目安。外部費用は実費別途、時間超過は着手前に見積り。",
       "detailUrl": "/services/website/#updates"
     },
     {
