@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PricingFinder from "../components/PricingFinder.astro";
 import site from "../data/site.json";
 import { getLocalizedContent } from "../i18n/content";
 import { getLocalizedUrl, htmlLangMap, type Locale } from "../i18n";
@@ -121,6 +122,8 @@ const jsonLd = [
       </a>
     </div>
   </section>
+
+  <PricingFinder locale={locale} />
 
   <nav
     class="container experience-jump-nav experience-price-nav"

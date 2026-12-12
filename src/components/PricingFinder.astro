@@ -1,0 +1,686 @@
+---
+import { htmlLangMap, type Locale } from "../i18n";
+import { getLocalizedContent } from "../i18n/content";
+import { getUi } from "../i18n/ui";
+import {
+  pricingFinderCategoryIds,
+  pricingFinderMatches,
+  pricingFinderSizeIds,
+} from "../lib/pricing-finder";
+import { serializeJsonForHtmlScript } from "../lib/safe-json";
+
+interface Props {
+  locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? "ja";
+const text = getUi(locale).pricingFinder;
+const items = new Map(
+  getLocalizedContent(locale).pricing.items.map(
+    (item) => [item.key, item] as const,
+  ),
+);
+const segmenter = new Intl.Segmenter(htmlLangMap[locale], {
+  granularity: "sentence",
+});
+const summarize = (note: string) => {
+  const first = [...segmenter.segment(note)][0]?.segment.trim();
+  return first || note.trim();
+};
+
+const matches: Record<string, Record<string, string[]>> = {};
+const finderItems: Record<
+  string,
+  { label: string; price: string; summary: string }
+> = {};
+for (const category of pricingFinderCategoryIds) {
+  matches[category] = {};
+  for (const size of pricingFinderSizeIds) {
+    const keys = pricingFinderMatches[category][size].filter((key) =>
+      items.has(key),
+    );
+    matches[category][size] = keys;
+    for (const key of keys) {
+      const item = items.get(key);
+      if (item)
+        finderItems[key] = {
+          label: item.label,
+          price: item.price,
+          summary: summarize(item.note),
+        };
+    }
+  }
+}
+
+const finderData = text
+  ? {
+      matches,
+      items: finderItems,
+      labels: {
+        categories: Object.fromEntries(
+          pricingFinderCategoryIds.map((id) => [id, text.categories[id].label]),
+        ),
+        sizes: Object.fromEntries(
+          pricingFinderSizeIds.map((id) => [id, text.sizes[id].label]),
+        ),
+      },
+      text: {
+        scanning: text.scanning,
+        resultTitle: text.resultTitle,
+        resultCount: text.resultCount,
+        resultSummary: text.resultSummary,
+        resultNote: text.resultNote,
+        resultEmpty: text.resultEmpty,
+        jump: text.jump,
+        reset: text.reset,
+        listLead: text.listLead,
+      },
+    }
+  : null;
+---
+
+{text && finderData && (
+  <>
+    <section
+      class="page-section price-finder"
+      data-price-finder
+      hidden
+      aria-labelledby="price-finder-title"
+    >
+      <div class="container">
+        <header class="editorial-header">
+          <p class="editorial-eyebrow">{text.eyebrow}</p>
+          <h2 id="price-finder-title">{text.title}</h2>
+          <p class="price-finder__lead">{text.lead}</p>
+        </header>
+        <div class="price-finder__panel">
+          <fieldset class="price-finder__step" data-finder-step="category">
+            <legend>{text.categoryLegend}</legend>
+            <div class="price-finder__options">
+              {pricingFinderCategoryIds.map((id) => (
+                <label class="price-finder__option">
+                  <input type="radio" name="price-finder-category" value={id} />
+                  <span class="price-finder__option-body">
+                    <strong>{text.categories[id].label}</strong>
+                    <small>{text.categories[id].hint}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset class="price-finder__step" data-finder-step="size" hidden>
+            <legend>{text.sizeLegend}</legend>
+            <div class="price-finder__options price-finder__options--sizes">
+              {pricingFinderSizeIds.map((id) => (
+                <label class="price-finder__option">
+                  <input type="radio" name="price-finder-size" value={id} />
+                  <span class="price-finder__option-body">
+                    <strong>{text.sizes[id].label}</strong>
+                    <small>{text.sizes[id].hint}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p
+            class="visually-hidden"
+            role="status"
+            aria-live="polite"
+            data-finder-status
+          ></p>
+          <div class="price-finder__result" data-finder-result hidden>
+            <div
+              class="price-finder__scan"
+              data-finder-scan
+              hidden
+              aria-hidden="true"
+            >
+              <p>{text.scanning}</p>
+              <span class="price-finder__scan-bar"></span>
+            </div>
+            <div class="price-finder__answer" data-finder-answer hidden>
+              <h3
+                id="price-finder-result-title"
+                tabindex="-1"
+                data-finder-heading
+              >
+                {text.resultTitle}
+              </h3>
+              <p class="price-finder__summary" data-finder-summary></p>
+              <ol class="price-finder__cards" data-finder-cards></ol>
+              <p class="price-finder__note">{text.resultNote}</p>
+              <div class="price-finder__actions">
+                <button type="button" class="editorial-link" data-finder-reset>
+                  {text.reset}
+                </button>
+                <span>{text.listLead}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <script
+      type="application/json"
+      data-price-finder-data
+      set:html={serializeJsonForHtmlScript(finderData)}
+    />
+  </>
+)}
+
+<script>
+  type FinderData = {
+    matches: Record<string, Record<string, string[]>>;
+    items: Record<string, { label: string; price: string; summary: string }>;
+    labels: {
+      categories: Record<string, string>;
+      sizes: Record<string, string>;
+    };
+    text: {
+      scanning: string;
+      resultTitle: string;
+      resultCount: string;
+      resultSummary: string;
+      resultNote: string;
+      resultEmpty: string;
+      jump: string;
+      reset: string;
+      listLead: string;
+    };
+  };
+
+  const setupPriceFinder = (root: HTMLElement, data: FinderData) => {
+    const categoryInputs = [
+      ...root.querySelectorAll<HTMLInputElement>(
+        "input[name='price-finder-category']",
+      ),
+    ];
+    const sizeInputs = [
+      ...root.querySelectorAll<HTMLInputElement>(
+        "input[name='price-finder-size']",
+      ),
+    ];
+    const sizeStep = root.querySelector<HTMLFieldSetElement>(
+      "[data-finder-step='size']",
+    );
+    const resultPanel = root.querySelector<HTMLElement>("[data-finder-result]");
+    const scanPanel = root.querySelector<HTMLElement>("[data-finder-scan]");
+    const answer = root.querySelector<HTMLElement>("[data-finder-answer]");
+    const heading = root.querySelector<HTMLElement>("[data-finder-heading]");
+    const summary = root.querySelector<HTMLElement>("[data-finder-summary]");
+    const cards = root.querySelector<HTMLElement>("[data-finder-cards]");
+    const status = root.querySelector<HTMLElement>("[data-finder-status]");
+    const resetButton = root.querySelector<HTMLButtonElement>(
+      "[data-finder-reset]",
+    );
+    if (
+      !sizeStep ||
+      !resultPanel ||
+      !scanPanel ||
+      !answer ||
+      !heading ||
+      !summary ||
+      !cards ||
+      !status ||
+      !resetButton
+    )
+      return;
+
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const checkedValue = (inputs: HTMLInputElement[]) =>
+      inputs.find((input) => input.checked)?.value ?? "";
+    let token = 0;
+    let timer: number | undefined;
+    let highlightTimer: number | undefined;
+    let highlighted: HTMLElement | null = null;
+
+    for (const input of [...categoryInputs, ...sizeInputs])
+      input.checked = false;
+
+    const createCard = (key: string, index: number) => {
+      const item = data.items[key];
+      const card = document.createElement("li");
+      card.className = "price-finder__card";
+      card.style.setProperty("--i", String(index));
+      const title = document.createElement("h4");
+      title.textContent = item.label;
+      const price = document.createElement("p");
+      price.className = "price-finder__card-price";
+      price.textContent = item.price;
+      const note = document.createElement("p");
+      note.className = "price-finder__card-note";
+      note.textContent = item.summary;
+      const jump = document.createElement("a");
+      jump.className = "price-finder__jump";
+      jump.href = "#" + key;
+      jump.dataset.finderJump = key;
+      jump.textContent = data.text.jump;
+      card.append(title, price, note, jump);
+      return card;
+    };
+
+    const renderResult = (category: string, size: string) => {
+      const keys = (data.matches[category]?.[size] ?? []).filter(
+        (key) => data.items[key],
+      );
+      summary.textContent = data.text.resultSummary
+        .replace("{category}", data.labels.categories[category] ?? category)
+        .replace("{size}", data.labels.sizes[size] ?? size);
+      if (keys.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "price-finder__empty";
+        empty.textContent = data.text.resultEmpty;
+        cards.replaceChildren(empty);
+      } else {
+        cards.replaceChildren(
+          ...keys.map((key, index) => createCard(key, index)),
+        );
+      }
+      status.textContent = data.text.resultCount.replace(
+        "{count}",
+        String(keys.length),
+      );
+      heading.focus({ preventScroll: true });
+      answer.scrollIntoView({
+        block: "nearest",
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+      });
+    };
+
+    const diagnose = () => {
+      const category = checkedValue(categoryInputs);
+      const size = checkedValue(sizeInputs);
+      if (!category || !size) return;
+      const current = ++token;
+      window.clearTimeout(timer);
+      const instant = reduceMotion.matches;
+      resultPanel.hidden = false;
+      resultPanel.setAttribute("aria-busy", "true");
+      answer.hidden = true;
+      scanPanel.hidden = instant;
+      timer = window.setTimeout(
+        () => {
+          if (current !== token) return;
+          scanPanel.hidden = true;
+          answer.hidden = false;
+          renderResult(category, size);
+          resultPanel.removeAttribute("aria-busy");
+        },
+        instant ? 0 : 600,
+      );
+    };
+
+    for (const input of categoryInputs)
+      input.addEventListener("change", () => {
+        sizeStep.hidden = false;
+        status.textContent = "";
+        diagnose();
+      });
+    for (const input of sizeInputs) input.addEventListener("change", diagnose);
+
+    cards.addEventListener("click", (event) => {
+      const link =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>("a[data-finder-jump]")
+          : null;
+      const key = link?.dataset.finderJump;
+      const row = key ? document.getElementById(key) : null;
+      if (!key || !row) return;
+      event.preventDefault();
+      window.clearTimeout(highlightTimer);
+      highlighted?.classList.remove("is-finder-highlight");
+      row.scrollIntoView({
+        behavior: reduceMotion.matches ? "auto" : "smooth",
+        block: "center",
+      });
+      history.pushState(null, "", "#" + key);
+      row.classList.add("is-finder-highlight");
+      highlighted = row;
+      highlightTimer = window.setTimeout(() => {
+        row.classList.remove("is-finder-highlight");
+        if (highlighted === row) highlighted = null;
+      }, 2400);
+      row.setAttribute("tabindex", "-1");
+      row.focus({ preventScroll: true });
+      row.addEventListener("blur", () => row.removeAttribute("tabindex"), {
+        once: true,
+      });
+    });
+
+    resetButton.addEventListener("click", () => {
+      token++;
+      window.clearTimeout(timer);
+      for (const input of [...categoryInputs, ...sizeInputs])
+        input.checked = false;
+      sizeStep.hidden = true;
+      resultPanel.hidden = true;
+      resultPanel.removeAttribute("aria-busy");
+      status.textContent = "";
+      categoryInputs[0]?.focus();
+    });
+  };
+
+  const priceFinder = document.querySelector<HTMLElement>(
+    "[data-price-finder]",
+  );
+  const priceFinderData = document.querySelector<HTMLScriptElement>(
+    "[data-price-finder-data]",
+  );
+  if (priceFinder && priceFinderData?.textContent) {
+    setupPriceFinder(
+      priceFinder,
+      JSON.parse(priceFinderData.textContent) as FinderData,
+    );
+    priceFinder.hidden = false;
+  }
+</script>
+
+<style is:global>
+  @layer theme, base, components, utilities;
+  @layer components {
+    @keyframes price-finder-rise {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes price-finder-scan {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .price-finder__lead {
+      max-width: var(--measure-copy);
+      margin: 0;
+      color: var(--ink-soft);
+      line-height: 1.9;
+    }
+
+    .price-finder__panel {
+      display: grid;
+      gap: 28px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: clamp(20px, 3vw, 36px);
+    }
+
+    .price-finder__step {
+      min-inline-size: 0;
+      margin: 0;
+      border: 0;
+      padding: 0;
+    }
+
+    .price-finder__step[data-finder-step="size"] {
+      animation: price-finder-rise 360ms var(--ease-out) both;
+    }
+
+    .price-finder__step legend {
+      margin-bottom: 14px;
+      padding: 0;
+      font-weight: 800;
+    }
+
+    .price-finder__options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .price-finder__options--sizes {
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    }
+
+    .price-finder__option {
+      position: relative;
+      display: block;
+      min-width: 0;
+    }
+
+    .price-finder__option input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .price-finder__option-body {
+      display: block;
+      box-sizing: border-box;
+      height: 100%;
+      min-height: 64px;
+      border: 1px solid var(--line-strong);
+      background: #fff;
+      padding: 16px 18px;
+      transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        transform 160ms ease;
+    }
+
+    .price-finder__option-body strong {
+      display: block;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .price-finder__option-body small {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+      line-height: 1.6;
+    }
+
+    .price-finder__option input:hover + .price-finder__option-body {
+      border-color: var(--blue);
+    }
+
+    .price-finder__option input:checked + .price-finder__option-body {
+      border-color: var(--blue);
+      background: color-mix(in srgb, var(--blue) 8%, #fff);
+      box-shadow: inset 0 2px 0 var(--blue);
+    }
+
+    .price-finder__option input:focus-visible + .price-finder__option-body {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    .price-finder__result {
+      display: grid;
+    }
+
+    .price-finder__scan {
+      display: grid;
+      gap: 12px;
+      animation: price-finder-rise 360ms var(--ease-out) both;
+    }
+
+    .price-finder__scan p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .price-finder__scan-bar {
+      position: relative;
+      display: block;
+      height: 4px;
+      overflow: hidden;
+      background: var(--line);
+    }
+
+    .price-finder__scan-bar::after {
+      position: absolute;
+      inset: 0;
+      background: var(--blue);
+      content: "";
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: price-finder-scan 600ms linear forwards;
+    }
+
+    .price-finder__answer {
+      display: grid;
+      gap: 20px;
+      animation: price-finder-rise 360ms var(--ease-out) both;
+    }
+
+    .price-finder__answer h3 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.6rem);
+      font-weight: 800;
+    }
+
+    .price-finder__summary {
+      margin: 0;
+      color: var(--ink-soft);
+    }
+
+    .price-finder__cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .price-finder__card {
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-top: 2px solid var(--blue);
+      background: #fff;
+      padding: 20px;
+      animation: price-finder-rise 420ms var(--ease-out) both;
+      animation-delay: calc(var(--i, 0) * 110ms);
+    }
+
+    .price-finder__card h4 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .price-finder__card-price {
+      margin: 0;
+      color: var(--brand-neutral);
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .price-finder__card-note {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      margin: 0;
+      overflow: hidden;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .price-finder__jump {
+      display: inline-flex;
+      align-items: center;
+      justify-self: start;
+      min-height: 44px;
+      padding-block: 10px;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .price-finder__jump::after {
+      content: " →";
+    }
+
+    .price-finder__empty {
+      grid-column: 1 / -1;
+      color: var(--ink-soft);
+    }
+
+    .price-finder__note {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+    }
+
+    .price-finder__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+    }
+
+    .price-finder :is(a, button):focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .price-finder__panel {
+        padding: 20px;
+      }
+
+      .price-finder__options,
+      .price-finder__options--sizes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .price-finder *,
+      .price-finder *::before,
+      .price-finder *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  }
+
+  /* Unlayered so the highlight wins over the existing .price-row rules. */
+  @keyframes price-finder-highlight {
+    from {
+      background-color: color-mix(in srgb, var(--blue) 14%, #fff);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+
+  .price-row.is-finder-highlight {
+    animation: price-finder-highlight 2400ms ease-out;
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .price-row.is-finder-highlight {
+      animation: none;
+      background-color: color-mix(in srgb, var(--blue) 14%, #fff);
+    }
+  }
+</style>
