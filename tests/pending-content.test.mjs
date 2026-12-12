@@ -312,50 +312,86 @@ test("Batchの模擬収集からpending解除まで進み、関連項目が揃�
   }
 });
 
-test("既存の料金・サービスは配列位置を保ち、英語のラベルと安定したkeyが対応する", () => {
+test("翻訳待ちの料金は末尾の連続したwebsite項目に限られ、既存の料金の相対順と英語訳の対応が保たれる", () => {
   const tree = readStructuredSourceTree(root);
-  const target = fixture();
-  const en = readJson(target, "src/i18n/content/en.json");
-  removeFixture(target);
-  assert.equal(tree.pricing.items[0].key, "it-advisor-light");
-  assert.match(en.pricing.items[0].label, /IT Advisory/iu);
-  assert.equal(tree.pricing.items[0].price, "月額49,500円〜");
+  const pricingItems = tree.pricing.items;
+  const keys = pricingItems.map((item) => item.key);
+  const pricingPrefix = "/pricing/items/";
+  const releaseIndexes = contentReleases.website.paths
+    .filter((pointer) => pointer.startsWith(pricingPrefix))
+    .map((pointer) => Number(pointer.slice(pricingPrefix.length)))
+    .sort((a, b) => a - b);
+  const firstRelease = releaseIndexes[0];
+  // The pending range must be one contiguous tail, so only the prefix before it can stay aligned with overlays.
+  assert.deepEqual(
+    releaseIndexes,
+    pricingItems.slice(firstRelease).map((_, offset) => firstRelease + offset),
+  );
+  // The release is exactly the website-track pricing items.
+  assert.deepEqual(
+    pricingItems.flatMap((item, index) =>
+      item.track === "website" ? [index] : [],
+    ),
+    releaseIndexes,
+  );
+  // Existing items are located by their stable keys and keep their relative order.
+  const securityIndexes = [
+    "security-pre-release-review",
+    "security-web-api-assessment",
+    "security-remediation",
+    "security-ongoing-support",
+  ].map((key) => keys.indexOf(key));
+  assert.equal(
+    securityIndexes.every((index) => index >= 0 && index < firstRelease),
+    true,
+  );
+  assert.deepEqual(
+    securityIndexes,
+    [...securityIndexes].sort((a, b) => a - b),
+  );
+  assert.equal(keys[0], "it-advisor-light");
+  assert.equal(pricingItems[0].price, "月額3,000円");
+  const en = readJson(root, "src/i18n/content/en.json");
+  assert.match(
+    en.pricing.items[keys.indexOf("it-advisor-light")].label,
+    /IT Advisory/iu,
+  );
   assert.equal(tree.services.entryPoints[0].id, "development");
   assert.equal(tree.services.entryPoints[1].id, "it-advisor");
-  assert.equal(en.pricing.items.length, 27);
-  assert.deepEqual(
-    tree.pricing.items.slice(23, 27).map((item) => item.key),
-    [
-      "security-pre-release-review",
-      "security-web-api-assessment",
-      "security-remediation",
-      "security-ongoing-support",
-    ],
-  );
-  assert.deepEqual(
-    en.pricing.items.slice(0, 27),
-    readJson(root, "src/i18n/content/en.json").pricing.items.slice(0, 27),
-  );
   assert.equal(tree.services.services[7].id, "security");
   assert.equal(tree.services.services[8].id, "website");
   assert.equal(
-    isContentUnavailable("/pricing/items/23", "en", state.pendingContent),
+    isContentUnavailable("/pricing/items/35", "en", state.pendingContent),
+    true,
+  );
+  assert.equal(
+    isContentUnavailable(
+      `${pricingPrefix}${firstRelease - 1}`,
+      "en",
+      state.pendingContent,
+    ),
     false,
-  );
-  assert.equal(
-    isContentUnavailable("/pricing/items/27", "en", state.pendingContent),
-    true,
-  );
-  assert.equal(en.services.entryPoints.length, 2);
-  assert.equal(en.contact.faqs.length, 3);
-  assert.equal(
-    tree.pricing.items.slice(0, 27).every((item) => item.track !== "website"),
-    true,
   );
   assert.equal(
     isContentUnavailable("/pricing/items/0", "en", state.pendingContent),
     false,
   );
+
+  const target = fixture();
+  try {
+    const enOverlay = readJson(target, "src/i18n/content/en.json");
+    assert.equal(enOverlay.services.entryPoints.length, 2);
+    assert.equal(enOverlay.contact.faqs.length, 3);
+    // Self-contained overlay: one entry for each item before the pending release, and none for the release itself.
+    enOverlay.pricing.items = pricingItems
+      .slice(0, firstRelease)
+      .map(({ label, price, note }) => ({ label, price, note }));
+    writeJson(target, "src/i18n/content/en.json", enOverlay);
+    assert.equal(enOverlay.pricing.items.length, firstRelease);
+    assert.equal(validatePendingContent(target, state), state.pendingContent);
+  } finally {
+    removeFixture(target);
+  }
 });
 
 test("未更新の既存SEO翻訳は翻訳状態ハッシュでも旧原文を使う", () => {

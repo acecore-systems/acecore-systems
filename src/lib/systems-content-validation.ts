@@ -491,6 +491,9 @@ function validateAdvisor(
     requireText(item.id, `${scope}.id`, errors);
     requireText(item.label, `${scope}.label`, errors);
     requireText(item.note, `${scope}.note`, errors);
+    if (item.price !== undefined) {
+      requireText(item.price, `${scope}.price`, errors);
+    }
   });
 
   arrays.get("faqs")?.forEach((entry, index) => {
