@@ -1,6 +1,6 @@
 ---
 title: "Astro 블로그를 9개 언어로 지원하는 방법 ― 번역·URL·hreflang 구현 기록"
-description: "Astro 블로그를 9개 언어로 제공한 구현 기록입니다. prefixDefaultLocale을 이용한 URL 설계, 번역 파일 배치, 번역되지 않은 로케일의 글 URL·sitemap·hreflang을 생성하지 않는 조건, View 컴포넌트를 이용한 표시 전환, OG 이미지·CMS·RSS의 주의점을 2026년 7월 기준 구성과 현재의 차이로 나누어 설명하고, 같은 구성을 검토할 때 참고할 판단 기준을 제시합니다."
+description: "9개 언어를 지원하는 Astro 블로그를 예로 들어 번역 파일 배치와 언어별 URL 설계를 설명합니다. 번역된 글만 사이트맵에 넣고 hreflang으로 언어별 페이지를 연결하는 방법도 소개합니다."
 date: 2026-03-25T10:00
 lastUpdated: "2026-11-17T00:00:00+09:00"
 author: gui
