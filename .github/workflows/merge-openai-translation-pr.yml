@@ -25,7 +25,10 @@ jobs:
   merge:
     if: >-
       github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request')
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      (github.event.workflow_run.head_branch == '' ||
+      startsWith(github.event.workflow_run.head_branch, 'translation/openai/')))
     runs-on: ubuntu-latest
 
     steps:
