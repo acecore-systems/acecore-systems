@@ -265,7 +265,8 @@ test("新記事の待機宣言があっても、別の翻訳欠落はsource検�
         "--articles-only",
         "--locale=en",
       ],
-      { encoding: "utf8" },
+      // CIのPR上でも厳格モードで検証する（翻訳の遅れの緩和を受けない）。
+      { encoding: "utf8", env: { ...process.env, I18N_STRICT: "1" } },
     );
     assert.notEqual(result.status, 0);
     assert.match(
