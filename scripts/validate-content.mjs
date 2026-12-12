@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { validateSystemsContentFiles } from "../src/lib/systems-content-validation.ts";
 import { insightSlugs, resolveInsightHref } from "../src/lib/insight-links.mjs";
+import { pricingFinderMatches } from "../src/lib/pricing-finder.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const readText = (relativePath) =>
@@ -332,6 +333,18 @@ for (const item of pricing.items) {
     `src/data/pricing.json: duplicate pricing key ${item.key}`,
   );
   pricingKeys.set(item.key, item);
+}
+const pricingFinderKeys = new Set(
+  Object.values(pricingFinderMatches).flatMap((sizes) =>
+    Object.values(sizes).flat(),
+  ),
+);
+for (const key of pricingKeys.keys()) {
+  assert.equal(
+    pricingFinderKeys.has(key),
+    true,
+    `src/lib/pricing-finder.ts: pricing key ${key} is not assigned to any finder cell`,
+  );
 }
 assert.deepEqual(
   pricingTracks,

@@ -15,14 +15,14 @@
     { "label": "支援方針", "href": "/#philosophy" },
     { "label": "サービス", "href": "/services/" },
     { "label": "実績", "href": "/works/" },
-    { "label": "料金の目安", "href": "/pricing/" },
+    { "label": "料金の目安", "href": "/services/#pricing" },
     { "label": "導入ガイド", "href": "/guide/" },
     { "label": "技術解説", "href": "/insights/" }
   ],
   "footerLinks": [
     { "label": "支援方針", "href": "/#philosophy" },
     { "label": "サービス", "href": "/services/" },
-    { "label": "料金の目安", "href": "/pricing/" },
+    { "label": "料金の目安", "href": "/services/#pricing" },
     { "label": "実績", "href": "/works/" },
     { "label": "導入ガイド", "href": "/guide/" },
     { "label": "技術解説", "href": "/insights/" },

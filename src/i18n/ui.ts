@@ -1,4 +1,27 @@
 import type { Locale } from "./config";
+import type {
+  PricingFinderCategoryId,
+  PricingFinderSizeId,
+} from "../lib/pricing-finder";
+
+export type PricingFinderText = {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  categoryLegend: string;
+  sizeLegend: string;
+  categories: Record<PricingFinderCategoryId, { label: string; hint: string }>;
+  sizes: Record<PricingFinderSizeId, { label: string; hint: string }>;
+  scanning: string;
+  resultTitle: string;
+  resultCount: string;
+  resultSummary: string;
+  resultNote: string;
+  resultEmpty: string;
+  jump: string;
+  reset: string;
+  listLead: string;
+};
 
 type UiText = {
   workRelatedServices: string;
@@ -136,6 +159,7 @@ type UiText = {
   thanksTitle: string;
   thanksBody: string;
   returnHome: string;
+  pricingFinder?: PricingFinderText;
 };
 
 export const ui: Record<Locale, UiText> = {
@@ -288,6 +312,68 @@ export const ui: Record<Locale, UiText> = {
     thanksTitle: "送信ありがとうございました",
     thanksBody: "内容を確認し、通常1〜2営業日以内に返信します。",
     returnHome: "トップへ戻る",
+    pricingFinder: {
+      eyebrow: "Finder / 簡易診断",
+      title: "条件を選んで、該当する料金項目を探す",
+      lead: "カテゴリと規模を選ぶと、料金表の中から目安になる項目を表示します。診断結果はあくまで目安で、正式なお見積りは要件の確認後に個別で行います。",
+      categoryLegend: "1. 何をしたいですか？",
+      sizeLegend: "2. どのくらいの規模で進めたいですか？",
+      categories: {
+        website: {
+          label: "ホームページを新しく作りたい",
+          hint: "新設：LP・コーポレートサイト・EC・デザイン",
+        },
+        "site-improve": {
+          label: "今のホームページを改善したい",
+          hint: "改良：機能追加・SEO・表示速度・アクセシビリティ・セキュリティ設定",
+        },
+        automation: {
+          label: "業務を自動化・システム化したい",
+          hint: "自動化・社内ツール・Webアプリ・基幹連携",
+        },
+        ai: {
+          label: "AIを導入したい",
+          hint: "業務改善・社内チャットボット・本導入・研修",
+        },
+        advisor: {
+          label: "ITの相談相手・保守がほしい",
+          hint: "IT顧問エンジニア・ホームページの保守と更新",
+        },
+        "it-environment": {
+          label: "社内のPC・ネットワークを整えたい",
+          hint: "LAN・Microsoft 365 / Google Workspace・端末設定",
+        },
+        security: {
+          label: "セキュリティを確認したい",
+          hint: "公開前レビュー・脆弱性診断・改善・継続支援",
+        },
+      },
+      sizes: {
+        small: {
+          label: "まず小さく試したい",
+          hint: "1つの課題に絞って始める",
+        },
+        standard: {
+          label: "標準的に整えたい",
+          hint: "必要な機能や範囲をひととおり整える",
+        },
+        large: {
+          label: "本格的に作り込みたい",
+          hint: "独自要件や複数部門・複数機能まで広げる",
+        },
+      },
+      scanning: "条件に合う料金項目を探しています…",
+      resultTitle: "該当する料金項目",
+      resultCount: "{count}件の料金項目が見つかりました。",
+      resultSummary: "「{category}」×「{size}」の場合の目安です。",
+      resultNote:
+        "金額は目安です。内容と費用は、要件の確認後に個別でお見積りします。",
+      resultEmpty:
+        "該当する項目が見つかりませんでした。下の料金一覧からお探しください。",
+      jump: "料金表で見る",
+      reset: "もう一度選ぶ",
+      listLead: "すべての項目は、下の料金一覧で確認できます。",
+    },
   },
   en: {
     workRelatedServices: "Related services",

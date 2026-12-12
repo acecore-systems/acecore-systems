@@ -1,3 +1,9 @@
+import {
+  pricingFinderCategoryIds,
+  pricingFinderMatches,
+  pricingFinderSizeIds,
+} from "./pricing-finder.ts";
+
 const SERVICE_PATHS = [
   "src/data/service-details/development.json",
   "src/data/service-details/site-functions.json",
@@ -13,6 +19,7 @@ const WORK_PATHS = [
 
 const ADVISOR_PATH = "src/data/it-advisor.json";
 const PRICING_PATH = "src/data/pricing.json";
+const PRICING_FINDER_PATH = "src/lib/pricing-finder.ts";
 const SERVICES_PATH = "src/data/services.json";
 const WORKS_PATH = "src/data/works.json";
 const GUIDE_PATH = "src/data/guide.json";
@@ -86,6 +93,7 @@ export function validateSystemsContentFiles(
   if (!designPricingFound) {
     errors.push(`${PRICING_PATH}.items: designの料金項目が必要です。`);
   }
+  validatePricingFinder(pricingKeys, errors);
 
   const routeAnchors = new Map<string, Set<string>>();
   const technicalResources = new Set<string>();
@@ -303,6 +311,78 @@ export function validateSystemsContentFiles(
   validateIndexLinks(files, routeAnchors, pricingItems ?? [], errors);
 
   return errors;
+}
+
+type PricingFinderShape = {
+  categoryIds: readonly string[];
+  sizeIds: readonly string[];
+  matches: Record<string, Record<string, readonly string[]>>;
+};
+
+export function validatePricingFinder(
+  pricingKeys: ReadonlySet<string>,
+  errors: string[],
+  finder: PricingFinderShape = {
+    categoryIds: pricingFinderCategoryIds,
+    sizeIds: pricingFinderSizeIds,
+    matches: pricingFinderMatches,
+  },
+) {
+  const categoryIds = new Set(finder.categoryIds);
+  const sizeIds = new Set(finder.sizeIds);
+
+  for (const category of finder.categoryIds) {
+    for (const size of finder.sizeIds) {
+      const scope = `${PRICING_FINDER_PATH}.matches.${category}.${size}`;
+      const cell: unknown = finder.matches[category]?.[size];
+
+      if (!Array.isArray(cell)) {
+        errors.push(`${scope}: 配列が必要です。`);
+        continue;
+      }
+
+      if (cell.length < 1 || cell.length > 4) {
+        errors.push(`${scope}: 1〜4件必要です。`);
+      }
+
+      const localKeys = new Set<string>();
+
+      cell.forEach((key: unknown, index: number) => {
+        const keyScope = `${scope}[${index}]`;
+
+        if (typeof key !== "string" || key.trim() === "") {
+          errors.push(`${keyScope}: 文字列が必要です。`);
+          return;
+        }
+
+        if (localKeys.has(key)) {
+          errors.push(`${keyScope}: 重複しています。`);
+        }
+        localKeys.add(key);
+
+        if (!pricingKeys.has(key)) {
+          errors.push(`${keyScope}: 未知の料金keyです。`);
+        }
+      });
+    }
+  }
+
+  for (const category of Object.keys(finder.matches)) {
+    if (!categoryIds.has(category)) {
+      errors.push(
+        `${PRICING_FINDER_PATH}.matches.${category}: 未知のカテゴリです。`,
+      );
+      continue;
+    }
+
+    for (const size of Object.keys(finder.matches[category] ?? {})) {
+      if (!sizeIds.has(size)) {
+        errors.push(
+          `${PRICING_FINDER_PATH}.matches.${category}.${size}: 未知の規模です。`,
+        );
+      }
+    }
+  }
 }
 
 function validateServiceIndex(
