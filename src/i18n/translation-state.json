@@ -1,8 +1,8 @@
 {
-  "sourceHash": "6ecedecb53973ece6ff094adaa9ab4b34c536fe0e6a43792ddc9eb952d384e08",
+  "sourceHash": "9e8ecc41b09c3b9bd12de905ec790950916a2074b3fe972dc4693081ae4290d9",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "6ecedecb53973ece6ff094adaa9ab4b34c536fe0e6a43792ddc9eb952d384e08",
+    "sourceHash": "9e8ecc41b09c3b9bd12de905ec790950916a2074b3fe972dc4693081ae4290d9",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -119,8 +119,8 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/astro-i18n-blog-translation.md": {
-        "source": "a29a200d8368a6b030f7f4a55cf36f6be69e5419262980bcea40ff0cc2282859",
-        "translations": "d54287197c5ad2a43272aa03a543f97af75b341d39f7710e9e606f16346cfc38",
+        "source": "b1d7683007440fdc9aba2e19b55e0828452bccf234ea7823fd45bea931f20ac1",
+        "translations": "5dd200718ae688781b46ed9664f4b999905c2783feeb3fa411664f19f9b75efd",
         "lastUpdated": "2026-11-17T00:00:00+09:00"
       },
       "src/content/insights/astro-performance-tuning.md": {
