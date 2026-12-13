@@ -297,7 +297,8 @@
     "pricingSummaries": [
       {
         "label": "Mensal",
-        "note": "Consultoria técnica contínua e suporte a lançamentos e melhorias de pequena escala"
+        "note": "Consultas ilimitadas por e-mail. Escolha entre 4 planos de acordo com as necessidades de reuniões, visitas e manutenção.",
+        "price": "De 3.000 a 50.000 ienes por mês"
       },
       {
         "label": "Pontual",
@@ -399,18 +400,20 @@
       }
     ],
     "plansTitle": "Suporte mensal para consultas contínuas ou suporte pontual para uma necessidade definida.",
-    "plansLead": "No plano mensal, definimos antecipadamente a frequência das consultas e a capacidade de trabalho; no pontual, o objeto e os critérios de conclusão. O método de contato, o prazo estimado de resposta e os custos adicionais também são informados no contrato após a análise do ambiente.",
+    "plansLead": "O plano mensal define o escopo das reuniões, visitas e manutenção. Em trabalhos avulsos, o escopo e os critérios de conclusão são acordados com antecedência. Depois de verificar seu ambiente, explicitamos no contrato os canais de contato, prazos estimados de resposta e custos adicionais.",
     "plans": [
       {
         "title": "Mensal — Assessoria de TI",
-        "summary": "Para empresas que desejam realizar pequenas implementações, lançamentos e melhorias operacionais enquanto consultam continuamente decisões técnicas.",
+        "summary": "Para empresas que buscam orientação contínua para decisões técnicas sobre AI e TI. Escolha Light, Standard, Plus ou Prime segundo a necessidade de reuniões, visitas e manutenção.",
         "includes": [
-          "Consultas periódicas sobre AI e TI",
-          "Suporte à seleção e configuração inicial de ferramentas",
-          "Suporte a lançamentos e melhorias de pequena escala dentro da capacidade acordada",
+          "Consultas ilimitadas por e-mail.",
+          "Reuniões on-line (1 sessão dura cerca de 1 hora, de até 2 por mês a ilimitadas conforme o plano, com reserva de horários disponíveis)",
+          "Visitas presenciais (até 1 gratuita por mês no Plus e ilimitadas no Prime)",
+          "Manutenção de sites e sistemas que entregamos (a partir do Standard)",
+          "Pequenos ajustes (até 1 por mês no Standard, o equivalente a 2 horas por mês no Plus e a 5 horas por mês no Prime)",
           "Revisão técnica e segunda opinião sobre propostas de fornecedores externos"
         ],
-        "boundary": "A franquia básica é de 4 horas mensais no Light e 12 horas no Standard, incluindo todas as consultas, pesquisas, trabalhos, verificações e comunicação. O tempo não utilizado não acumula; o tempo adicional e novos desenvolvimentos de maior porte são orçados antes do início."
+        "boundary": "Como mostra a tabela de preços, as consultas por e-mail são ilimitadas. Reuniões, visitas, manutenção e pequenos ajustes seguem o escopo de cada plano. Visitas gratuitas não usadas não passam para o mês seguinte. Alterações maiores e novos projetos recebem orçamento separado e não integram a mensalidade de assessoria. Servidores, domínios e demais custos de infraestrutura são cobrados à parte pelo custo efetivo. Não cobramos por domínios que você já possui."
       },
       {
         "title": "Pontual — Suporte específico",
@@ -424,7 +427,7 @@
         "boundary": "O escopo básico é o primeiro lançamento de 1 aplicativo web existente em 1 ambiente. Alterações de código, migração de dados, CI/CD, projeto de monitoramento e backup e operação contínua são orçados separadamente. As condições de verificação e retrabalho são informadas no orçamento, e os custos de serviços externos ficam a cargo do cliente. O escopo básico é uma configuração padrão com até 4 horas no total para reuniões, configuração, verificações, entrega e comunicação. Configurações complexas ou tempo adicional são orçados antes do início."
       }
     ],
-    "priceNote": "Os valores exibidos são estimativas com impostos incluídos. O escopo e o preço finais são confirmados em um orçamento individual após a análise inicial. Taxas de serviços externos, licenças, custos de domínio e servidor e trabalho adicional após a definição dos requisitos não estão incluídos.",
+    "priceNote": "Os valores exibidos são estimativas com impostos incluídos. O valor de cada plano depende do escopo. Serviços externos, licenças, domínios, servidores e trabalho adicional após a definição dos requisitos não estão incluídos.",
     "processTitle": "Definimos o método e as responsabilidades antes de levar um pequeno escopo à produção.",
     "processLead": "Mesmo quando o lançamento é urgente, confirmamos os dados envolvidos, as permissões, o método de recuperação e quem toma a decisão final.",
     "process": [
@@ -467,9 +470,8 @@
       "A saída da AI é revisada por uma pessoa, e a decisão empresarial final cabe ao cliente."
     ],
     "excludedTitle": "Trabalho não coberto pela assessoria",
-    "excludedLead": "Para nos concentrarmos em decisões, projeto e implementação, suporte cotidiano de help desk e atendimento ilimitado estão excluídos.",
+    "excludedLead": "O suporte cotidiano a computadores pode ser prestado por chat ou on-line. As seguintes atividades não estão incluídas na taxa de assessoria.",
     "excluded": [
-      "Suporte cotidiano de help desk, como instruções básicas de PC e redefinição de senhas",
       "Monitoramento 24 horas por dia, 365 dias por ano e resposta imediata a incidentes",
       "Desenvolvimento, alterações ou investigação ilimitados dentro da mensalidade",
       "Desenvolvimento de grande porte ou alterações em sistemas centrais além do escopo acordado",
@@ -493,7 +495,7 @@
       },
       {
         "question": "A mensalidade inclui trabalho de desenvolvimento?",
-        "answer": "Inclui o trabalho dentro do escopo acordado no contrato de cada plano. Novos desenvolvimentos de grande porte e grandes integrações de sistemas são orçados separadamente."
+        "answer": "Cada plano inclui pequenos ajustes e manutenção dentro do escopo previsto. Novos projetos, alterações de grande porte e integrações de sistemas ficam fora da taxa de assessoria e têm orçamento separado."
       },
       {
         "question": "Podemos solicitar apenas a implantação?",
@@ -505,7 +507,7 @@
       },
       {
         "question": "Também podemos solicitar suporte cotidiano para PC?",
-        "answer": "O help desk para instruções básicas ou redefinição de senhas está excluído. Cobrimos decisões de adoção, implementação, projeto operacional e segundas opiniões técnicas."
+        "answer": "Sim. Podemos auxiliar por chat ou on-line com uso básico do computador, redefinição de senhas e outros pedidos cotidianos. Também oferecemos orientação sobre implantação, configuração, planejamento da operação e segundas opiniões técnicas."
       },
       {
         "question": "Vocês garantem a economia de tempo ou a precisão da AI?",
@@ -524,18 +526,53 @@
     "items": [
       {
         "label": "Engenheiro consultor de TI — Light",
-        "price": "A partir de 49,500 ienes por mês",
-        "note": "Inclui 1 a 2 consultas por mês, seleção de ferramentas de AI e TI, configuração inicial e suporte a lançamentos de pequena escala para até 1 projeto simultâneo. O limite de horas e os custos adicionais são informados antes do contrato. Até 4 horas mensais no total, incluindo consultas, pesquisa, trabalho, verificações e comunicação. O tempo não utilizado não acumula; trabalhos adicionais são orçados antes do início."
+        "price": "3.000 ienes por mês",
+        "note": "Para empresas que querem contar com alguém para consultar. Consultas ilimitadas por e-mail. Até 2 reuniões on-line por mês (1 sessão dura cerca de 1 hora, 1 reserva por vez). As visitas não estão incluídas (visita avulsa: 16.500 ienes mais deslocamento). Não inclui manutenção nem pequenos ajustes em sites e sistemas que entregamos. Alterações de grande porte e novos projetos têm orçamento à parte. Despesas de infraestrutura, como servidores e domínios, são cobradas à parte pelo valor efetivo."
       },
       {
         "label": "Engenheiro consultor de TI — Standard",
-        "price": "A partir de 102,300 ienes por mês",
-        "note": "Dentro do número de consultas e do limite de horas definidos no contrato: implantação, depuração e testes, relatórios de andamento e análise do uso e de possíveis melhorias. Monitoramento 24 horas e resposta imediata a incidentes não estão incluídos. Até 12 horas mensais no total, incluindo consultas, pesquisa, trabalho, verificações e comunicação. O tempo não utilizado não acumula; trabalhos adicionais são orçados antes do início."
+        "price": "5.000 ienes por mês",
+        "note": "Para empresas que usam uma solução entregue por nós e buscam um único canal de manutenção e consulta. Consultas ilimitadas por e-mail. Reuniões on-line ilimitadas (1 reserva por vez). As visitas não estão incluídas (visita avulsa: 16.500 ienes mais deslocamento). Inclui manutenção de sites e sistemas que entregamos. Até 1 pequeno ajuste por mês, como trocar texto ou imagens. Alterações de grande porte e novos projetos têm orçamento à parte. Despesas de infraestrutura, como servidores e domínios, são cobradas à parte pelo valor efetivo."
+      },
+      {
+        "label": "Engenheiro consultor de TI — Plus",
+        "price": "15.000 ienes por mês",
+        "note": "Para empresas que precisam de visitas ocasionais. Consultas ilimitadas por e-mail. Reuniões on-line ilimitadas (2 reservas por vez). Até 1 visita gratuita por mês, com deslocamento incluído. A partir da 2.ª visita, são 15.000 ienes mais deslocamento por visita. As visitas gratuitas não utilizadas não passam para o mês seguinte. Inclui manutenção de sites e sistemas que entregamos. Pequenos ajustes equivalentes a até 2 horas por mês. Alterações de grande porte e novos projetos têm orçamento à parte. Despesas de infraestrutura, como servidores e domínios, são cobradas à parte pelo valor efetivo."
+      },
+      {
+        "label": "Engenheiro consultor de TI — Prime",
+        "price": "50.000 ienes por mês",
+        "note": "Para organizações que desejam delegar o papel de responsável interno pela TI. Consultas ilimitadas por e-mail. Reuniões on-line ilimitadas (3 reservas por vez). Visitas gratuitas e ilimitadas (1 reserva por vez). Cobrimos o deslocamento de até 3 visitas por mês. A partir da 4.ª, o deslocamento é cobrado pelo custo real. As visitas gratuitas não utilizadas não passam para o mês seguinte. Inclui manutenção de sites e sistemas que entregamos. Pequenos ajustes equivalentes a até 5 horas por mês. Alterações de grande porte e novos projetos recebem orçamento separado e prioritário. Despesas de infraestrutura, como servidores e domínios, são cobradas à parte pelo valor efetivo."
       },
       {
         "label": "Suporte pontual à implantação",
         "price": "A partir de ¥50,000",
         "note": "Para 1 aplicativo web existente em 1 ambiente: seleção do ambiente recomendado, configuração inicial de domínio, SSL, VPS ou nuvem, lançamento, verificação de funcionamento e transferência. Alterações de código, migração, CI/CD, projeto de monitoramento e backup e operação contínua são orçados separadamente. O escopo básico é uma configuração padrão com até 4 horas no total para reuniões, configuração, verificações, entrega e comunicação. Configurações complexas ou tempo adicional são orçados antes do início."
+      },
+      {
+        "label": "Implantação de LAN pequena (cerca de 10 dispositivos)",
+        "price": "A partir de 80.000 ienes",
+        "note": "Planejamos e configuramos uma LAN pequena para cerca de 10 dispositivos. Cabeamento não incluído. Despesas efetivas com servidores, domínios, equipamentos, licenças e serviços terceirizados são cobradas à parte."
+      },
+      {
+        "label": "Implantação de LAN com e sem fio (até cerca de 30 dispositivos)",
+        "price": "A partir de 150.000 ienes",
+        "note": "Planejamos e configuramos uma LAN com e sem fio para até cerca de 30 dispositivos. Cabeamento não incluído. Despesas efetivas com servidores, domínios, equipamentos, licenças e serviços terceirizados são cobradas à parte."
+      },
+      {
+        "label": "Implantação e migração do Microsoft 365 / Google Workspace",
+        "price": "Base de 50.000 ienes + a partir de 3.000 ienes por 1 pessoa",
+        "note": "Estimativa para migrações com baixo volume de dados. Despesas efetivas com servidores, domínios, equipamentos, licenças e serviços terceirizados são cobradas à parte."
+      },
+      {
+        "label": "Preparação de computadores e dispositivos",
+        "price": "A partir de 5.000 ienes por 1 dispositivo",
+        "note": "Estimativa para aplicar a mesma configuração em vários dispositivos. Despesas efetivas com servidores, domínios, equipamentos, licenças e serviços terceirizados são cobradas à parte."
+      },
+      {
+        "label": "Treinamento em ferramentas de AI e de TI",
+        "price": "A partir de 30.000 ienes por 1 sessão",
+        "note": "Estimativa para um treinamento de cerca de 2 horas com materiais existentes. Despesas efetivas com servidores, domínios, equipamentos, licenças e serviços terceirizados são cobradas à parte."
       },
       {
         "label": "Pacote inicial de melhoria operacional com AI",
@@ -548,13 +585,18 @@
         "note": "Construção de produção após a PoC, integração com sistemas existentes, permissões, aprovações, logs de auditoria, testes, lançamento e transferência operacional. O orçamento é preparado conforme os requisitos. O valor é indicativo para uma configuração mínima. Acordamos os processos, telas, permissões, integrações e escopo de migração antes de elaborar um orçamento individual."
       },
       {
+        "label": "Chatbot interno de AI (consulta materiais internos)",
+        "price": "A partir de 200.000 ienes",
+        "note": "Estimativa para uso de ferramentas prontas de criação. As tarifas de serviços externos de AI e os gastos com servidores, domínios, licenças e afins são cobrados à parte pelo valor efetivo."
+      },
+      {
         "label": "Automação de pequena escala e apoio operacional",
-        "price": "A partir de ¥300,000",
-        "note": "Automatizamos em pequena escala entradas, consolidações, notificações e verificações existentes. O valor é indicativo para uma configuração mínima. Acordamos os processos, telas, permissões, integrações e escopo de migração antes de elaborar um orçamento individual."
+        "price": "A partir de 50.000 ienes",
+        "note": "Automatizamos pequenas partes da entrada de dados, compilação, notificação e conferência já existentes. Inclui automações simples com GAS, Excel ou ajustes no kintone. O preço é uma estimativa da configuração mínima. O orçamento individual é feito após acertarmos os processos, o número de telas, as permissões, as integrações externas e o escopo da migração."
       },
       {
         "label": "Ferramenta empresarial interna",
-        "price": "A partir de ¥500,000",
+        "price": "A partir de 400.000 ienes",
         "note": "Ferramenta de pequeno a médio porte com painel administrativo, formulários, listas, exportação de CSV, permissões e funções relacionadas. O valor é indicativo para uma configuração mínima. Acordamos os processos, telas, permissões, integrações e escopo de migração antes de elaborar um orçamento individual."
       },
       {
@@ -658,14 +700,24 @@
         "note": "Atualizações, permissões, verificação de mudanças e consultas. Alvos, frequência, horas e trabalho extra são definidos individualmente."
       },
       {
+        "label": "Criação de página de destino (1 página)",
+        "price": "A partir de 80.000 ienes",
+        "note": "Criamos uma página de destino de 1 página a partir de um modelo. A estimativa pressupõe que você forneça textos e fotos. Estimativa com impostos incluídos. Gastos externos são cobrados pelo valor efetivo. Pedidos além do escopo acordado recebem orçamento antes do início do trabalho adicional."
+      },
+      {
         "label": "Plano de lançamento",
-        "price": "156,750 ienes",
+        "price": "A partir de 150.000 ienes",
         "note": "Até 5 páginas fixas. Design padrão, organização dos textos a partir dos materiais fornecidos, adaptação para smartphones, notícias, SEO básico, formulário e orientações de publicação e atualização. Valor estimado com impostos. Custos externos são cobrados à parte pelo valor real; solicitações além do escopo acordado são orçadas antes do início."
       },
       {
         "label": "Plano de ampliação e renovação",
-        "price": "A partir de 330,000 ienes",
+        "price": "A partir de 350.000 ienes",
         "note": "Até 10 páginas fixas como referência, com entrevista acordada e propostas de texto e estrutura. A migração do conteúdo existente é orçada separadamente. Valor estimado com impostos. Custos externos são cobrados à parte pelo valor real; solicitações além do escopo acordado são orçadas antes do início."
+      },
+      {
+        "label": "Loja virtual de pequeno porte",
+        "price": "A partir de 300.000 ienes",
+        "note": "Criamos uma loja virtual pequena com um tema pronto de uma plataforma como a Shopify. Design personalizado, cadastro de muitos produtos e integração com sistemas externos têm orçamento à parte. Estimativa com impostos incluídos. Gastos externos são cobrados pelo valor efetivo. Pedidos além do escopo acordado recebem orçamento antes do início do trabalho adicional."
       },
       {
         "label": "Criação personalizada e funções adicionais",
@@ -674,13 +726,13 @@
       },
       {
         "label": "Manutenção do site",
-        "price": "5,500 ienes por mês",
-        "note": "Verificação automática de disponibilidade e backups, inspeções periódicas, diagnóstico inicial, restauração prevista e comunicação por até 30 minutos mensais. Atualizações de conteúdo não estão incluídas. Valor estimado com impostos. Custos externos são cobrados à parte pelo valor real; horas excedentes são orçadas antes do início."
+        "price": "5.000 ienes por mês",
+        "note": "A manutenção do site é oferecida no plano Standard da assessoria com engenheiro de TI. Também é possível consultar sobre TI e AI. Estimativa com impostos incluídos. Gastos externos são cobrados à parte pelo valor efetivo."
       },
       {
         "label": "Atualizações assistidas",
         "price": "15,400 ienes por mês",
-        "note": "Aos 30 minutos mensais de manutenção são adicionados 60 minutos mensais para atualizar textos, imagens e notícias, incluindo revisão, comunicação e publicação (até 90 minutos mensais no total). Valor estimado com impostos. Custos externos são cobrados à parte pelo valor real; horas excedentes são orçadas antes do início."
+        "note": "Acrescenta à manutenção do site até 60 minutos por mês para atualizar textos, imagens e avisos, incluindo conferência, comunicação e publicação. Estimativa com impostos incluídos. Gastos externos são cobrados à parte pelo valor efetivo. O tempo adicional recebe orçamento antes do início do trabalho."
       },
       {
         "label": "Aproveitamento e melhorias",
@@ -1438,7 +1490,7 @@
     },
     "website": {
       "title": "Criação de sites e apoio à atualização",
-      "description": "Criação de sites para pequenas empresas, lojas e espaços de formação, com apoio às atualizações após a publicação. A criação começa em 156,750 ienes; a manutenção custa 5,500 ienes por mês e o plano mensal com atualizações incluídas começa em 15,400 ienes. Apresentamos valores de referência com impostos incluídos e especificamos o que está incluído.",
+      "description": "Criação de sites e suporte a atualizações após a publicação para pequenos negócios, lojas e escolas. Criação a partir de 150.000 ienes e suporte com atualizações a partir de 15.400 ienes por mês. A manutenção está no plano Standard da assessoria com engenheiro de TI (5.000 ienes por mês). Confira os valores estimados com impostos e o que está incluído.",
       "heroEyebrow": "WEBSITE / CRIAÇÃO E APOIO",
       "heroTitle": "Um site que lhe permite concentrar-se\nna sua atividade principal.",
       "heroLead": "Ajudamos a criar um site que dá a conhecer os pontos fortes da sua loja ou atividade, desde a organização dos textos até às atualizações após a publicação. Prestamos apoio a pequenas empresas, lojas e espaços de formação, independentemente do setor de atividade.",
@@ -1521,12 +1573,12 @@
           "priceNote": "Fazemos um orçamento individual após analisar as funcionalidades pretendidas, os serviços externos, o tratamento dos dados e a forma de operação."
         },
         {
-          "title": "Plano de manutenção",
-          "body": "Para quem atualiza os conteúdos por conta própria, mas prefere delegar as verificações técnicas periódicas.",
+          "title": "Manutenção (plano Standard da assessoria com engenheiro de TI)",
+          "body": "Para quem atualiza o próprio conteúdo e quer delegar verificações técnicas periódicas e contar com um canal de consulta. A manutenção é oferecida no plano Standard da assessoria com engenheiro de TI.",
           "includes": [
             "Verificação automática da disponibilidade, cópias de segurança e inspeções periódicas",
             "Análise inicial de falhas e restauro a partir de uma cópia de segurança previamente acordada",
-            "Até 30 minutos por mês, no total, para inspeções, análise inicial, restauros e comunicações relacionadas"
+            "Consultas sobre TI e AI além da manutenção do site"
           ],
           "priceNote": "Não inclui a atualização de textos, imagens ou notícias. Não garante a resolução de falhas de fornecedores externos, assistência 24 horas por dia nem resposta imediata."
         },
@@ -1534,9 +1586,9 @@
           "title": "Plano de gestão de atualizações",
           "body": "Para quem pretende pedir, através de um único contacto, alterações ao horário, aos preços, às fotografias e às notícias.",
           "includes": [
-            "Inclui o Plano de manutenção, com até 30 minutos por mês",
+            "Manutenção do site (escopo de manutenção do plano Standard da assessoria com engenheiro de TI)",
             "Substituição de textos e imagens nas páginas existentes e publicação de notícias",
-            "Até 60 minutos por mês para tarefas de atualização, incluindo a validação do conteúdo, as comunicações, os pedidos de confirmação e a publicação, até 90 minutos por mês no total, incluindo a manutenção"
+            "Até 60 minutos por mês de atualizações, incluindo conferência das alterações, comunicação, pedido de aprovação e publicação"
           ],
           "priceNote": "A criação de novas páginas, alterações de design, novas funcionalidades e redação de textos longos são orçamentadas à parte. O cliente deverá fornecer as fotografias e as informações factuais a publicar."
         },
@@ -1554,7 +1606,7 @@
       ],
       "costExample": {
         "title": "Exemplo de custos durante 1 ano",
-        "body": "Plano de criação inicial: 156,750 ienes + Plano de gestão de atualizações: 15,400 ienes × 12 meses = 341,550 ienes, com impostos incluídos. Os custos externos, como domínio, alojamento e serviços pagos, são cobrados à parte. Também pode pedir apenas o serviço de criação, sem contratar apoio mensal."
+        "body": "Plano de lançamento a partir de 150.000 ienes + serviço de atualizações assistidas de 15.400 ienes × 12 meses = a partir de 334.800 ienes (impostos incluídos). Custos externos, como domínios, servidores e serviços pagos, são cobrados à parte. É possível contratar só a criação sem o suporte mensal."
       },
       "termsTitle": "O âmbito do serviço: condições que pode confirmar antes de contratar",
       "terms": [
