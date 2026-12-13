@@ -297,7 +297,8 @@
     "pricingSummaries": [
       {
         "label": "Mensual",
-        "note": "Consulta técnica continua y soporte para pequeños lanzamientos y mejoras"
+        "note": "Consultas ilimitadas por correo electrónico. Elija entre 4 planes según las reuniones, visitas y el mantenimiento que necesite.",
+        "price": "De 3.000 a 50.000 yenes al mes"
       },
       {
         "label": "Puntual",
@@ -399,18 +400,20 @@
       }
     ],
     "plansTitle": "Soporte mensual para consultas continuas o puntual para una necesidad definida.",
-    "plansLead": "En el plan mensual acordamos frecuencia y capacidad; en el puntual, objetivo y criterios de finalización. El contrato también indica comunicación, plazo de respuesta y costes adicionales tras revisar el entorno.",
+    "plansLead": "El alcance de las reuniones, visitas y el mantenimiento depende del plan mensual. Para un encargo puntual, acordamos el alcance y los criterios de finalización con antelación. Tras revisar su entorno, especificamos en el contrato los canales de contacto, el plazo orientativo de respuesta y los cargos adicionales.",
     "plans": [
       {
         "title": "Mensual — Asesoría IT",
-        "summary": "Para empresas que desean pequeñas adopciones, lanzamientos y mejoras con orientación técnica continua.",
+        "summary": "Para negocios que quieren consultar de forma continuada sus decisiones técnicas de AI y TI. Elija el plan ligero, estándar, Plus o Prime según sus necesidades de reuniones, visitas y mantenimiento.",
         "includes": [
-          "Consultas periódicas sobre AI e IT",
-          "Soporte para seleccionar y configurar herramientas",
-          "Pequeños lanzamientos y mejoras dentro de la capacidad acordada",
+          "Consultas ilimitadas por correo electrónico.",
+          "Reuniones en línea (1 sesión dura aproximadamente 1 hora, entre un máximo de 2 al mes y sin límite según el plan, con reserva según disponibilidad)",
+          "Visitas (hasta 1 gratuita al mes con Plus y sin límite con Prime)",
+          "Mantenimiento de los sitios web y sistemas que hayamos entregado (a partir del plan estándar)",
+          "Cambios menores (hasta 1 al mes con el plan estándar, el equivalente a 2 horas al mes con Plus y a 5 horas al mes con Prime)",
           "Revisión técnica y segunda opinión sobre proveedores externos"
         ],
-        "boundary": "La cobertura básica es de 4 horas al mes para Light y 12 horas para Standard, incluidas consultas, investigación, trabajo, comprobaciones y comunicación. El tiempo no utilizado no se acumula; el tiempo adicional y el desarrollo nuevo de mayor alcance se presupuestan antes de comenzar."
+        "boundary": "Como indica la tabla de precios, las consultas por correo son ilimitadas. El plan determina las reuniones, visitas, el mantenimiento y los cambios menores incluidos. Las visitas gratuitas no utilizadas no se acumulan. Los cambios importantes y los nuevos desarrollos se presupuestan como proyectos aparte, fuera de la cuota. Los servidores, dominios y demás infraestructura se facturan aparte según el gasto real. No cobramos por un dominio que ya tenga."
       },
       {
         "title": "Puntual — Soporte específico",
@@ -424,7 +427,7 @@
         "boundary": "El alcance base es el primer lanzamiento de 1 aplicación Web existente en 1 entorno. Cambios de código, migración, CI/CD, supervisión, copias de seguridad y operación continua se presupuestan aparte. El presupuesto indica comprobaciones y retrabajo; el cliente paga servicios externos. El alcance básico es una configuración estándar con hasta 4 horas en total para reuniones, configuración, comprobaciones, entrega y comunicación. Las configuraciones complejas y el tiempo adicional se presupuestan antes de comenzar."
       }
     ],
-    "priceNote": "Los precios mostrados son estimaciones con impuestos incluidos. El alcance y precio finales se confirman tras una revisión. No incluyen servicios externos, licencias, dominio, servidor ni trabajo adicional tras definir requisitos.",
+    "priceNote": "Los importes indicados son estimaciones con impuestos incluidos. Cada plan varía según el alcance. No incluyen servicios externos, licencias, dominios, servidores ni trabajo añadido tras acordar los requisitos.",
     "processTitle": "Definimos el método y las responsabilidades antes de llevar un alcance pequeño a producción.",
     "processLead": "Incluso con urgencia, confirmamos los datos, permisos, recuperación y responsable de la decisión final.",
     "process": [
@@ -467,9 +470,8 @@
       "Una persona revisa las salidas de AI y el cliente toma la decisión empresarial final."
     ],
     "excludedTitle": "Trabajo no incluido en la asesoría",
-    "excludedLead": "Para centrarnos en decisiones, diseño e implementación, se excluyen el soporte rutinario y la atención ilimitada.",
+    "excludedLead": "La asistencia diaria con equipos se ofrece por chat o en línea. La cuota de asesoría excluye los siguientes servicios.",
     "excluded": [
-      "Soporte rutinario como instrucciones básicas de PC y restablecimiento de contraseñas",
       "Supervisión 24 horas, 365 días y respuesta inmediata a incidentes",
       "Desarrollo, cambios o investigación ilimitados dentro de la cuota mensual",
       "Desarrollo a gran escala o cambios del sistema central fuera del alcance acordado",
@@ -493,7 +495,7 @@
       },
       {
         "question": "¿La cuota mensual incluye desarrollo?",
-        "answer": "Incluye el alcance acordado para cada plan. El nuevo desarrollo a gran escala y las grandes integraciones se presupuestan aparte."
+        "answer": "Cada plan incluye los cambios menores y el mantenimiento dentro de su alcance. Los nuevos desarrollos, los cambios importantes y la integración de sistemas se presupuestan como proyectos aparte, fuera de la cuota de asesoría."
       },
       {
         "question": "¿Podemos solicitar solo el despliegue?",
@@ -505,7 +507,7 @@
       },
       {
         "question": "¿Podemos solicitar soporte diario de PC?",
-        "answer": "Se excluye el soporte de operaciones básicas y contraseñas. Cubrimos decisiones de adopción, implementación, diseño operativo y segundas opiniones técnicas."
+        "answer": "Sí. Podemos atender por chat o en línea tareas habituales como el manejo básico del equipo o el restablecimiento de contraseñas. También puede consultar sobre decisiones de adopción, configuración, diseño de operaciones y segundas opiniones técnicas."
       },
       {
         "question": "¿Garantizan el ahorro de tiempo o la precisión de AI?",
@@ -524,18 +526,53 @@
     "items": [
       {
         "label": "Asesoría de TI por un ingeniero — plan ligero",
-        "price": "Desde 49,500 yenes al mes",
-        "note": "Incluye 1–2 consultas al mes, selección de herramientas de AI e IT, configuración inicial y soporte para un lanzamiento pequeño con hasta 1 proyecto simultáneo. Los límites de horas y los costes adicionales se indican antes del contrato. Hasta 4 horas mensuales en total, incluidas consultas, investigación, trabajo, comprobaciones y comunicación. El tiempo no utilizado no se acumula; cualquier trabajo adicional se presupuesta antes de comenzar."
+        "price": "3.000 yenes al mes",
+        "note": "Para negocios que buscan a alguien a quien consultar para empezar. Consultas ilimitadas por correo electrónico. Hasta 2 reuniones en línea al mes (1 sesión dura aproximadamente 1 hora, 1 reserva a la vez). No incluye visitas (visita puntual: 16.500 yenes más desplazamiento). No incluye mantenimiento ni cambios menores en los sitios web y sistemas que hayamos entregado. Los cambios importantes y los nuevos desarrollos se presupuestan por separado. Los costes de infraestructura, como servidores y dominios, se facturan aparte según el gasto real."
       },
       {
         "label": "Asesoría de TI por un ingeniero — plan estándar",
-        "price": "Desde 102,300 yenes al mes",
-        "note": "Incluye despliegues dentro de los límites de consultas y horas de trabajo acordados al contratar, depuración y pruebas, informes de estado y revisión del uso y de posibles mejoras. No incluye supervisión las 24 horas del día ni respuesta inmediata ante incidencias. El total mensual de consultas, investigación, trabajo, revisiones y comunicaciones está limitado a 12 horas. Las horas no utilizadas no se acumulan; cualquier exceso se presupuestará por separado antes de empezar."
+        "price": "5.000 yenes al mes",
+        "note": "Para negocios que usan un sitio o sistema que les hemos entregado y quieren un único punto de contacto para mantenimiento y consultas. Consultas ilimitadas por correo electrónico. Reuniones en línea ilimitadas (1 reserva a la vez). No incluye visitas (visita puntual: 16.500 yenes más desplazamiento). Incluye mantenimiento de los sitios web y sistemas que hayamos entregado. Hasta 1 cambio menor al mes, como sustituir texto o imágenes. Los cambios importantes y los nuevos desarrollos se presupuestan por separado. Los costes de infraestructura, como servidores y dominios, se facturan aparte según el gasto real."
+      },
+      {
+        "label": "Asesoría de TI por un ingeniero — plan Plus",
+        "price": "15.000 yenes al mes",
+        "note": "Para negocios que necesitan visitas ocasionales. Consultas ilimitadas por correo electrónico. Reuniones en línea ilimitadas (2 reservas a la vez). Hasta 1 visita gratuita al mes, incluido el desplazamiento. A partir de la 2.ª visita, 15.000 yenes más desplazamiento por visita. Las visitas gratuitas no utilizadas no se acumulan para el mes siguiente. Incluye mantenimiento de los sitios web y sistemas que hayamos entregado. Cambios menores por un máximo equivalente a 2 horas al mes. Los cambios importantes y los nuevos desarrollos se presupuestan por separado. Los costes de infraestructura, como servidores y dominios, se facturan aparte según el gasto real."
+      },
+      {
+        "label": "Asesoría de TI por un ingeniero — plan Prime",
+        "price": "50.000 yenes al mes",
+        "note": "Para organizaciones que quieren delegar la función del responsable interno de TI. Consultas ilimitadas por correo electrónico. Reuniones en línea ilimitadas (3 reservas a la vez). Visitas gratuitas ilimitadas (1 reserva a la vez). Cubrimos los desplazamientos de hasta 3 visitas al mes. Desde la 4.ª, se cobra el coste real del desplazamiento. Las visitas gratuitas no utilizadas no se acumulan para el mes siguiente. Incluye mantenimiento de los sitios web y sistemas que hayamos entregado. Cambios menores por un máximo equivalente a 5 horas al mes. Los cambios importantes y nuevos desarrollos se presupuestan por separado y con prioridad. Los costes de infraestructura, como servidores y dominios, se facturan aparte según el gasto real."
       },
       {
         "label": "Asistencia puntual para despliegues",
         "price": "Desde ¥50.000",
         "note": "Tomamos como base 1 aplicación web existente y 1 entorno. Nos encargamos de elegir el entorno recomendado, configurar inicialmente el dominio, SSL, VPS o servicios en la nube, publicar, comprobar el funcionamiento y realizar el traspaso. Las modificaciones de código, migraciones, CI/CD, diseño de supervisión y copias de seguridad, y la operación continua se presupuestan por separado. La configuración estándar contempla hasta 4 horas en total para reuniones, configuración, comprobaciones, traspaso y comunicaciones. Las configuraciones complejas o el tiempo adicional se presupuestan por separado antes de empezar."
+      },
+      {
+        "label": "Instalación de LAN pequeña (unos 10 dispositivos)",
+        "price": "Desde 80.000 yenes",
+        "note": "Diseñamos y configuramos una LAN pequeña para unos 10 dispositivos. El cableado no está incluido. Los costes de servidores, dominios, equipos, licencias y trabajos subcontratados se cobran aparte según el gasto real."
+      },
+      {
+        "label": "Instalación de LAN cableada e inalámbrica (hasta unos 30 dispositivos)",
+        "price": "Desde 150.000 yenes",
+        "note": "Diseñamos y configuramos una LAN cableada e inalámbrica para hasta unos 30 dispositivos. El cableado no está incluido. Los costes de servidores, dominios, equipos, licencias y trabajos subcontratados se cobran aparte según el gasto real."
+      },
+      {
+        "label": "Implementación y migración de Microsoft 365 / Google Workspace",
+        "price": "Base de 50.000 yenes + desde 3.000 yenes por 1 persona",
+        "note": "Estimación para migraciones con pocos datos. Los costes de servidores, dominios, equipos, licencias y trabajos subcontratados se cobran aparte según el gasto real."
+      },
+      {
+        "label": "Preparación de equipos y dispositivos",
+        "price": "Desde 5.000 yenes por 1 dispositivo",
+        "note": "Estimación para aplicar la misma configuración a varios dispositivos. Los costes de servidores, dominios, equipos, licencias y trabajos subcontratados se cobran aparte según el gasto real."
+      },
+      {
+        "label": "Formación en herramientas de AI y TI",
+        "price": "Desde 30.000 yenes por 1 sesión",
+        "note": "Estimación para una sesión de unas 2 horas con material ya disponible. Los costes de servidores, dominios, equipos, licencias y trabajos subcontratados se cobran aparte según el gasto real."
       },
       {
         "label": "Paquete inicial de mejora operativa con AI",
@@ -548,13 +585,18 @@
         "note": "Implementación en producción tras la PoC, integración con los sistemas existentes, gestión de permisos y aprobaciones, registros de auditoría, pruebas, publicación y traspaso a operaciones. El presupuesto se adapta a los requisitos. El importe indicado es orientativo para la configuración mínima. Prepararemos un presupuesto personalizado tras acordar los procesos incluidos, el número de pantallas, los permisos, las integraciones externas y el alcance de la migración."
       },
       {
+        "label": "Chatbot interno de AI (consulta documentos internos)",
+        "price": "Desde 200.000 yenes",
+        "note": "Estimación con herramientas de desarrollo ya disponibles. Las tarifas de servicios externos de AI y gastos de servidores, dominios o licencias se cobran aparte según el gasto real."
+      },
+      {
         "label": "Automatización sencilla y asistencia operativa",
-        "price": "Desde ¥300.000",
-        "note": "Automatizamos a pequeña escala tareas existentes de introducción de datos, agregación, notificación y verificación. El importe indicado es orientativo para la configuración mínima. Prepararemos un presupuesto personalizado tras acordar los procesos incluidos, el número de pantallas, los permisos, las integraciones externas y el alcance de la migración."
+        "price": "Desde 50.000 yenes",
+        "note": "Automatizamos a pequeña escala tareas existentes de entrada de datos, agregación, notificación y revisión. Incluye automatizaciones sencillas con GAS, Excel o ajustes en kintone. El importe orientativo corresponde a la configuración mínima. Acordamos el alcance de los procesos, el número de pantallas, los permisos, las integraciones y la migración antes de preparar un presupuesto individual."
       },
       {
         "label": "Herramienta empresarial de uso interno",
-        "price": "Desde ¥500.000",
+        "price": "Desde 400.000 yenes",
         "note": "Herramienta de pequeña o mediana escala con panel de administración, formularios, listados, exportación CSV y gestión de permisos. El importe indicado es orientativo para la configuración mínima. Prepararemos un presupuesto personalizado tras acordar los procesos incluidos, el número de pantallas, los permisos, las integraciones externas y el alcance de la migración."
       },
       {
@@ -658,14 +700,24 @@
         "note": "Revisiones y consultas sobre actualizaciones, permisos y cambios. El alcance, la frecuencia, las horas de trabajo y las condiciones de asistencia adicional se definirán para cada caso."
       },
       {
+        "label": "Creación de una página de destino (1 página)",
+        "price": "Desde 80.000 yenes",
+        "note": "Creamos una página de destino de 1 página a partir de una plantilla. La estimación supone que el cliente proporciona texto y fotografías. Estimación con impuestos incluidos. Los gastos externos se facturan según el coste real. Las solicitudes fuera del alcance acordado se presupuestan antes de empezar el trabajo adicional."
+      },
+      {
         "label": "Plan de lanzamiento",
-        "price": "156,750 yenes",
+        "price": "Desde 150.000 yenes",
         "note": "Hasta 5 páginas estáticas. Incluye diseño estándar, edición y organización del contenido a partir de los materiales proporcionados, adaptación a móviles, sección de noticias, SEO básico, formulario, publicación y guía de actualización. Importe orientativo con impuestos incluidos. Los costes externos se facturan aparte al coste real; cualquier solicitud adicional que exceda el alcance de producción acordado se presupuesta antes de empezar."
       },
       {
         "label": "Plan de renovación y mejora",
-        "price": "Desde 330,000 yenes",
+        "price": "Desde 350.000 yenes",
         "note": "Se toma como base un máximo de 10 páginas estáticas e incluye las entrevistas acordadas y una propuesta de contenido y estructura. La migración de contenido existente se presupuesta por separado. Importe orientativo con impuestos incluidos. Los costes externos se facturan aparte al coste real; cualquier solicitud adicional que exceda el alcance de producción acordado se presupuesta antes de empezar."
+      },
+      {
+        "label": "Tienda en línea pequeña",
+        "price": "Desde 300.000 yenes",
+        "note": "Creamos una tienda en línea pequeña con un tema ya disponible en una plataforma como Shopify. El diseño a medida, el alta de muchos productos y la integración con sistemas externos se presupuestan por separado. Estimación con impuestos incluidos. Los gastos externos se facturan según el coste real. Las solicitudes fuera del alcance acordado se presupuestan antes de empezar el trabajo adicional."
       },
       {
         "label": "Desarrollo a medida y nuevas funciones",
@@ -674,13 +726,13 @@
       },
       {
         "label": "Mantenimiento del sitio web",
-        "price": "5,500 yenes al mes",
-        "note": "Incluye comprobaciones automáticas de disponibilidad y copias de seguridad, revisiones periódicas, análisis inicial de incidencias, restauración prevista y comunicaciones, hasta 30 minutos al mes. No incluye actualizaciones de contenido. Importe orientativo con impuestos incluidos. Los costes externos se facturan aparte al coste real; el tiempo que exceda el límite se presupuesta antes de empezar."
+        "price": "5.000 yenes al mes",
+        "note": "El mantenimiento web está disponible con el plan estándar de la asesoría de TI por un ingeniero. También permite hacer consultas de TI y AI. Estimación con impuestos incluidos. Los gastos externos se facturan aparte según el coste real."
       },
       {
         "label": "Servicio de actualizaciones",
         "price": "15,400 yenes al mes",
-        "note": "A los 30 minutos mensuales de mantenimiento se añaden 60 minutos al mes para actualizar textos, imágenes y avisos, incluidas la revisión, la coordinación y la publicación (hasta un total de 90 minutos al mes). Importe orientativo con impuestos incluidos. Los costes externos se facturan aparte al coste real; el tiempo que exceda el límite se presupuesta antes de empezar."
+        "note": "Añade al mantenimiento web hasta 60 minutos al mes de actualizaciones de texto, imágenes y avisos, incluida la revisión, comunicación y publicación. Estimación con impuestos incluidos. Los gastos externos se facturan aparte según el coste real. El tiempo adicional se presupuesta antes de empezar."
       },
       {
         "label": "Optimización y mejora",
@@ -1433,7 +1485,7 @@
     },
     "website": {
       "title": "Diseño web y soporte para actualizaciones",
-      "description": "Creación de sitios web y soporte para las actualizaciones posteriores a la publicación, dirigido a pequeñas empresas, comercios y centros de formación. Diseño desde 156,750 yenes, mantenimiento por 5,500 yenes al mes y plan mensual con actualizaciones desde 15,400 yenes. Le indicamos los precios orientativos con impuestos incluidos y qué incluyen.",
+      "description": "Creación de sitios web y apoyo con las actualizaciones tras el lanzamiento para pequeños negocios, tiendas y centros educativos. Creación desde 150.000 yenes y soporte con actualizaciones desde 15.400 yenes al mes. El mantenimiento se ofrece con el plan estándar de la asesoría de TI por un ingeniero (5.000 yenes al mes). Consulte los precios orientativos con impuestos y el alcance.",
       "heroEyebrow": "SITIOS WEB / DISEÑO Y SOPORTE",
       "heroTitle": "Una web para que pueda centrarse\nen su actividad principal.",
       "heroLead": "Le ayudamos a crear una página web que transmita el atractivo de su comercio o negocio, desde la organización de los textos hasta las actualizaciones posteriores a la publicación. Atendemos consultas de pequeñas empresas, comercios, centros de formación y otros sectores.",
@@ -1516,12 +1568,12 @@
           "priceNote": "Elaboraremos un presupuesto personalizado tras confirmar las funciones, los servicios externos, el tratamiento de los datos y el método de gestión."
         },
         {
-          "title": "Plan de mantenimiento",
-          "body": "Para quienes actualizan los contenidos por su cuenta y prefieren delegar las revisiones técnicas periódicas.",
+          "title": "Mantenimiento (plan estándar de asesoría de TI por un ingeniero)",
+          "body": "Para quienes actualizan su propio contenido y quieren delegar las revisiones técnicas periódicas y contar con un canal de consulta. El plan estándar de la asesoría de TI por un ingeniero incluye el mantenimiento.",
           "includes": [
             "Comprobaciones automáticas de disponibilidad, copias de seguridad y revisiones periódicas",
             "Evaluación inicial de incidencias y restauración desde las copias de seguridad acordadas previamente",
-            "Hasta un total de 30 minutos al mes para revisiones, diagnóstico, restauraciones y comunicaciones relacionadas"
+            "Consultas de TI y AI además del mantenimiento web"
           ],
           "priceNote": "No incluye la actualización de textos, imágenes ni novedades. Este plan no garantiza la recuperación de fallos en servicios de terceros, la atención durante 24 horas ni una respuesta inmediata."
         },
@@ -1529,9 +1581,9 @@
           "title": "Plan de gestión de actualizaciones",
           "body": "Para quienes quieren solicitar en un único punto de contacto los cambios de horarios, tarifas, fotos y novedades.",
           "includes": [
-            "Contenido del plan de mantenimiento (hasta 30 minutos al mes)",
+            "Mantenimiento web (alcance del plan estándar de asesoría de TI por un ingeniero)",
             "Sustitución de textos e imágenes en páginas existentes y publicación de novedades",
-            "Las tareas de actualización, incluidas la revisión del contenido, la comunicación, la solicitud de confirmación y la publicación, están limitadas a 60 minutos al mes (hasta 90 minutos al mes en total, junto con el mantenimiento)"
+            "Hasta 60 minutos al mes de actualizaciones, incluida la revisión de los cambios, la comunicación, la solicitud de aprobación y la publicación"
           ],
           "priceNote": "La creación de páginas, los cambios de diseño, las nuevas funciones y la redacción de textos extensos se presupuestan aparte. El cliente deberá proporcionar las fotografías y la información que se vaya a publicar."
         },
@@ -1549,7 +1601,7 @@
       ],
       "costExample": {
         "title": "Ejemplo de costes para un período inicial de 1 año",
-        "body": "Plan de puesta en marcha: 156,750 yenes + Plan de gestión de actualizaciones: 15,400 yenes × 12 meses = 341,550 yenes (impuestos incluidos). Los gastos externos, como el dominio, el servidor y los servicios de pago, se abonan aparte. También puede consultar solo sobre el desarrollo, sin contratar soporte mensual."
+        "body": "Plan de lanzamiento desde 150.000 yenes + servicio de actualizaciones de 15.400 yenes × 12 meses = desde 334.800 yenes (impuestos incluidos). Los gastos externos, como dominios, servidores y servicios de pago, se cobran aparte. Puede contratar solo la creación del sitio, sin soporte mensual."
       },
       "termsTitle": "Alcance del servicio: información clara antes de contratar",
       "terms": [

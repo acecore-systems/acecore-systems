@@ -297,7 +297,8 @@
     "pricingSummaries": [
       {
         "label": "Monthly",
-        "note": "Ongoing technical consultation and support for small-scale launches and improvements"
+        "note": "Unlimited consultation by email. Choose from 4 plans based on the meetings, visits, and maintenance you need.",
+        "price": "¥3,000–¥50,000 per month"
       },
       {
         "label": "One-time",
@@ -399,18 +400,20 @@
       }
     ],
     "plansTitle": "Monthly support for ongoing consultation, or one-time support for a defined need.",
-    "plansLead": "For monthly plans, we agree on consultation frequency and work capacity; for one-time work, we agree on the target and completion criteria in advance. Communication methods, response-time guidance, and additional fees are also stated in the contract after reviewing the target environment.",
+    "plansLead": "Monthly plans define the scope of meetings, visits, and maintenance. For one-off work, we agree on scope and completion criteria in advance. We review your environment and specify contact methods, expected response times, and extra charges in the contract.",
     "plans": [
       {
         "title": "Monthly — IT Advisory",
-        "summary": "For businesses that want to make small improvements, launch solutions, and improve operations while receiving ongoing guidance on technical decisions.",
+        "summary": "For businesses that want ongoing advice on technical decisions about AI and IT. Choose Lite, Standard, Plus, or Prime based on the meetings, visits, and maintenance you need.",
         "includes": [
-          "Regular consultation about AI and IT",
-          "Support selecting and initially configuring tools",
-          "Support for small-scale launches and improvements within the agreed work capacity",
+          "Unlimited consultation by email.",
+          "Online meetings (1 session of around 1 hour, from up to 2 per month to unlimited depending on the plan, subject to availability)",
+          "On-site visits (up to 1 free per month with Plus, unlimited with Prime)",
+          "Maintenance of websites and systems we delivered (Standard and above)",
+          "Minor changes (up to 1 per month with Standard, the equivalent of 2 hours per month with Plus, and 5 hours per month with Prime)",
           "Technical review and a second opinion on external vendor proposals"
         ],
-        "boundary": "The base allowance is 4 hours per month for Light and 12 hours for Standard, including all consultation, research, work, checks, and communication. Unused time does not roll over; additional time and substantial new development are quoted before work starts."
+        "boundary": "As shown in the pricing table, email consultations are unlimited. The number of meetings, visits, maintenance coverage, and scope of minor changes vary by plan. Unused free visits do not carry over. Major changes and new builds are quoted as separate projects outside the advisory fee. Infrastructure such as servers and domains is billed separately at cost. We do not charge for a domain you already own."
       },
       {
         "title": "One-time — Spot Support",
@@ -424,7 +427,7 @@
         "boundary": "The base scope is the first launch of 1 existing Web app in 1 environment. Code changes, data migration, CI/CD, monitoring and backup design, and ongoing operations are estimated separately. The estimate states the conditions for operational checks and rework, and external service fees are paid by the customer. The basic scope is a standard configuration with up to 4 hours in total for meetings, setup, checks, handover, and communication. Complex configurations or additional time are quoted before work starts."
       }
     ],
-    "priceNote": "Displayed prices are tax-inclusive estimates. The final scope and price are confirmed in an individual estimate after an initial review. External service fees, license fees, domain and server costs, and additional work after requirements are finalized are not included.",
+    "priceNote": "The prices shown are estimates including tax. Individual plan costs vary by scope. External service fees, licences, domain and server charges, and extra work after requirements are agreed are excluded.",
     "processTitle": "We define the method and responsibilities before moving a small scope into production.",
     "processLead": "Even when launch is urgent, we confirm the data involved, permissions, recovery method, and final decision-maker.",
     "process": [
@@ -467,9 +470,8 @@
       "AI output is reviewed by a person, and the customer makes the final business decision."
     ],
     "excludedTitle": "Work not covered by the advisory service",
-    "excludedLead": "To focus on decisions, design, and implementation, routine help-desk work and unlimited support are excluded.",
+    "excludedLead": "Routine PC support is available via chat or online. The advisory fee excludes the following services.",
     "excluded": [
-      "Routine help-desk support such as basic PC instruction and password resets",
       "24-hour, 365-day monitoring and immediate incident response",
       "Unlimited development, changes, or investigation within the monthly fee",
       "Large-scale development or core-system changes beyond the agreed scope",
@@ -493,7 +495,7 @@
       },
       {
         "question": "Does the monthly fee include development work?",
-        "answer": "It includes work within the scope agreed in the contract for each plan. Full-scale new development and large system integrations are estimated separately."
+        "answer": "Plans cover maintenance and minor changes within their stated scope. New builds, major changes, and system integrations are quoted as separate projects outside the advisory fee."
       },
       {
         "question": "Can we request deployment only?",
@@ -505,7 +507,7 @@
       },
       {
         "question": "Can we also request day-to-day PC support?",
-        "answer": "Help-desk work such as basic instruction and password resets is excluded. We cover adoption decisions, implementation, operational design, and technical second opinions."
+        "answer": "Yes. We can help with everyday PC tasks such as basic use and password resets via chat or online support. You can also ask us about adoption decisions, setup, operations planning, and technical second opinions."
       },
       {
         "question": "Do you guarantee time savings or AI accuracy?",
@@ -524,18 +526,53 @@
     "items": [
       {
         "label": "IT Advisory Engineer — Lite",
-        "price": "From ¥49,500/month",
-        "note": "Includes 1–2 consultations per month, AI and IT tool selection, initial setup, and support for small-scale launches, with up to 1 project underway at a time. The work-hour limit and any additional fees will be clearly stated before the contract is signed. Consultations, research, work, reviews, and communications are capped at 4 hours per month. Unused hours do not roll over; any overage will be quoted separately before work begins."
+        "price": "¥3,000/month",
+        "note": "For businesses looking for an adviser to get started. Unlimited consultation by email. Up to 2 online meetings per month (1 session of around 1 hour, 1 booking at a time). Visits are not included (one-off visit: ¥16,500 plus travel). Maintenance and minor changes to websites and systems we delivered are not included. Major changes and new builds are quoted separately. Infrastructure costs such as servers and domains are billed separately at cost."
       },
       {
         "label": "IT Advisory Engineer — Standard",
-        "price": "From ¥102,300/month",
-        "note": "Includes deployments, debugging and testing, status reports, and reviews of usage and potential improvements, within the consultation and work-hour limits agreed at contract signing. 24-hour monitoring and immediate incident response are not included. Consultations, research, work, reviews, and communications are capped at 12 hours per month. Unused hours do not roll over; any overage will be quoted separately before work begins."
+        "price": "¥5,000/month",
+        "note": "For businesses using something we delivered and looking for a single point of contact for maintenance and advice. Unlimited consultation by email. Unlimited online meetings (1 booking at a time). Visits are not included (one-off visit: ¥16,500 plus travel). Includes maintenance of websites and systems we delivered. Up to 1 minor change per month, such as swapping text or images. Major changes and new builds are quoted separately. Infrastructure costs such as servers and domains are billed separately at cost."
+      },
+      {
+        "label": "IT Advisory Engineer — Plus",
+        "price": "¥15,000/month",
+        "note": "For businesses that would like occasional on-site visits. Unlimited consultation by email. Unlimited online meetings (2 bookings at a time). Up to 1 free visit per month, including travel. From the 2nd visit, each costs ¥15,000 plus travel. Unused free visits do not carry over to the next month. Includes maintenance of websites and systems we delivered. Minor changes equivalent to up to 2 hours per month. Major changes and new builds are quoted separately. Infrastructure costs such as servers and domains are billed separately at cost."
+      },
+      {
+        "label": "IT Advisory Engineer — Prime",
+        "price": "¥50,000/month",
+        "note": "For organizations that need someone to take on the role of an in-house IT lead. Unlimited consultation by email. Unlimited online meetings (3 bookings at a time). Unlimited free visits (1 booking at a time). We cover travel for up to 3 visits per month. From the 4th visit, travel is billed at cost. Unused free visits do not carry over to the next month. Includes maintenance of websites and systems we delivered. Minor changes equivalent to up to 5 hours per month. Major changes and new builds are quoted separately and given priority in the quoting process. Infrastructure costs such as servers and domains are billed separately at cost."
       },
       {
         "label": "One-Off Deployment Support",
         "price": "From ¥50,000",
         "note": "Based on 1 existing web app and 1 environment, this includes selecting a recommended environment, initial setup of the domain, SSL, VPS or cloud, launch, functionality checks, and handover. Code changes, migration, CI/CD, monitoring and backup design, and ongoing operations are quoted separately. The standard package covers up to 4 hours in total for meetings, setup, functionality checks, handover, and communications. Complex configurations or work exceeding the time limit will be quoted separately before work begins."
+      },
+      {
+        "label": "Small LAN setup (around 10 devices)",
+        "price": "From ¥80,000",
+        "note": "We design and configure a small LAN for around 10 devices. Cabling work is not included. Actual costs for servers, domains, equipment, licences, and outsourced work are billed separately."
+      },
+      {
+        "label": "Wired and wireless LAN setup (up to around 30 devices)",
+        "price": "From ¥150,000",
+        "note": "We design and configure a wired and wireless LAN for up to around 30 devices. Cabling work is not included. Actual costs for servers, domains, equipment, licences, and outsourced work are billed separately."
+      },
+      {
+        "label": "Microsoft 365 / Google Workspace setup and migration",
+        "price": "¥50,000 base fee plus a per-person fee (from ¥3,000 for 1 person)",
+        "note": "Estimate for migrations involving a small amount of data. Actual costs for servers, domains, equipment, licences, and outsourced work are billed separately."
+      },
+      {
+        "label": "PC and device setup",
+        "price": "From ¥5,000 for 1 device",
+        "note": "Estimate for applying the same configuration to multiple devices. Actual costs for servers, domains, equipment, licences, and outsourced work are billed separately."
+      },
+      {
+        "label": "Training in AI and IT tools",
+        "price": "From ¥30,000 for 1 session",
+        "note": "Estimate for a session of around 2 hours using existing materials. Actual costs for servers, domains, equipment, licences, and outsourced work are billed separately."
       },
       {
         "label": "AI Workflow Improvement Starter Pack",
@@ -548,13 +585,18 @@
         "note": "Production implementation following a PoC, integration with existing systems, permissions, approvals and audit logs, testing, launch, and operational handover. Quoted according to requirements. The displayed price is an estimate for the minimum configuration. We will provide a tailored quote after agreeing on the target workflows, number of screens, permissions, external integrations, and migration scope."
       },
       {
+        "label": "Internal AI chatbot (uses internal documents)",
+        "price": "From ¥200,000",
+        "note": "Estimate for using off-the-shelf build tools. External AI service fees and actual costs for servers, domains, licences, and similar expenses are billed separately."
+      },
+      {
         "label": "Small-Scale Automation and Workflow Support",
-        "price": "From ¥300,000",
-        "note": "We automate existing data-entry, aggregation, notification, and verification tasks on a small scale. The displayed price is an estimate for the minimum configuration. We will provide a tailored quote after agreeing on the target workflows, number of screens, permissions, external integrations, and migration scope."
+        "price": "From ¥50,000",
+        "note": "We automate small parts of your existing data entry, reporting, notification, and verification workflows. This includes simple automation with GAS, Excel, or changes to kintone. The price is an estimate for the minimum setup. We quote individually after agreeing on the business processes, number of screens, permissions, external integrations, and migration scope."
       },
       {
         "label": "Internal Business Tool",
-        "price": "From ¥500,000",
+        "price": "From ¥400,000",
         "note": "A small-to-medium-sized tool with admin screens, forms, lists, CSV export, permissions, and more. The displayed price is an estimate for the minimum configuration. We will provide a tailored quote after agreeing on the target workflows, number of screens, permissions, external integrations, and migration scope."
       },
       {
@@ -658,14 +700,24 @@
         "note": "Updates, permissions, reviews and consultations when changes are made. The scope, frequency, work hours, and conditions for additional support are defined individually."
       },
       {
+        "label": "Landing page production (1 page)",
+        "price": "From ¥80,000",
+        "note": "Production of a 1-page landing page using a template. This estimate assumes you provide the text and photos. Estimate includes tax. External costs are billed at cost. We quote requests beyond the agreed production scope before starting the extra work."
+      },
+      {
         "label": "Website Launch Plan",
-        "price": "¥156,750",
+        "price": "From ¥150,000",
         "note": "Up to 5 standard pages. Includes standard design, copy organization based on supplied materials, mobile-friendly design, announcements, basic SEO, a contact form, launch, and guidance on making updates. Indicative price inclusive of tax. Third-party costs are charged separately at cost; additional requests beyond the agreed production scope will be quoted before work begins."
       },
       {
         "label": "Enhanced Website and Redesign Plan",
-        "price": "From ¥330,000",
+        "price": "From ¥350,000",
         "note": "Based on up to 10 standard pages, with agreed discovery and proposals for copy and site structure. Migration of existing content is quoted separately once the scope is defined. Indicative price inclusive of tax. Third-party costs are charged separately at cost; additional requests beyond the agreed production scope will be quoted before work begins."
+      },
+      {
+        "label": "Small online store",
+        "price": "From ¥300,000",
+        "note": "We build a small online store using a ready-made theme from a platform such as Shopify. Custom design, large product catalogues, and integrations with external systems are quoted separately. Estimate includes tax. External costs are billed at cost. We quote requests beyond the agreed production scope before starting the extra work."
       },
       {
         "label": "Custom Development and Feature Additions",
@@ -674,13 +726,13 @@
       },
       {
         "label": "Website Maintenance",
-        "price": "¥5,500/month",
-        "note": "Includes automated availability checks and backups, periodic inspections, initial triage, standard recovery work, and communications, up to 30 minutes per month. Content updates are not included. Indicative price inclusive of tax. Third-party costs are charged separately at cost; any time overage will be quoted before work begins."
+        "price": "¥5,000/month",
+        "note": "Website maintenance is available through the IT Advisory Engineer Standard plan. You can also ask for IT and AI advice. Estimate includes tax. External costs are billed separately at cost."
       },
       {
         "label": "Managed Updates",
         "price": "¥15,400/month",
-        "note": "Includes 30 minutes of monthly maintenance, plus 60 minutes per month for updates to copy, images, and announcements, including review, coordination, and publishing (up to 90 minutes total per month). Indicative price inclusive of tax. Third-party costs are charged separately at cost; any time overage will be quoted before work begins."
+        "note": "Adds up to 60 minutes per month of updates to text, images, and announcements to website maintenance, including review, communication, and publication. Estimate includes tax. External costs are billed separately at cost. Any extra time is quoted before work starts."
       },
       {
         "label": "Ongoing Optimization and Improvements",
@@ -1438,7 +1490,7 @@
     },
     "website": {
       "title": "Website Design & Update Support",
-      "description": "Website design and post-launch update support for small businesses, local shops, and lesson studios. Website projects from 156,750 yen, maintenance from 5,500 yen per month, and managed updates from 15,400 yen per month. We explain estimated tax-inclusive pricing and what each plan includes.",
+      "description": "Website production and post-launch updates for small businesses, shops, and schools. Production starts at ¥150,000 and support with updates starts at ¥15,400 per month. Maintenance is available through the IT Advisory Engineer Standard plan (¥5,000 per month). See tax-inclusive estimates and what is covered.",
       "heroEyebrow": "WEBSITE / PRODUCTION & SUPPORT",
       "heroTitle": "A website that lets you\nfocus on your business.",
       "heroLead": "We help you create a website that showcases what makes your business special—from organizing the copy to post-launch updates. We welcome inquiries from small businesses, shops, lesson studios, and organizations in any industry.",
@@ -1521,12 +1573,12 @@
           "priceNote": "We'll provide a custom quote after reviewing the features, external services, data requirements, and how the site will be managed."
         },
         {
-          "title": "Maintenance Plan",
-          "body": "For those who will update their own website content and want us to handle regular technical checks.",
+          "title": "Maintenance (IT Advisory Engineer Standard)",
+          "body": "For those who update their own content and want regular technical checks and a point of contact for advice. Maintenance is available through the IT Advisory Engineer Standard plan.",
           "includes": [
             "Automated uptime checks, backups, and regular inspections",
             "Initial troubleshooting for outages and restoration from an agreed backup",
-            "Up to 30 minutes per month in total for inspections, troubleshooting, restoration, and related communications"
+            "IT and AI advice in addition to website maintenance"
           ],
           "priceNote": "Does not include updates to text, images, or announcements. This plan does not cover recovery from outages at external providers or provide 24-hour or immediate-response support."
         },
@@ -1534,9 +1586,9 @@
           "title": "Managed Updates Plan",
           "body": "For those who want to send us requests to update business hours, prices, photos, or announcements through a single point of contact.",
           "includes": [
-            "Everything in the Maintenance Plan (up to 30 minutes per month)",
+            "Website maintenance (coverage under IT Advisory Engineer Standard)",
             "Replacing copy or images on existing pages and publishing announcements",
-            "Up to 60 minutes per month for update work, including reviewing requests, communication, approvals, and publishing (up to 90 minutes per month combined with maintenance)"
+            "Up to 60 minutes of updates per month, including reviewing changes, communication, requests for approval, and publication"
           ],
           "priceNote": "New pages, design changes, new features, and substantial new copywriting are quoted separately. You provide the photos and factual information to be published."
         },
@@ -1554,7 +1606,7 @@
       ],
       "costExample": {
         "title": "Example costs for the first 1 year",
-        "body": "Launch Plan: 156,750 yen + Managed Updates Plan: 15,400 yen × 12 months = 341,550 yen (tax included). External costs, including domains, hosting, and paid services, are additional. You can also ask us to build the site without monthly support."
+        "body": "Website Launch Plan from ¥150,000 + Managed Updates at ¥15,400 × 12 months = from ¥334,800 (tax included). Domains, servers, paid services, and other external costs are extra. You can also commission a site without monthly support."
       },
       "termsTitle": "What to expect before you get started",
       "terms": [

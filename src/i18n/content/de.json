@@ -297,7 +297,8 @@
     "pricingSummaries": [
       {
         "label": "Monatspauschale",
-        "note": "Kontinuierliche technische Beratung und Unterstützung für kleinere Releases und Verbesserungen"
+        "note": "Beratung per E-Mail ohne Mengenbegrenzung. Wählen Sie aus 4 Tarifen je nach gewünschten Terminen, Besuchen und Wartungsleistungen.",
+        "price": "3.000 bis 50.000 Yen pro Monat"
       },
       {
         "label": "Einmalig",
@@ -399,18 +400,20 @@
       }
     ],
     "plansTitle": "Festpreis für kontinuierliche Beratung und einmalige Beratung nur für das, was benötigt wird.",
-    "plansLead": "Bei einem Festhonorar werden die Beratungsfrequenz und der Arbeitsplan vorab festgelegt, bei einem Einmalhonorar werden Ziel und Abschlussbedingungen vorab festgelegt. Kontaktmethoden, Reaktionsrichtlinien, zusätzliche Kosten usw. werden zum Zeitpunkt des Vertragsabschlusses nach Bestätigung der Zielumgebung klar angegeben.",
+    "plansLead": "Umfang von Terminen, Besuchen und Wartung richtet sich nach dem Monatstarif. Bei Einzelaufträgen legen wir Umfang und Abschlusskriterien im Voraus fest. Nach Prüfung Ihrer Umgebung nennen wir im Vertrag Kontaktwege, voraussichtliche Antwortzeiten und zusätzliche Kosten.",
     "plans": [
       {
         "title": "Festes Honorar – IT-Berater",
-        "summary": "Für Unternehmen, die mit kleinen Einführungen, Releases und betrieblichen Verbesserungen fortfahren und gleichzeitig kontinuierlich technische Entscheidungen beraten möchten.",
+        "summary": "Für Unternehmen, die technische Entscheidungen zu AI und IT regelmäßig besprechen möchten. Wählen Sie je nach Bedarf an Terminen, Besuchen und Wartung zwischen Light, Standard, Plus und Prime.",
         "includes": [
-          "Regelmäßige Beratung zum Thema AI/IT",
-          "Unterstützung für Werkzeugauswahl und Grundeinstellungen",
-          "Kleine Veröffentlichungen und Verbesserungsunterstützung innerhalb des vereinbarten Arbeitsrahmens",
+          "Beratung per E-Mail ohne Mengenbegrenzung.",
+          "Online-Termine (rund 1 Stunde für 1 Termin, je nach Tarif bis zu 2 pro Monat oder unbegrenzt, buchbar nach Verfügbarkeit)",
+          "Besuche vor Ort (bei Plus bis zu 1 kostenloser Besuch pro Monat, bei Prime unbegrenzt)",
+          "Wartung der von uns gelieferten Websites und Systeme (ab Standard)",
+          "Kleinere Änderungen (bis zu 1 pro Monat bei Standard, im Umfang von 2 Stunden pro Monat bei Plus und 5 Stunden pro Monat bei Prime)",
           "Technische Bestätigung und Zweitmeinung zu Vorschlägen externer Anbieter"
         ],
-        "boundary": "Das Grundkontingent beträgt 4 Stunden pro Monat für Light und 12 Stunden für Standard, einschließlich aller Beratung, Recherche, Arbeiten, Prüfungen und Kommunikation. Ungenutzte Zeit wird nicht übertragen; Mehrarbeit und umfangreiche Neuentwicklung werden vor Beginn separat angeboten."
+        "boundary": "Wie in der Preisliste angegeben, ist die Beratung per E-Mail unbegrenzt. Anzahl der Termine und Umfang von Besuchen, Wartung und kleinen Änderungen richten sich nach dem Tarif. Kostenlose Besuche werden nicht in den nächsten Monat übertragen. Größere Änderungen und Neuentwicklungen werden außerhalb des Beratungshonorars als Einzelprojekte angeboten. Server, Domains und weitere Infrastrukturkosten rechnen wir separat zum tatsächlichen Aufwand ab. Für Domains, die Sie bereits besitzen, stellen wir nichts in Rechnung."
       },
       {
         "title": "Einzelaufnahme – Spot-Unterstützung",
@@ -424,7 +427,7 @@
         "boundary": "Der Grundumfang ist die erste Veröffentlichung von 1 bestehenden Webanwendung in 1 Umgebung. Codeänderungen, Datenmigration, CI/CD, Monitoring- und Backup-Design sowie der laufende Betrieb werden separat angeboten. Abnahme- und Nacharbeitsbedingungen stehen im Angebot; externe Gebühren trägt der Kunde. Der Grundumfang ist eine Standardkonfiguration mit insgesamt bis zu 4 Stunden für Besprechungen, Einrichtung, Prüfungen, Übergabe und Kommunikation. Komplexe Konfigurationen und zusätzliche Zeit werden vor Beginn separat angeboten."
       }
     ],
-    "priceNote": "Der angezeigte Betrag ist ein Richtwert inklusive Steuern. Die offizielle Spanne und Menge wird durch einen individuellen Kostenvoranschlag nach vorheriger Bestätigung ermittelt. Gebühren für die Nutzung externer Dienste, Lizenzgebühren, Domänen-/Servergebühren und zusätzlicher Aufwand nach Festlegung der Anforderungen sind nicht enthalten.",
+    "priceNote": "Die angezeigten Richtpreise enthalten Steuern. Der Betrag für den jeweiligen Tarif hängt vom Umfang ab. Externe Dienste, Lizenzen, Domains, Server und Zusatzarbeiten nach Festlegung der Anforderungen sind nicht enthalten.",
     "processTitle": "Nachdem wir uns für die Methode und den Verantwortungsbereich entschieden haben, werden wir mit der eigentlichen Umsetzung fortfahren.",
     "processLead": "Auch wenn die Veröffentlichung dringend ist, überprüfen Sie die zu verarbeitenden Daten, Berechtigungen, Wiederherstellungsmethode und den endgültigen Entscheidungsträger.",
     "process": [
@@ -467,9 +470,8 @@
       "Die Ergebnisse der AI werden von Menschen überprüft und die endgültige Geschäftsentscheidung wird vom Kunden getroffen."
     ],
     "excludedTitle": "Arbeit wird nicht als Berater bearbeitet",
-    "excludedLead": "Da der Schwerpunkt auf Beurteilung, Design und Konstruktion liegt, sind der tägliche Helpdesk und der unbegrenzte Support nicht abgedeckt.",
+    "excludedLead": "Unterstützung bei alltäglichen PC-Fragen ist per Chat oder online möglich. Folgende Leistungen sind nicht im Beratungshonorar enthalten.",
     "excluded": [
-      "Täglicher Helpdesk für grundlegende Anleitungen zur PC-Bedienung, Zurücksetzen von Passwörtern usw.",
       "Monitoring 24 Stunden am Tag, 365 Tage im Jahr, und sofortige Störungsbehebung",
       "Unbegrenzte Entwicklung, Änderung und Forschung im Rahmen einer monatlichen Gebühr",
       "Groß angelegte Entwicklung oder Änderung des Kernsystems über den vereinbarten Umfang hinaus",
@@ -493,7 +495,7 @@
       },
       {
         "question": "Enthält die monatliche Gebühr Entwicklungsarbeit?",
-        "answer": "Jeder Plan umfasst den zum Zeitpunkt des Vertragsabschlusses vereinbarten Arbeitsumfang. Für umfassende Neuentwicklungen und groß angelegte Systemintegrationen werden separate Kostenvoranschläge bereitgestellt."
+        "answer": "Kleinere Änderungen und Wartung sind im jeweiligen Tarifumfang enthalten. Neue Projekte, größere Änderungen und Systemanbindungen werden außerhalb des Beratungshonorars separat angeboten."
       },
       {
         "question": "Kann ich einfach eine Bereitstellung anfordern?",
@@ -505,7 +507,7 @@
       },
       {
         "question": "Kann ich täglichen PC-Support anfordern?",
-        "answer": "Helpdesk-Dienste wie grundlegende Vorgänge und das Zurücksetzen von Passwörtern werden nicht abgedeckt. Dies umfasst Installationsentscheidungen, Konstruktion, Betriebsdesign und technische Zweitmeinungen."
+        "answer": "Ja. Bei alltäglichen PC-Aufgaben, etwa der grundlegenden Bedienung oder dem Zurücksetzen von Passwörtern, helfen wir per Chat oder online. Sie können sich auch zu Einführungsentscheidungen, Einrichtung, Betriebsplanung und technischen Zweitmeinungen beraten lassen."
       },
       {
         "question": "Sind Zeitersparnis und AI-Genauigkeit garantiert?",
@@ -524,18 +526,53 @@
     "items": [
       {
         "label": "IT Advisor Engineer Light",
-        "price": "Ab 49,500 Yen pro Monat",
-        "note": "1–2 Beratungen pro Monat, Auswahl von AI- und IT-Werkzeugen, Ersteinrichtung und Unterstützung für höchstens 1 kleine parallele Veröffentlichung. Arbeitszeitlimit und Zusatzkosten werden vor Vertragsabschluss genannt. Insgesamt bis zu 4 Stunden pro Monat für Beratung, Recherche, Arbeiten, Prüfungen und Kommunikation. Ungenutzte Zeit wird nicht übertragen; zusätzliche Arbeiten werden vor Beginn separat angeboten."
+        "price": "3.000 Yen pro Monat",
+        "note": "Für Unternehmen, die zunächst eine Anlaufstelle für Fragen suchen. Beratung per E-Mail ohne Mengenbegrenzung. Bis zu 2 Online-Termine pro Monat (etwa 1 Stunde für 1 Termin, 1 gleichzeitige Buchung). Besuche sind nicht enthalten (Einzelbesuch: 16.500 Yen zuzüglich Fahrtkosten). Wartung und kleinere Änderungen an den von uns gelieferten Websites und Systemen sind nicht enthalten. Für größere Änderungen und Neuentwicklungen erstellen wir ein separates Angebot. Infrastrukturkosten wie Server und Domains werden getrennt vom Beratungshonorar zum tatsächlichen Aufwand abgerechnet."
       },
       {
         "label": "IT Advisor Engineer Standard",
-        "price": "Ab 102,300 Yen pro Monat",
-        "note": "Bereitstellung, Debugging und Tests, Statusberichte, Bestätigung des Nutzungsstatus und Verbesserungskandidaten usw. innerhalb der bei Vertragsabschluss festgelegten maximalen Anzahl an Beratungen und Arbeitsstunden. Beinhaltet keine 24-Stunden-Überwachung und sofortige Fehlerbehebung. Insgesamt bis zu 12 Stunden pro Monat für Beratung, Recherche, Arbeiten, Prüfungen und Kommunikation. Ungenutzte Zeit wird nicht übertragen; zusätzliche Arbeiten werden vor Beginn separat angeboten."
+        "price": "5.000 Yen pro Monat",
+        "note": "Für Unternehmen, die eine von uns gelieferte Lösung nutzen und für Wartung und Beratung eine gemeinsame Anlaufstelle suchen. Beratung per E-Mail ohne Mengenbegrenzung. Unbegrenzte Online-Termine (1 gleichzeitige Buchung). Besuche sind nicht enthalten (Einzelbesuch: 16.500 Yen zuzüglich Fahrtkosten). Die Wartung der von uns gelieferten Websites und Systeme ist enthalten. Bis zu 1 kleinere Änderung pro Monat, etwa der Austausch von Texten oder Bildern. Für größere Änderungen und Neuentwicklungen erstellen wir ein separates Angebot. Infrastrukturkosten wie Server und Domains werden getrennt vom Beratungshonorar zum tatsächlichen Aufwand abgerechnet."
+      },
+      {
+        "label": "IT Advisor Engineer Plus",
+        "price": "15.000 Yen pro Monat",
+        "note": "Für Unternehmen, die gelegentliche Besuche vor Ort wünschen. Beratung per E-Mail ohne Mengenbegrenzung. Unbegrenzte Online-Termine (2 gleichzeitige Buchungen). Bis zu 1 kostenloser Besuch einschließlich Fahrtkosten pro Monat. Ab dem 2. Besuch je 15.000 Yen zuzüglich Fahrtkosten. Nicht genutzte kostenlose Besuche werden nicht in den nächsten Monat übertragen. Die Wartung der von uns gelieferten Websites und Systeme ist enthalten. Kleinere Änderungen bis zu einem Gegenwert von 2 Arbeitsstunden pro Monat. Für größere Änderungen und Neuentwicklungen erstellen wir ein separates Angebot. Infrastrukturkosten wie Server und Domains werden getrennt vom Beratungshonorar zum tatsächlichen Aufwand abgerechnet."
+      },
+      {
+        "label": "IT Advisor Engineer Prime",
+        "price": "50.000 Yen pro Monat",
+        "note": "Für Organisationen, die die Aufgabe der internen IT-Ansprechperson auslagern möchten. Beratung per E-Mail ohne Mengenbegrenzung. Unbegrenzte Online-Termine (3 gleichzeitige Buchungen). Unbegrenzte kostenlose Besuche (1 gleichzeitige Buchung). Wir tragen die Fahrtkosten für bis zu 3 Besuche pro Monat. Ab dem 4. Besuch werden sie zum tatsächlichen Aufwand berechnet. Nicht genutzte kostenlose Besuche werden nicht in den nächsten Monat übertragen. Die Wartung der von uns gelieferten Websites und Systeme ist enthalten. Kleinere Änderungen im Umfang von bis zu 5 Arbeitsstunden pro Monat. Für größere Änderungen und Neuentwicklungen erstellen wir mit Vorrang ein separates Angebot. Infrastrukturkosten wie Server und Domains werden getrennt vom Beratungshonorar zum tatsächlichen Aufwand abgerechnet."
       },
       {
         "label": "Unterstützung für die Spot-Bereitstellung",
         "price": "Ab 50.000 Yen",
         "note": "Grundumfang sind 1 bestehende Webanwendung und 1 Umgebung: Auswahl der empfohlenen Umgebung, Ersteinrichtung von Domain, SSL, VPS oder Cloud, Veröffentlichung, Funktionsprüfung und Übergabe. Codeänderungen, Migration, CI/CD, Monitoring- und Backup-Design sowie laufender Betrieb werden separat angeboten. Der Grundumfang ist eine Standardkonfiguration mit insgesamt bis zu 4 Stunden für Besprechungen, Einrichtung, Prüfungen, Übergabe und Kommunikation. Komplexe Konfigurationen und zusätzliche Zeit werden vor Beginn separat angeboten."
+      },
+      {
+        "label": "Einrichtung eines kleinen LAN (rund 10 Geräte)",
+        "price": "Ab 80.000 Yen",
+        "note": "Wir planen und konfigurieren ein kleines LAN für rund 10 Geräte. Verkabelungsarbeiten sind nicht enthalten. Ausgaben für Server, Domains, Geräte, Lizenzen und externe Arbeiten werden separat zum tatsächlichen Aufwand abgerechnet."
+      },
+      {
+        "label": "Einrichtung eines LAN mit und ohne Kabel (bis zu rund 30 Geräte)",
+        "price": "Ab 150.000 Yen",
+        "note": "Wir planen und konfigurieren ein kabelgebundenes und drahtloses LAN für bis zu rund 30 Geräte. Verkabelungsarbeiten sind nicht enthalten. Ausgaben für Server, Domains, Geräte, Lizenzen und externe Arbeiten werden separat zum tatsächlichen Aufwand abgerechnet."
+      },
+      {
+        "label": "Einführung und Migration von Microsoft 365 / Google Workspace",
+        "price": "50.000 Yen Grundpreis + ab 3.000 Yen für 1 Person",
+        "note": "Richtwert für Migrationen mit geringem Datenvolumen. Ausgaben für Server, Domains, Geräte, Lizenzen und externe Arbeiten werden separat zum tatsächlichen Aufwand abgerechnet."
+      },
+      {
+        "label": "Einrichtung von PCs und Endgeräten",
+        "price": "Ab 5.000 Yen für 1 Gerät",
+        "note": "Richtwert für dieselbe Konfiguration auf mehreren Geräten. Ausgaben für Server, Domains, Geräte, Lizenzen und externe Arbeiten werden separat zum tatsächlichen Aufwand abgerechnet."
+      },
+      {
+        "label": "Schulung zu AI- und IT-Werkzeugen",
+        "price": "Ab 30.000 Yen für 1 Schulung",
+        "note": "Richtwert für eine etwa 2-stündige Schulung mit vorhandenen Unterlagen. Ausgaben für Server, Domains, Geräte, Lizenzen und externe Arbeiten werden separat zum tatsächlichen Aufwand abgerechnet."
       },
       {
         "label": "Starterpaket zur AI-Geschäftsverbesserung",
@@ -548,13 +585,18 @@
         "note": "Post-PoC-Produktionsaufbau, bestehende Systemverknüpfung, Autoritäts-/Genehmigungs-/Auditprotokolle, Tests, Veröffentlichung und Betriebsübernahme. Wir unterbreiten Ihnen ein Angebot entsprechend Ihren Anforderungen. Der Betrag ist ein Richtwert für eine Minimalkonfiguration. Abläufe, Oberflächen, Berechtigungen, Schnittstellen und Migrationsumfang werden vor einem individuellen Angebot abgestimmt."
       },
       {
+        "label": "Interner AI-Chatbot (greift auf interne Unterlagen zu)",
+        "price": "Ab 200.000 Yen",
+        "note": "Richtwert bei Verwendung fertiger Entwicklungswerkzeuge. Gebühren für externe AI-Dienste sowie tatsächliche Ausgaben für Server, Domains oder Lizenzen werden separat abgerechnet."
+      },
+      {
         "label": "Kleine Automatisierung/Geschäftsunterstützung",
-        "price": "Ab 300.000 Yen",
-        "note": "Kleine Automatisierung bestehender Eingabe-, Aggregations-, Benachrichtigungs- und Bestätigungsarbeiten. Der Betrag ist ein Richtwert für eine Minimalkonfiguration. Abläufe, Oberflächen, Berechtigungen, Schnittstellen und Migrationsumfang werden vor einem individuellen Angebot abgestimmt."
+        "price": "Ab 50.000 Yen",
+        "note": "Wir automatisieren bestehende Aufgaben wie Dateneingabe, Zusammenstellung, Benachrichtigung und Prüfung in kleinem Umfang. Dazu gehören einfache Automatisierungen mit GAS, Excel oder Anpassungen in kintone. Der angezeigte Richtpreis gilt für die kleinste Konfiguration. Das individuelle Angebot erstellen wir nach Abstimmung der Prozesse, der Anzahl der Ansichten, der Berechtigungen, der externen Anbindungen und des Migrationsumfangs."
       },
       {
         "label": "Interne Geschäftstools",
-        "price": "Ab 500.000 Yen",
+        "price": "Ab 400.000 Yen",
         "note": "Ein kleines bis mittelgroßes Tool mit Admin-Bildschirm, Formularen, Listen, CSV-Ausgabe, Berechtigungen usw. Der Betrag ist ein Richtwert für eine Minimalkonfiguration. Abläufe, Oberflächen, Berechtigungen, Schnittstellen und Migrationsumfang werden vor einem individuellen Angebot abgestimmt."
       },
       {
@@ -658,14 +700,24 @@
         "note": "Updates, Rechte, Änderungskontrollen und Beratung. Ziele, Häufigkeit, Stunden und Zusatzleistungen werden individuell vereinbart."
       },
       {
+        "label": "Erstellung einer Landingpage (1 Seite)",
+        "price": "Ab 80.000 Yen",
+        "note": "Erstellung einer Landingpage mit 1 Seite anhand einer Vorlage. Der Richtwert setzt voraus, dass Sie Texte und Fotos liefern. Richtwert inklusive Steuern. Externe Kosten werden nach tatsächlichem Aufwand abgerechnet. Zusätzliche Wünsche außerhalb des vereinbarten Umfangs werden vor Beginn dieser Arbeiten separat angeboten."
+      },
+      {
         "label": "Startpaket",
-        "price": "156,750 Yen",
+        "price": "Ab 150.000 Yen",
         "note": "Bis zu 5 feste Seiten. Standarddesign, Aufbereitung der Texte aus bereitgestellten Materialien, mobile Darstellung, Aktuelles, grundlegende SEO, Formular sowie Hinweise zur Veröffentlichung und Aktualisierung. Unverbindlicher Richtpreis inklusive Steuern. Externe Kosten werden zusätzlich zum Selbstkostenpreis berechnet; Zusatzwünsche außerhalb des vereinbarten Umfangs werden vor Beginn angeboten."
       },
       {
         "label": "Ausbau und Relaunch",
-        "price": "Ab 330,000 Yen",
+        "price": "Ab 350.000 Yen",
         "note": "Grundlage sind bis zu 10 feste Seiten, ein abgestimmtes Gespräch sowie Text- und Strukturvorschläge. Der Umfang der Migration bestehender Inhalte wird gesondert angeboten. Unverbindlicher Richtpreis inklusive Steuern. Externe Kosten werden zusätzlich zum Selbstkostenpreis berechnet; Zusatzwünsche außerhalb des vereinbarten Umfangs werden vor Beginn angeboten."
+      },
+      {
+        "label": "Kleiner Onlineshop",
+        "price": "Ab 300.000 Yen",
+        "note": "Wir erstellen einen kleinen Onlineshop mit einem fertigen Theme, etwa in Shopify. Individuelles Design, die Erfassung vieler Produkte und die Anbindung externer Systeme bieten wir separat an. Richtwert inklusive Steuern. Externe Kosten werden nach tatsächlichem Aufwand abgerechnet. Zusätzliche Wünsche außerhalb des vereinbarten Umfangs werden vor Beginn dieser Arbeiten separat angeboten."
       },
       {
         "label": "Individuelle Erstellung und Zusatzfunktionen",
@@ -674,13 +726,13 @@
       },
       {
         "label": "Website-Wartung",
-        "price": "5,500 Yen pro Monat",
-        "note": "Automatische Verfügbarkeitsprüfung und Backups, regelmäßige Kontrollen, erste Fehleranalyse, vereinbarte Wiederherstellung und Kommunikation bis zu 30 Minuten pro Monat. Inhaltsaktualisierungen sind nicht enthalten. Unverbindlicher Richtpreis inklusive Steuern. Externe Kosten werden zusätzlich zum Selbstkostenpreis berechnet; Mehrzeit wird vor Beginn angeboten."
+        "price": "5.000 Yen pro Monat",
+        "note": "Die Website-Wartung ist im Tarif Standard des IT Advisor Engineer enthalten. Zusätzlich können Sie sich zu IT und AI beraten lassen. Richtwert inklusive Steuern. Externe Kosten werden separat zum tatsächlichen Aufwand abgerechnet."
       },
       {
         "label": "Aktualisierungsservice",
         "price": "15,400 Yen pro Monat",
-        "note": "Zusätzlich zu 30 Minuten monatlicher Wartung: 60 Minuten pro Monat für Text-, Bild- und Nachrichtenaktualisierungen einschließlich Prüfung, Abstimmung und Veröffentlichung (insgesamt bis zu 90 Minuten pro Monat). Unverbindlicher Richtpreis inklusive Steuern. Externe Kosten werden zusätzlich zum Selbstkostenpreis berechnet; Mehrzeit wird vor Beginn angeboten."
+        "note": "Ergänzt die Website-Wartung um bis zu 60 Minuten pro Monat für Aktualisierungen von Texten, Bildern und Meldungen einschließlich Prüfung, Abstimmung und Veröffentlichung. Richtwert inklusive Steuern. Externe Kosten werden separat zum tatsächlichen Aufwand abgerechnet. Für zusätzlichen Zeitaufwand erstellen wir vor Beginn ein separates Angebot."
       },
       {
         "label": "Nutzung und Verbesserung",
@@ -1438,7 +1490,7 @@
     },
     "website": {
       "title": "Erstellung und Pflege von Websites",
-      "description": "Erstellung von Websites und Unterstützung bei Aktualisierungen nach der Veröffentlichung für kleine Unternehmen, Geschäfte und Kursanbieter. Erstellung ab 156,750 Yen, Wartung ab 5,500 Yen pro Monat und Aktualisierungsservice ab 15,400 Yen pro Monat. Wir informieren Sie über Richtpreise inklusive Steuern und den jeweiligen Leistungsumfang.",
+      "description": "Website-Erstellung und Aktualisierung nach Veröffentlichung für Kleinunternehmen, Geschäfte und Bildungseinrichtungen. Erstellung ab 150.000 Yen, Betreuung mit Aktualisierungen ab 15.400 Yen pro Monat. Wartung erfolgt im Standardtarif des IT Advisor Engineer (5.000 Yen pro Monat). Hier finden Sie Richtpreise inklusive Steuern und den Leistungsumfang.",
       "heroEyebrow": "WEBSITE / ERSTELLUNG & SUPPORT",
       "heroTitle": "Eine Website, mit der Sie sich\nauf Ihr Kerngeschäft konzentrieren können.",
       "heroLead": "Wir unterstützen Sie dabei, die Stärken Ihres Geschäfts oder Unternehmens mit einer Website zu vermitteln – von der Strukturierung der Texte bis zu Aktualisierungen nach der Veröffentlichung. Anfragen sind branchenunabhängig möglich, etwa von kleinen Unternehmen, Geschäften und Kursanbietern.",
@@ -1521,12 +1573,12 @@
           "priceNote": "Wir erstellen ein individuelles Angebot, nachdem wir die gewünschten Funktionen, externe Dienste, den Umgang mit Daten und die Betriebsweise geklärt haben."
         },
         {
-          "title": "Wartungspaket",
-          "body": "Für alle, die Inhalte selbst aktualisieren und die regelmäßige technische Überprüfung in unsere Hände legen möchten.",
+          "title": "Wartung (IT Advisor Engineer Standard)",
+          "body": "Für alle, die Inhalte selbst aktualisieren, regelmäßige technische Prüfungen aber abgeben und eine Anlaufstelle für Fragen haben möchten. Wartung bieten wir im Standardtarif des IT Advisor Engineer an.",
           "includes": [
             "Automatische Verfügbarkeitsprüfungen und Backups sowie regelmäßige technische Kontrollen",
             "Erste Fehleranalyse bei Störungen und Wiederherstellung aus zuvor vereinbarten Backups",
-            "Bis zu 30 Minuten pro Monat insgesamt für Prüfung, Fehleranalyse, Wiederherstellung und zugehörige Kommunikation"
+            "Neben der Website-Wartung ist Beratung zu IT und AI enthalten"
           ],
           "priceNote": "Aktualisierungen von Texten, Bildern und Neuigkeiten sind nicht enthalten. Das Paket garantiert weder die Behebung von Störungen bei externen Anbietern noch einen 24-Stunden-Service oder eine sofortige Reaktion."
         },
@@ -1534,9 +1586,9 @@
           "title": "Aktualisierungsservice",
           "body": "Für alle, die Änderungen an Öffnungszeiten, Preisen, Fotos und Neuigkeiten gebündelt über eine zentrale Ansprechstelle beauftragen möchten.",
           "includes": [
-            "Leistungen des Wartungspakets (bis zu 30 Minuten pro Monat)",
+            "Website-Wartung (Wartungsumfang des Standardtarifs des IT Advisor Engineer)",
             "Austausch von Texten und Bildern auf bestehenden Seiten sowie Veröffentlichung von Neuigkeiten",
-            "Bis zu 60 Minuten pro Monat für Aktualisierungsarbeiten einschließlich Prüfung der Inhalte, Abstimmung, Einholen der Freigabe und Veröffentlichung (zusammen mit der Wartung bis zu 90 Minuten pro Monat)"
+            "Bis zu 60 Minuten pro Monat für Aktualisierungen einschließlich Prüfung, Abstimmung, Freigabeanfrage und Veröffentlichung"
           ],
           "priceNote": "Neue Seiten, Designänderungen, neue Funktionen und das Verfassen längerer Texte werden separat kalkuliert. Fotos und die zur Veröffentlichung vorgesehenen Fakten stellen Sie bereit."
         },
@@ -1554,7 +1606,7 @@
       ],
       "costExample": {
         "title": "Beispielkosten im ersten 1 Jahr",
-        "body": "Startpaket: 156,750 Yen + Aktualisierungsservice: 15,400 Yen × 12 Monate = 341,550 Yen (inklusive Steuern). Externe Kosten, etwa für Domain, Server und kostenpflichtige Dienste, kommen hinzu. Sie können auch nur die Website-Erstellung beauftragen, ohne monatlichen Support."
+        "body": "Startpaket ab 150.000 Yen + Aktualisierungsservice zu 15.400 Yen × 12 Monate = ab 334.800 Yen inklusive Steuern. Externe Kosten für Domains, Server und kostenpflichtige Dienste fallen separat an. Die Erstellung kann auch ohne monatliche Betreuung beauftragt werden."
       },
       "termsTitle": "Leistungsumfang – vor der Beauftragung transparent",
       "terms": [

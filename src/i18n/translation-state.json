@@ -1,8 +1,8 @@
 {
-  "sourceHash": "9e8ecc41b09c3b9bd12de905ec790950916a2074b3fe972dc4693081ae4290d9",
+  "sourceHash": "7f336328902f3b66edb48cd0d91b7b6b67a908070182f43970d2b284fff7925d",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "9e8ecc41b09c3b9bd12de905ec790950916a2074b3fe972dc4693081ae4290d9",
+    "sourceHash": "7f336328902f3b66edb48cd0d91b7b6b67a908070182f43970d2b284fff7925d",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -17,12 +17,12 @@
         "translations": "a94d73aef3337feaecad65f523219e4ba1c064495b0741aead4bd1086281850a"
       },
       "src/data/it-advisor.json": {
-        "source": "803f206680ae38b32fc56739a32c2a6ed414baa578e0bbd1fbce5617a25f09ba",
-        "translations": "eebed78ec9c24ffd4aded241de348ff0a27e61fb36da58b59094f9528288f830"
+        "source": "a3640a193601daa27afe2b924695f20e2609219bd7419d0237b7baf665130d9a",
+        "translations": "7f2426c4eacb8e9f0a7f205a8c0c86571abe09bdb6c6cc4f2d9b201a5600fcbe"
       },
       "src/data/pricing.json": {
-        "source": "4ca4a72e951afdf9eddab5270634c49190f0fe37d911a5d693e3f5c6bf83ece4",
-        "translations": "d5074bffdc8397c2b71136c6b5f1708bf5dde535739d8df5895abfba3f7d070b"
+        "source": "605fea6f949779f8c5f0d03a3f0e69ed925851f3cfc506f6f94b5b35d4b4ea6b",
+        "translations": "42c6b29515e4196d6f11c5d472651c11b83db768d37706744bd8dd22ebc7e888"
       },
       "src/data/privacy.json": {
         "source": "121b9c018e74ab8fb9060c67bb2782795b6cce68e767747411b564777952c1df",
@@ -49,15 +49,15 @@
         "translations": "0679c6b190992c3cb0287a77d96802d0c03b282791c064e700829fd939f537f9"
       },
       "src/data/service-details/website.json": {
-        "source": "a2c5c7b9a6df39585d3ec89cf8cb8b184a2c659ac96d37efd1d2cabb9e9987f9",
-        "translations": "ccd35d0e79d2b43930a31f0e238df3f690302b4465927f562a9f2aa92181cdf8"
+        "source": "2f3269c407e122ac99cf7b0bd6c3aa221ac5c1ab9537a6bd6241c9393dc4628c",
+        "translations": "beaea2b93aaf2ed2a0bfe8da6916dfecd67f076e3ff361ac3c08c3b38dc205c0"
       },
       "src/data/services.json": {
         "source": "b3bdc8bad88688413a573d7652ceba2d2173a71b71c6926f1b785cb0b0ca99d6",
         "translations": "e220a8593f9e47416054c8d7d6fa460f7110db1295ec13f77854e21daf7095e3"
       },
       "src/data/site.json": {
-        "source": "266178cb2110ea4f6a5f9c21fe175e2933c6b1929d39c01b614007e107ef8283",
+        "source": "09de9f775f8a1be673e6920f0629f40dfcb88c3b482a6dc2560c878e7264f426",
         "translations": "3bbc5eaded67942cdc4ec6851093c3c662231ad117f37b1895a0ef6257c24a1a"
       },
       "src/data/work-details/acecore-site-platform.json": {
@@ -73,8 +73,8 @@
         "translations": "e51fb077a348849092296de7838db170484d5478952ca8b3f7dd5220cf9268ca"
       },
       "src/i18n/ui.ts": {
-        "source": "3adba70c8280c4ef2b2c37dc77540c70d67d54fdf6d6b2a54f9801bb4bec7185",
-        "translations": "37ea1b54bb738d9d74efc548c79e5d34901649764e037fbb470f9193febe7ed2"
+        "source": "3abb92ef36d9ec80d0a6eaa73c8eb1e18d14e0984eee92aeca78a2a44b78b3f6",
+        "translations": "f17d7c55a5d28630ba20a4d17b60699ed2421e5f7cd1044f323492a76c6f53b9"
       }
     },
     "insights": {
