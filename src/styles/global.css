@@ -1,3 +1,4 @@
+@import "./ace-ui.generated.css";
 /*
  * Tailwind CSS v4 entrypoint.
  *
@@ -37,12 +38,8 @@
   --spacing-measure-copy: 42rem;
   --spacing-measure-reading: 43ch;
   --ease-calm-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-display:
-    "Yu Gothic UI", Meiryo, "Hiragino Sans", "Noto Sans JP", system-ui,
-    sans-serif;
-  --font-sans:
-    "Yu Gothic UI", Meiryo, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-    "Noto Sans JP", system-ui, sans-serif;
+  --font-display: var(--ace-sans);
+  --font-sans: var(--ace-sans);
 }
 
 @layer base {

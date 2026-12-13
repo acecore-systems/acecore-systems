@@ -1,2 +1,3 @@
 functions/cloudflare-env.d.ts
 vendor/cast/
+**/ace-ui.generated.css
