@@ -1,6 +1,6 @@
 ---
 title: "如何让 Astro 博客支持 9 种语言——翻译、URL 和 hreflang 实现记录"
-description: "本文记录了 Astro 博客支持 9 种语言的实现过程，分别说明截至 2026 年 7 月的配置与当前差异，涵盖使用 prefixDefaultLocale 设计 URL、翻译文件的放置、未翻译 locale 不生成文章 URL、sitemap 和 hreflang 的条件、通过 View 组件切换显示，以及 OG 图片、CMS 和 RSS 的注意事项，为考虑采用相同配置时提供决策依据。"
+description: "以支持 9 种语言的 Astro 博客为例，介绍如何组织翻译文件、为不同语言设计 URL、只将已翻译的文章列入站点地图，并用 hreflang 关联各语言版本。"
 date: 2026-03-25T10:00
 lastUpdated: "2026-11-17T00:00:00+09:00"
 author: gui

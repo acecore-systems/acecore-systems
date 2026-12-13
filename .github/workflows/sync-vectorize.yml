@@ -112,11 +112,17 @@ jobs:
 
       - name: Build deployed site corpus
         working-directory: site
+        shell: bash
+        env:
+          DEPLOYED_COMMIT: ${{ steps.site.outputs.commit }}
         run: |
           npm run build
-          node ../tooling/scripts/build-search-corpus.mjs \
-            --dist dist \
-            --output .vectorize/corpus.json
+          if [[ ! -s .vectorize/corpus.json ||
+                "$(git -C ../tooling rev-parse HEAD)" != "$DEPLOYED_COMMIT" ]]; then
+            node ../tooling/scripts/build-search-corpus.mjs \
+              --dist dist \
+              --output .vectorize/corpus.json
+          fi
 
       - name: Confirm the built corpus is still public
         env:

@@ -1,6 +1,6 @@
 ---
 title: "Comment rendre un blog Astro disponible en 9 langues : retour sur la traduction, les URL et hreflang"
-description: "Retour sur la mise en œuvre d'un blog Astro en 9 langues : conception des URL avec prefixDefaultLocale, emplacement des fichiers de traduction, conditions empêchant la génération des URL d'articles, du sitemap et de hreflang pour les locales non traduites, changement d'affichage avec les composants View et points d'attention pour les images OG, le CMS et les flux RSS. La configuration de juillet 2026 (mois 7) est distinguée des changements actuels afin de faciliter l'évaluation d'une architecture similaire."
+description: "Découvrez comment un blog Astro en 9 langues organise les fichiers de traduction et les URL par langue, réserve le sitemap aux articles traduits et relie les versions avec hreflang."
 date: 2026-03-25T10:00
 lastUpdated: "2026-11-17T00:00:00+09:00"
 author: gui
@@ -66,7 +66,7 @@ faq:
       answer: "La traduction n'est pas obligatoire pour publier la version japonaise. Pour ajouter une traduction, placez un fichier Markdown de même nom dans le répertoire de la langue concernée : l'URL de l'article, le sitemap et hreflang seront alors générés pour cette langue."
 ---
 
-> Mise à jour du 17 novembre 2026 : la mise à jour en huit langues a été collectée dans le [PR de traduction #189](https://github.com/acecore-systems/acecore-systems/pull/189) : sept langues ont utilisé Batch et cinq dates allemandes ont été corrigées. Les nouvelles traductions utilisent Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Voir le [pipeline de traduction](/insights/copilot-translation-pipeline/).
+> Mise à jour du 17/11/2026 : la [PR de traduction #189](https://github.com/acecore-systems/acecore-systems/pull/189) couvrait 8 langues. Nous avons repris les résultats de Batch pour 7 langues et corrigé 5 dates en allemand. Les nouvelles traductions utilisent Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Voir le [pipeline de traduction](/insights/copilot-translation-pipeline/).
 
 Ce retour d'expérience s'adresse aux personnes qui souhaitent rendre un blog japonais Astro multilingue sans compromettre les URL des articles traduits, le changement de langue, le sitemap ou hreflang. Commencez par harmoniser le contenu, les métadonnées et le changement de langue pour un article représentatif, puis vérifiez que les utilisateurs ne sont pas dirigés vers des pages non traduites. Prenez [Astro: Internationalization Routing](https://docs.astro.build/en/guides/internationalization/) comme référence pour la conception des URL et développez progressivement les traductions de l'interface et des articles séparément. Les nombres et l'ancienne configuration du CMS ci-dessous correspondent à la mise en place initiale.
 
