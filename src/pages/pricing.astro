@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PricingFinder from "../components/PricingFinder.astro";
 import site from "../data/site.json";
 import { getLocalizedContent } from "../i18n/content";
 import { getLocalizedUrl, htmlLangMap, type Locale } from "../i18n";
@@ -122,6 +123,8 @@ const jsonLd = [
     </div>
   </section>
 
+  <PricingFinder locale={locale} />
+
   <nav
     class="container experience-jump-nav experience-price-nav"
     aria-label={text.tableOfContents}
@@ -159,7 +162,7 @@ const jsonLd = [
             </header>
             <ol class="price-list">
               {track.items.map((item, index) => (
-                <li class="price-row" id={item.key}>
+                <li class="price-row" id={item.key} tabindex="-1">
                   <div class="price-row__heading">
                     <p class="editorial-index">
                       {String(index + 1).padStart(2, "0")}
@@ -231,6 +234,23 @@ const jsonLd = [
       margin: 0;
       font-family: var(--font-display);
       font-size: clamp(1.35rem, 2vw, 1.8rem);
+    }
+
+    .purpose-pricing .price-row:target:focus {
+      outline: 2px solid var(--blue);
+      outline-offset: -2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes price-row-highlight {
+        from {
+          background-color: color-mix(in srgb, var(--blue) 14%, #fff);
+        }
+      }
+
+      .purpose-pricing .price-row:target {
+        animation: price-row-highlight 2400ms ease-out;
+      }
     }
 
     .price-row__heading h4 {

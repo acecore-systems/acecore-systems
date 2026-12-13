@@ -27,7 +27,7 @@ const contactHref = getLocalizedUrl("/contact/", locale);
 const primaryNavPaths = new Set([
   "/services/",
   "/works/",
-  "/pricing/",
+  "/services/#pricing",
   "/insights/",
 ]);
 const desktopNav = content.site.nav
@@ -37,9 +37,23 @@ const nav = content.site.nav.map((item) => ({
   ...item,
   href: getLocalizedUrl(item.href, locale),
 }));
-const isCurrent = (href: string) =>
-  !href.includes("#") &&
-  (href === "/" ? currentPath === "/" : currentPath.startsWith(href));
+const servicesHref = getLocalizedUrl("/services/", locale);
+const pricingHref = getLocalizedUrl("/pricing/", locale);
+const pricingSectionHref = servicesHref + "#pricing";
+const getNavCurrent = (href: string) => {
+  if (href === pricingSectionHref && currentPath === pricingHref)
+    return "location";
+  if (href.includes("#")) return undefined;
+  if (href === currentPath) return "page";
+  if (href !== "/" && currentPath.startsWith(href)) return "location";
+  return undefined;
+};
+const navSection = (href: string) =>
+  href === servicesHref
+    ? "services"
+    : href === pricingSectionHref
+      ? "pricing"
+      : undefined;
 ---
 
 <header class="site-header">
@@ -79,13 +93,8 @@ const isCurrent = (href: string) =>
       {desktopNav.map((item) => (
         <a
           href={item.href}
-          aria-current={
-            isCurrent(item.href)
-              ? currentPath === item.href
-                ? "page"
-                : "location"
-              : undefined
-          }
+          aria-current={getNavCurrent(item.href)}
+          data-nav-section={navSection(item.href)}
         >
           {item.label}
         </a>
@@ -119,13 +128,8 @@ const isCurrent = (href: string) =>
         {nav.map((item) => (
           <a
             href={item.href}
-            aria-current={
-              isCurrent(item.href)
-                ? currentPath === item.href
-                  ? "page"
-                  : "location"
-                : undefined
-            }
+            aria-current={getNavCurrent(item.href)}
+            data-nav-section={navSection(item.href)}
           >
             {item.label}
           </a>
@@ -170,6 +174,32 @@ const isCurrent = (href: string) =>
 </header>
 
 <script>
+  const pricingNavLinks = document.querySelectorAll<HTMLAnchorElement>(
+    '[data-nav-section="pricing"]',
+  );
+  if (
+    Array.from(pricingNavLinks).some(
+      (link) => link.pathname === location.pathname,
+    )
+  ) {
+    const servicesNavLinks = document.querySelectorAll<HTMLAnchorElement>(
+      '[data-nav-section="services"]',
+    );
+    const syncCurrentSection = () => {
+      const atPricing = location.hash === "#pricing";
+      for (const link of pricingNavLinks) {
+        if (atPricing) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+      for (const link of servicesNavLinks) {
+        if (atPricing) link.removeAttribute("aria-current");
+        else link.setAttribute("aria-current", "page");
+      }
+    };
+    syncCurrentSection();
+    window.addEventListener("hashchange", syncCurrentSection);
+  }
+
   const menus = document.querySelectorAll<HTMLDetailsElement>(
     ".mobile-menu, .language-switcher",
   );
