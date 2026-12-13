@@ -22,7 +22,7 @@ export const pricingFinderMatches: Record<
   website: {
     small: ["lp-single-page", "website-launch", "design"],
     standard: ["website-launch", "website-renewal", "ecommerce-small"],
-    large: ["website-renewal", "website-custom", "ecommerce-small"],
+    large: ["website-custom", "website-renewal"],
   },
   "site-improve": {
     small: ["seo", "site-search", "form-prefill", "security-headers"],
@@ -30,7 +30,7 @@ export const pricingFinderMatches: Record<
     large: ["inquiry-ai", "blog-comments", "multilingual-content"],
   },
   automation: {
-    small: ["small-automation", "deployment-spot", "discovery"],
+    small: ["small-automation", "discovery"],
     standard: ["internal-tool", "web-app"],
     large: ["web-app", "integrated-system"],
   },
@@ -40,7 +40,12 @@ export const pricingFinderMatches: Record<
     large: ["ai-system-implementation"],
   },
   advisor: {
-    small: ["it-advisor-light", "it-advisor-standard", "website-care"],
+    small: [
+      "it-advisor-light",
+      "it-advisor-standard",
+      "website-care",
+      "deployment-spot",
+    ],
     standard: ["it-advisor-plus", "website-updates"],
     large: ["it-advisor-prime", "website-growth", "maintenance"],
   },

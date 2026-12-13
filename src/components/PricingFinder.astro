@@ -65,15 +65,10 @@ const finderData = text
         ),
       },
       text: {
-        scanning: text.scanning,
-        resultTitle: text.resultTitle,
         resultCount: text.resultCount,
         resultSummary: text.resultSummary,
-        resultNote: text.resultNote,
         resultEmpty: text.resultEmpty,
         jump: text.jump,
-        reset: text.reset,
-        listLead: text.listLead,
       },
     }
   : null;
@@ -129,32 +124,15 @@ const finderData = text
             data-finder-status
           ></p>
           <div class="price-finder__result" data-finder-result hidden>
-            <div
-              class="price-finder__scan"
-              data-finder-scan
-              hidden
-              aria-hidden="true"
-            >
-              <p>{text.scanning}</p>
-              <span class="price-finder__scan-bar"></span>
-            </div>
-            <div class="price-finder__answer" data-finder-answer hidden>
-              <h3
-                id="price-finder-result-title"
-                tabindex="-1"
-                data-finder-heading
-              >
-                {text.resultTitle}
-              </h3>
-              <p class="price-finder__summary" data-finder-summary></p>
-              <ol class="price-finder__cards" data-finder-cards></ol>
-              <p class="price-finder__note">{text.resultNote}</p>
-              <div class="price-finder__actions">
-                <button type="button" class="editorial-link" data-finder-reset>
-                  {text.reset}
-                </button>
-                <span>{text.listLead}</span>
-              </div>
+            <h3 data-finder-heading>{text.resultTitle}</h3>
+            <p class="price-finder__summary" data-finder-summary></p>
+            <ul class="price-finder__cards" data-finder-cards></ul>
+            <p class="price-finder__note">{text.resultNote}</p>
+            <div class="price-finder__actions">
+              <button type="button" class="editorial-link" data-finder-reset>
+                {text.reset}
+              </button>
+              <span>{text.listLead}</span>
             </div>
           </div>
         </div>
@@ -177,15 +155,10 @@ const finderData = text
       sizes: Record<string, string>;
     };
     text: {
-      scanning: string;
-      resultTitle: string;
       resultCount: string;
       resultSummary: string;
-      resultNote: string;
       resultEmpty: string;
       jump: string;
-      reset: string;
-      listLead: string;
     };
   };
 
@@ -204,8 +177,6 @@ const finderData = text
       "[data-finder-step='size']",
     );
     const resultPanel = root.querySelector<HTMLElement>("[data-finder-result]");
-    const scanPanel = root.querySelector<HTMLElement>("[data-finder-scan]");
-    const answer = root.querySelector<HTMLElement>("[data-finder-answer]");
     const heading = root.querySelector<HTMLElement>("[data-finder-heading]");
     const summary = root.querySelector<HTMLElement>("[data-finder-summary]");
     const cards = root.querySelector<HTMLElement>("[data-finder-cards]");
@@ -216,8 +187,6 @@ const finderData = text
     if (
       !sizeStep ||
       !resultPanel ||
-      !scanPanel ||
-      !answer ||
       !heading ||
       !summary ||
       !cards ||
@@ -226,23 +195,18 @@ const finderData = text
     )
       return;
 
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const checkedValue = (inputs: HTMLInputElement[]) =>
       inputs.find((input) => input.checked)?.value ?? "";
-    let token = 0;
-    let timer: number | undefined;
-    let highlightTimer: number | undefined;
-    let highlighted: HTMLElement | null = null;
 
     for (const input of [...categoryInputs, ...sizeInputs])
       input.checked = false;
 
-    const createCard = (key: string, index: number) => {
+    const createCard = (key: string) => {
       const item = data.items[key];
       const card = document.createElement("li");
       card.className = "price-finder__card";
-      card.style.setProperty("--i", String(index));
       const title = document.createElement("h4");
+      title.id = "price-finder-card-" + key;
       title.textContent = item.label;
       const price = document.createElement("p");
       price.className = "price-finder__card-price";
@@ -253,7 +217,8 @@ const finderData = text
       const jump = document.createElement("a");
       jump.className = "price-finder__jump";
       jump.href = "#" + key;
-      jump.dataset.finderJump = key;
+      jump.id = "price-finder-jump-" + key;
+      jump.setAttribute("aria-labelledby", jump.id + " " + title.id);
       jump.textContent = data.text.jump;
       card.append(title, price, note, jump);
       return card;
@@ -272,42 +237,21 @@ const finderData = text
         empty.textContent = data.text.resultEmpty;
         cards.replaceChildren(empty);
       } else {
-        cards.replaceChildren(
-          ...keys.map((key, index) => createCard(key, index)),
-        );
+        cards.replaceChildren(...keys.map(createCard));
       }
-      status.textContent = data.text.resultCount.replace(
+      const count = data.text.resultCount.replace(
         "{count}",
         String(keys.length),
       );
-      heading.focus({ preventScroll: true });
-      answer.scrollIntoView({
-        block: "nearest",
-        behavior: reduceMotion.matches ? "auto" : "smooth",
-      });
+      status.textContent = summary.textContent + " " + count;
     };
 
     const diagnose = () => {
       const category = checkedValue(categoryInputs);
       const size = checkedValue(sizeInputs);
       if (!category || !size) return;
-      const current = ++token;
-      window.clearTimeout(timer);
-      const instant = reduceMotion.matches;
+      renderResult(category, size);
       resultPanel.hidden = false;
-      resultPanel.setAttribute("aria-busy", "true");
-      answer.hidden = true;
-      scanPanel.hidden = instant;
-      timer = window.setTimeout(
-        () => {
-          if (current !== token) return;
-          scanPanel.hidden = true;
-          answer.hidden = false;
-          renderResult(category, size);
-          resultPanel.removeAttribute("aria-busy");
-        },
-        instant ? 0 : 600,
-      );
     };
 
     for (const input of categoryInputs)
@@ -316,45 +260,20 @@ const finderData = text
         status.textContent = "";
         diagnose();
       });
-    for (const input of sizeInputs) input.addEventListener("change", diagnose);
-
-    cards.addEventListener("click", (event) => {
-      const link =
-        event.target instanceof Element
-          ? event.target.closest<HTMLAnchorElement>("a[data-finder-jump]")
-          : null;
-      const key = link?.dataset.finderJump;
-      const row = key ? document.getElementById(key) : null;
-      if (!key || !row) return;
-      event.preventDefault();
-      window.clearTimeout(highlightTimer);
-      highlighted?.classList.remove("is-finder-highlight");
-      row.scrollIntoView({
-        behavior: reduceMotion.matches ? "auto" : "smooth",
-        block: "center",
+    for (const input of sizeInputs)
+      input.addEventListener("change", () => {
+        diagnose();
+        if (!input.matches(":focus-visible")) {
+          const narrowScreen = matchMedia("(max-width: 640px)").matches;
+          heading.scrollIntoView({ block: narrowScreen ? "start" : "nearest" });
+        }
       });
-      history.pushState(null, "", "#" + key);
-      row.classList.add("is-finder-highlight");
-      highlighted = row;
-      highlightTimer = window.setTimeout(() => {
-        row.classList.remove("is-finder-highlight");
-        if (highlighted === row) highlighted = null;
-      }, 2400);
-      row.setAttribute("tabindex", "-1");
-      row.focus({ preventScroll: true });
-      row.addEventListener("blur", () => row.removeAttribute("tabindex"), {
-        once: true,
-      });
-    });
 
     resetButton.addEventListener("click", () => {
-      token++;
-      window.clearTimeout(timer);
       for (const input of [...categoryInputs, ...sizeInputs])
         input.checked = false;
       sizeStep.hidden = true;
       resultPanel.hidden = true;
-      resultPanel.removeAttribute("aria-busy");
       status.textContent = "";
       categoryInputs[0]?.focus();
     });
@@ -378,26 +297,6 @@ const finderData = text
 <style is:global>
   @layer theme, base, components, utilities;
   @layer components {
-    @keyframes price-finder-rise {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes price-finder-scan {
-      from {
-        transform: scaleX(0);
-      }
-      to {
-        transform: scaleX(1);
-      }
-    }
-
     .price-finder__lead {
       max-width: var(--measure-copy);
       margin: 0;
@@ -418,10 +317,6 @@ const finderData = text
       margin: 0;
       border: 0;
       padding: 0;
-    }
-
-    .price-finder__step[data-finder-step="size"] {
-      animation: price-finder-rise 360ms var(--ease-out) both;
     }
 
     .price-finder__step legend {
@@ -466,8 +361,7 @@ const finderData = text
       padding: 16px 18px;
       transition:
         border-color 160ms ease,
-        background-color 160ms ease,
-        transform 160ms ease;
+        background-color 160ms ease;
     }
 
     .price-finder__option-body strong {
@@ -500,49 +394,14 @@ const finderData = text
       outline-offset: 2px;
     }
 
-    .price-finder__result {
-      display: grid;
-    }
-
-    .price-finder__scan {
-      display: grid;
-      gap: 12px;
-      animation: price-finder-rise 360ms var(--ease-out) both;
-    }
-
-    .price-finder__scan p {
-      margin: 0;
-      color: var(--ink-soft);
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .price-finder__scan-bar {
-      position: relative;
-      display: block;
-      height: 4px;
-      overflow: hidden;
-      background: var(--line);
-    }
-
-    .price-finder__scan-bar::after {
-      position: absolute;
-      inset: 0;
-      background: var(--blue);
-      content: "";
-      transform: scaleX(0);
-      transform-origin: left;
-      animation: price-finder-scan 600ms linear forwards;
-    }
-
-    .price-finder__answer {
+    .price-finder__result:not([hidden]) {
       display: grid;
       gap: 20px;
-      animation: price-finder-rise 360ms var(--ease-out) both;
     }
 
-    .price-finder__answer h3 {
+    .price-finder__result h3 {
       margin: 0;
+      scroll-margin-top: 12px;
       font-size: clamp(1.25rem, 2vw, 1.6rem);
       font-weight: 800;
     }
@@ -554,7 +413,7 @@ const finderData = text
 
     .price-finder__cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 16px;
       margin: 0;
       padding: 0;
@@ -569,8 +428,6 @@ const finderData = text
       border-top: 2px solid var(--blue);
       background: #fff;
       padding: 20px;
-      animation: price-finder-rise 420ms var(--ease-out) both;
-      animation-delay: calc(var(--i, 0) * 110ms);
     }
 
     .price-finder__card h4 {
@@ -651,36 +508,22 @@ const finderData = text
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .price-finder *,
-      .price-finder *::before,
-      .price-finder *::after {
-        animation: none !important;
-        transition: none !important;
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes price-finder-card-enter {
+        from {
+          opacity: 0;
+        }
+      }
+
+      .price-finder__card {
+        animation: price-finder-card-enter 180ms ease-out;
       }
     }
-  }
 
-  /* Unlayered so the highlight wins over the existing .price-row rules. */
-  @keyframes price-finder-highlight {
-    from {
-      background-color: color-mix(in srgb, var(--blue) 14%, #fff);
-    }
-    to {
-      background-color: transparent;
-    }
-  }
-
-  .price-row.is-finder-highlight {
-    animation: price-finder-highlight 2400ms ease-out;
-    outline: 2px solid var(--blue);
-    outline-offset: -2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .price-row.is-finder-highlight {
-      animation: none;
-      background-color: color-mix(in srgb, var(--blue) 14%, #fff);
+    @media (prefers-reduced-motion: reduce) {
+      .price-finder__option-body {
+        transition: none;
+      }
     }
   }
 </style>

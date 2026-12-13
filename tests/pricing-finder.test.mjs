@@ -63,6 +63,19 @@ test("空のセル、5件のセル、同一セル内の重複を検出する", (
   ]);
 });
 
+test("小規模な業務自動化と既存アプリの公開支援を区別する", () => {
+  assert.deepEqual(pricingFinderMatches.automation.small, [
+    "small-automation",
+    "discovery",
+  ]);
+  assert.ok(pricingFinderMatches.advisor.small.includes("deployment-spot"));
+});
+
+test("大規模なサイト制作では個別制作を優先する", () => {
+  assert.equal(pricingFinderMatches.website.large[0], "website-custom");
+  assert.ok(!pricingFinderMatches.website.large.includes("ecommerce-small"));
+});
+
 test("pricing.jsonの全料金keyが判定表のいずれかのセルに現れる", () => {
   const assignedKeys = new Set(
     Object.values(pricingFinderMatches).flatMap((sizes) =>

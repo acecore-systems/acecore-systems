@@ -12,7 +12,6 @@ export type PricingFinderText = {
   sizeLegend: string;
   categories: Record<PricingFinderCategoryId, { label: string; hint: string }>;
   sizes: Record<PricingFinderSizeId, { label: string; hint: string }>;
-  scanning: string;
   resultTitle: string;
   resultCount: string;
   resultSummary: string;
@@ -362,7 +361,6 @@ export const ui: Record<Locale, UiText> = {
           hint: "独自要件や複数部門・複数機能まで広げる",
         },
       },
-      scanning: "条件に合う料金項目を探しています…",
       resultTitle: "該当する料金項目",
       resultCount: "{count}件の料金項目が見つかりました。",
       resultSummary: "「{category}」×「{size}」の場合の目安です。",
