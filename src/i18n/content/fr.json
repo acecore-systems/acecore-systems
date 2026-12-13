@@ -297,7 +297,8 @@
     "pricingSummaries": [
       {
         "label": "Mensuel",
-        "note": "Conseil technique continu et accompagnement des lancements et améliorations à petite échelle"
+        "note": "Consultations illimitées par e-mail. Choisissez parmi 4 formules selon vos besoins en réunions, visites et maintenance.",
+        "price": "De 3 000 à 50 000 ¥ par mois"
       },
       {
         "label": "Ponctuel",
@@ -399,18 +400,20 @@
       }
     ],
     "plansTitle": "Un accompagnement mensuel pour vos besoins récurrents, ou une intervention ponctuelle pour un besoin défini.",
-    "plansLead": "Pour les formules mensuelles, nous convenons de la fréquence des échanges et de la capacité de travail ; pour les interventions ponctuelles, nous définissons au préalable la cible et les critères d’achèvement. Les moyens de communication, les délais de réponse indicatifs et les frais supplémentaires sont également précisés dans le contrat après examen de l’environnement concerné.",
+    "plansLead": "Les réunions, visites et prestations de maintenance varient selon la formule mensuelle. Pour les missions ponctuelles, le périmètre et les critères d’achèvement sont convenus à l’avance. Après examen de votre environnement, le contrat précise les canaux de contact, les délais de réponse indicatifs et les frais supplémentaires.",
     "plans": [
       {
         "title": "Mensuel — Conseil IT",
-        "summary": "Pour les entreprises qui souhaitent apporter de petites améliorations, lancer des solutions et optimiser leurs opérations tout en bénéficiant de conseils continus sur les décisions techniques.",
+        "summary": "Pour les entreprises qui souhaitent des conseils suivis sur leurs décisions techniques en AI et en informatique. Choisissez la formule légère, standard, Plus ou Prime selon vos besoins en réunions, visites et maintenance.",
         "includes": [
-          "Échanges réguliers sur l’AI et l’IT",
-          "Aide au choix et à la configuration initiale des outils",
-          "Accompagnement des lancements et améliorations à petite échelle dans la capacité de travail convenue",
+          "Les consultations par e-mail sont illimitées.",
+          "Réunions en ligne (1 séance dure environ 1 heure, de 2 par mois au maximum à un nombre illimité selon la formule, sur réservation en fonction des disponibilités)",
+          "Visites sur site (jusqu’à 1 visite gratuite par mois avec Plus, sans limite avec Prime)",
+          "Maintenance des sites et systèmes que nous avons livrés (à partir de la formule standard)",
+          "Modifications mineures (jusqu’à 1 par mois avec la formule standard, l’équivalent de 2 heures par mois avec Plus et de 5 heures par mois avec Prime)",
           "Examen technique et second avis sur les propositions de prestataires externes"
         ],
-        "boundary": "Le forfait de base comprend 4 heures par mois pour Light et 12 heures pour Standard, couvrant tous les conseils, recherches, travaux, vérifications et échanges. Les heures inutilisées ne sont pas reportées ; tout dépassement et nouveau développement conséquent font l’objet d’un devis préalable."
+        "boundary": "Comme indiqué dans le tableau des tarifs, les consultations par e-mail sont illimitées. Le nombre de réunions et le périmètre des visites, de la maintenance et des petites modifications varient selon la formule. Les visites gratuites non utilisées ne sont pas reportées. Les modifications importantes et les nouvelles réalisations font l’objet d’un devis distinct, hors honoraires de conseil. Les frais d’infrastructure, dont les serveurs et les domaines, sont facturés séparément au coût réel. Les domaines que vous possédez déjà ne vous sont pas facturés."
       },
       {
         "title": "Ponctuel — Spot Support",
@@ -424,7 +427,7 @@
         "boundary": "Le périmètre de base couvre le premier lancement de 1 application Web existante dans 1 environnement. Les modifications du code, la migration des données, CI/CD, la conception de la supervision et des sauvegardes, ainsi que l’exploitation continue font l’objet d’un devis distinct. Le devis précise les conditions des contrôles opérationnels et des reprises ; les frais de services externes sont à la charge du client. Le périmètre de base correspond à une configuration standard, avec 4 heures au total au maximum pour les réunions, la configuration, les vérifications, la transmission et les échanges. Toute configuration complexe ou durée supplémentaire fait l’objet d’un devis préalable."
       }
     ],
-    "priceNote": "Les prix affichés sont des estimations TTC. Le périmètre et le prix définitifs sont confirmés dans un devis individuel après un premier examen. Les frais de services externes, de licences, de domaines et de serveurs, ainsi que les travaux supplémentaires demandés après la finalisation des besoins, ne sont pas inclus.",
+    "priceNote": "Les tarifs affichés sont des estimations TTC. Le montant de chaque formule varie selon son périmètre. Les frais de services externes, de licences, de domaines et de serveurs ainsi que les travaux ajoutés après définition des besoins ne sont pas compris.",
     "processTitle": "Nous définissons la méthode et les responsabilités avant de mettre en production un périmètre limité.",
     "processLead": "Même lorsque le lancement est urgent, nous confirmons les données concernées, les droits, la méthode de restauration et la personne qui prend la décision finale.",
     "process": [
@@ -467,9 +470,8 @@
       "Les résultats produits par l’AI sont vérifiés par une personne, et le client prend la décision métier finale."
     ],
     "excludedTitle": "Prestations non couvertes par le service de conseil",
-    "excludedLead": "Afin de nous concentrer sur les décisions, la conception et la mise en œuvre, l’assistance courante et le support illimité sont exclus.",
+    "excludedLead": "L’assistance informatique quotidienne peut être fournie par chat ou en ligne. Les prestations suivantes ne sont pas comprises dans les honoraires de conseil.",
     "excluded": [
-      "Assistance courante de type help desk, notamment initiation à l’utilisation d’un PC et réinitialisation des mots de passe",
       "Supervision permanente (24 h, 365 jours par an) et réponse immédiate aux incidents",
       "Développement, modifications ou investigations illimités dans le cadre du forfait mensuel",
       "Développements à grande échelle ou modifications du système central au-delà du périmètre convenu",
@@ -493,7 +495,7 @@
       },
       {
         "question": "Le forfait mensuel comprend-il des travaux de développement ?",
-        "answer": "Il comprend les travaux relevant du périmètre convenu dans le contrat pour chaque formule. Les nouveaux développements d’envergure et les intégrations importantes font l’objet d’un devis distinct."
+        "answer": "Chaque formule couvre les modifications mineures et la maintenance prévues. Les nouvelles réalisations, les modifications importantes et l’intégration de systèmes font l’objet d’un devis distinct, hors honoraires de conseil."
       },
       {
         "question": "Pouvons-nous demander uniquement le déploiement ?",
@@ -505,7 +507,7 @@
       },
       {
         "question": "Pouvons-nous également demander une assistance PC au quotidien ?",
-        "answer": "L’assistance de type help desk, notamment l’initiation de base et la réinitialisation des mots de passe, est exclue. Nous couvrons les décisions d’adoption, la mise en œuvre, la conception des opérations et les seconds avis techniques."
+        "answer": "Oui. Nous pouvons aider par chat ou en ligne pour les besoins courants tels que l’utilisation de base ou la réinitialisation de mots de passe. Vous pouvez aussi nous consulter sur les choix de déploiement, la mise en place, l’organisation de l’exploitation et les seconds avis techniques."
       },
       {
         "question": "Garantissez-vous les gains de temps ou l’exactitude de l’AI ?",
@@ -524,18 +526,53 @@
     "items": [
       {
         "label": "Ingénieur-conseil IT – formule légère",
-        "price": "À partir de 49,500 ¥ par mois",
-        "note": "Comprend 1–2 consultations par mois, le choix des outils AI et IT, leur configuration initiale et l’accompagnement d’un lancement à petite échelle pour 1 projet simultané au maximum. La limite d’heures et les frais supplémentaires sont précisés avant la signature du contrat. Jusqu’à 4 heures par mois au total, comprenant conseil, recherches, travaux, vérifications et échanges. Les heures inutilisées ne sont pas reportées ; tout travail supplémentaire fait l’objet d’un devis préalable."
+        "price": "3 000 ¥ par mois",
+        "note": "Pour les entreprises qui souhaitent commencer avec un interlocuteur technique. Les consultations par e-mail sont illimitées. Jusqu’à 2 réunions en ligne par mois (1 séance dure environ 1 heure, 1 réservation à la fois). Les visites ne sont pas comprises (visite ponctuelle : 16 500 ¥ plus les frais de déplacement). La maintenance et les modifications mineures des sites et systèmes que nous avons livrés ne sont pas comprises. Les modifications importantes et les nouvelles réalisations font l’objet d’un devis séparé. Les frais d’infrastructure, tels que les serveurs et les noms de domaine, sont facturés séparément au coût réel."
       },
       {
         "label": "Ingénieur-conseil IT – formule standard",
-        "price": "À partir de 102,300 ¥ par mois",
-        "note": "Déploiement, débogage et tests, rapports d’avancement, examen de l’utilisation et des pistes d’amélioration, dans la limite du nombre de consultations et du temps de travail définis au contrat. La surveillance en continu pendant 24 heures et la prise en charge immédiate des incidents ne sont pas incluses. Le total des consultations, recherches, travaux, vérifications et échanges est plafonné à 12 heures par mois. Les heures non utilisées ne sont pas reportées ; tout dépassement fait l’objet d’un devis séparé avant le début des travaux."
+        "price": "5 000 ¥ par mois",
+        "note": "Pour les entreprises qui utilisent une réalisation de notre équipe et souhaitent un interlocuteur unique pour la maintenance et les conseils. Les consultations par e-mail sont illimitées. Réunions en ligne illimitées (1 réservation à la fois). Les visites ne sont pas comprises (visite ponctuelle : 16 500 ¥ plus les frais de déplacement). La maintenance des sites et systèmes que nous avons livrés est comprise. Jusqu’à 1 modification mineure par mois, par exemple le remplacement de textes ou d’images. Les modifications importantes et les nouvelles réalisations font l’objet d’un devis séparé. Les frais d’infrastructure, tels que les serveurs et les noms de domaine, sont facturés séparément au coût réel."
+      },
+      {
+        "label": "Ingénieur-conseil IT – formule Plus",
+        "price": "15 000 ¥ par mois",
+        "note": "Pour les entreprises qui souhaitent des visites occasionnelles. Les consultations par e-mail sont illimitées. Réunions en ligne illimitées (2 réservations à la fois). Jusqu’à 1 visite gratuite par mois, frais de déplacement compris. Dès la 2e visite, le tarif est de 15 000 ¥ par visite, hors frais de déplacement. Les visites gratuites non utilisées ne sont pas reportées au mois suivant. La maintenance des sites et systèmes que nous avons livrés est comprise. Modifications mineures dans la limite de l’équivalent de 2 heures par mois. Les modifications importantes et les nouvelles réalisations font l’objet d’un devis séparé. Les frais d’infrastructure, tels que les serveurs et les noms de domaine, sont facturés séparément au coût réel."
+      },
+      {
+        "label": "Ingénieur-conseil IT – formule Prime",
+        "price": "50 000 ¥ par mois",
+        "note": "Pour les organisations qui souhaitent déléguer le rôle de responsable informatique interne. Les consultations par e-mail sont illimitées. Réunions en ligne illimitées (3 réservations à la fois). Visites gratuites et illimitées (1 réservation à la fois). Nous prenons en charge les déplacements pour un maximum de 3 visites par mois. À partir de la 4e visite, ils sont facturés au coût réel. Les visites gratuites non utilisées ne sont pas reportées au mois suivant. La maintenance des sites et systèmes que nous avons livrés est comprise. Modifications mineures dans la limite de l’équivalent de 5 heures par mois. Les modifications importantes et les nouvelles réalisations font l’objet d’un devis séparé traité en priorité. Les frais d’infrastructure, tels que les serveurs et les noms de domaine, sont facturés séparément au coût réel."
       },
       {
         "label": "Assistance ponctuelle au déploiement",
         "price": "À partir de ¥50 000",
         "note": "Offre standard basée sur 1 application Web existante et 1 environnement. Sélection de l’environnement recommandé, configuration initiale du domaine, du SSL et d’un VPS ou du cloud, mise en ligne, vérification du fonctionnement et transfert de compétences. Les modifications du code, la migration, le CI/CD, la conception de la surveillance et des sauvegardes ainsi que l’exploitation continue font l’objet d’un devis distinct. La formule standard couvre jusqu’à 4 heures, réunions, configuration, vérifications et transfert compris. Toute configuration complexe ou tout dépassement horaire est chiffré séparément avant le début des travaux."
+      },
+      {
+        "label": "Installation d’un petit réseau LAN (environ 10 appareils)",
+        "price": "À partir de 80 000 ¥",
+        "note": "Nous concevons et configurons un petit réseau LAN pour environ 10 appareils. Les travaux de câblage ne sont pas compris. Les frais de serveurs, de domaines, de matériel, de licences ou de travaux sous-traités sont facturés séparément au coût réel."
+      },
+      {
+        "label": "Installation d’un réseau LAN filaire et sans fil (jusqu’à environ 30 appareils)",
+        "price": "À partir de 150 000 ¥",
+        "note": "Nous concevons et configurons un réseau LAN filaire et sans fil pour un maximum d’environ 30 appareils. Les travaux de câblage ne sont pas compris. Les frais de serveurs, de domaines, de matériel, de licences ou de travaux sous-traités sont facturés séparément au coût réel."
+      },
+      {
+        "label": "Déploiement et migration de Microsoft 365 / Google Workspace",
+        "price": "Forfait de 50 000 ¥ + à partir de 3 000 ¥ pour 1 personne",
+        "note": "Estimation pour la migration d’un faible volume de données. Les frais de serveurs, de domaines, de matériel, de licences ou de travaux sous-traités sont facturés séparément au coût réel."
+      },
+      {
+        "label": "Préparation des ordinateurs et des terminaux",
+        "price": "À partir de 5 000 ¥ pour 1 appareil",
+        "note": "Estimation pour l’application d’une configuration identique à plusieurs appareils. Les frais de serveurs, de domaines, de matériel, de licences ou de travaux sous-traités sont facturés séparément au coût réel."
+      },
+      {
+        "label": "Formation aux outils d’AI et informatiques",
+        "price": "À partir de 30 000 ¥ pour 1 séance",
+        "note": "Estimation pour une formation d’environ 2 heures sur la base de supports existants. Les frais de serveurs, de domaines, de matériel, de licences ou de travaux sous-traités sont facturés séparément au coût réel."
       },
       {
         "label": "Pack de démarrage pour l’amélioration opérationnelle par l’AI",
@@ -548,13 +585,18 @@
         "note": "Après la preuve de concept (PoC), construction de la version de production, intégration aux systèmes existants, gestion des droits d’accès, des validations et des journaux d’audit, tests, mise en ligne et transfert à l’équipe d’exploitation. Devis établi selon les besoins. Le montant affiché correspond à une configuration minimale. Le devis est établi au cas par cas après accord sur les processus concernés, le nombre d’écrans, les droits d’accès, les intégrations externes et le périmètre de migration."
       },
       {
+        "label": "Chatbot AI interne (consulte les documents internes)",
+        "price": "À partir de 200 000 ¥",
+        "note": "Estimation avec des outils de création prêts à l’emploi. Les frais de services AI externes et les coûts réels de serveurs, de domaines ou de licences sont facturés séparément."
+      },
+      {
         "label": "Automatisation ciblée et assistance aux tâches métier",
-        "price": "À partir de ¥300 000",
-        "note": "Nous automatisons à petite échelle les tâches de saisie, de synthèse, de notification et de vérification existantes. Le montant affiché correspond à une configuration minimale. Le devis est établi au cas par cas après accord sur les processus concernés, le nombre d’écrans, les droits d’accès, les intégrations externes et le périmètre de migration."
+        "price": "À partir de 50 000 ¥",
+        "note": "Nous automatisons à petite échelle des tâches existantes de saisie, de compilation, de notification et de vérification. Cela comprend les automatisations simples avec GAS, Excel ou des adaptations de kintone. Le tarif indiqué correspond à une estimation pour la configuration minimale. Le devis individuel est établi après accord sur les processus, le nombre d’écrans, les droits, les intégrations et le périmètre de migration."
       },
       {
         "label": "Outil métier interne",
-        "price": "À partir de ¥500 000",
+        "price": "À partir de 400 000 ¥",
         "note": "Outil de taille petite à moyenne doté d’une interface d’administration, de formulaires, de listes, de l’export CSV et d’une gestion des droits d’accès. Le montant affiché correspond à une configuration minimale. Le devis est établi au cas par cas après accord sur les processus concernés, le nombre d’écrans, les droits d’accès, les intégrations externes et le périmètre de migration."
       },
       {
@@ -658,14 +700,24 @@
         "note": "Conseils et vérifications lors des mises à jour, des changements de droits et des modifications. Le périmètre, la fréquence, le temps de travail et les conditions des interventions supplémentaires sont définis au cas par cas."
       },
       {
+        "label": "Création d’une page de destination (1 page)",
+        "price": "À partir de 80 000 ¥",
+        "note": "Création d’une page de destination de 1 page à partir d’un modèle. L’estimation suppose que vous fournissez les textes et les photos. Estimation TTC. Les frais externes sont facturés au coût réel. Les demandes au-delà du périmètre convenu font l’objet d’un devis avant le début des travaux supplémentaires."
+      },
+      {
         "label": "Formule de lancement",
-        "price": "156,750 ¥",
+        "price": "À partir de 150 000 ¥",
         "note": "Jusqu’à 5 pages fixes. Design standard, mise en forme des textes à partir des documents fournis, adaptation aux smartphones, actualités, SEO de base, formulaire, mise en ligne et conseils pour les mises à jour. Tarif indicatif TTC. Les frais externes sont facturés au réel ; toute demande dépassant le périmètre de création convenu fait l’objet d’un devis avant le début des travaux."
       },
       {
         "label": "Formule enrichie et refonte",
-        "price": "À partir de 330,000 ¥",
+        "price": "À partir de 350 000 ¥",
         "note": "Sur la base de pages fixes, jusqu’à 10, avec des entretiens convenus et des propositions de rédaction et de structure. La migration des contenus existants est chiffrée séparément selon le périmètre. Tarif indicatif TTC. Les frais externes sont facturés au réel ; toute demande dépassant le périmètre de création convenu fait l’objet d’un devis avant le début des travaux."
+      },
+      {
+        "label": "Petite boutique en ligne",
+        "price": "À partir de 300 000 ¥",
+        "note": "Création d’une petite boutique en ligne à partir d’un thème prêt à l’emploi, par exemple sur Shopify. La conception sur mesure, la saisie d’un grand nombre de produits et l’intégration de systèmes externes font l’objet d’un devis séparé. Estimation TTC. Les frais externes sont facturés au coût réel. Les demandes au-delà du périmètre convenu font l’objet d’un devis avant le début des travaux supplémentaires."
       },
       {
         "label": "Création sur mesure et ajout de fonctionnalités",
@@ -674,13 +726,13 @@
       },
       {
         "label": "Maintenance de site Web",
-        "price": "5,500 ¥ par mois",
-        "note": "Vérification automatique de la disponibilité et sauvegardes, contrôles périodiques, premier diagnostic, restauration selon la procédure prévue et échanges, dans la limite de 30 minutes par mois. Les mises à jour de contenu ne sont pas incluses. Tarif indicatif TTC. Les frais externes sont facturés au réel ; tout dépassement horaire fait l’objet d’un devis avant intervention."
+        "price": "5 000 ¥ par mois",
+        "note": "La maintenance du site est proposée dans la formule standard d’ingénieur-conseil IT. Elle donne aussi accès aux consultations IT et AI. Estimation TTC. Les frais externes sont facturés séparément au coût réel."
       },
       {
         "label": "Mises à jour prises en charge",
         "price": "15,400 ¥ par mois",
-        "note": "À la maintenance de 30 minutes par mois s’ajoutent 60 minutes pour les mises à jour mensuelles des textes, images et actualités, vérifications, échanges et publication compris, soit 90 minutes par mois au total. Tarif indicatif TTC. Les frais externes sont facturés au réel ; tout dépassement horaire fait l’objet d’un devis avant intervention."
+        "note": "En plus de la maintenance, jusqu’à 60 minutes par mois pour actualiser textes, images et annonces, vérification, échanges et publication compris. Estimation TTC. Les frais externes sont facturés séparément au coût réel. Les dépassements font l’objet d’un devis avant intervention."
       },
       {
         "label": "Accompagnement et améliorations",
@@ -1438,7 +1490,7 @@
     },
     "website": {
       "title": "Création de sites web et accompagnement aux mises à jour",
-      "description": "Création de sites web et accompagnement pour les mises à jour après leur mise en ligne, à destination des petites entreprises, commerces et organismes de formation. Création à partir de 156,750 yens, maintenance à 5,500 yens par mois et formule avec mises à jour à partir de 15,400 yens par mois. Nous indiquons les tarifs TTC à titre indicatif et précisons les prestations incluses.",
+      "description": "Création de sites web et assistance aux mises à jour après publication pour les petites entreprises, commerces et établissements de formation. Création à partir de 150 000 ¥, assistance avec mises à jour à partir de 15 400 ¥ par mois. La maintenance est proposée dans la formule standard d’ingénieur-conseil IT (5 000 ¥ par mois). Consultez les estimations TTC et les prestations comprises.",
       "heroEyebrow": "SITE WEB / CRÉATION ET ACCOMPAGNEMENT",
       "heroTitle": "Un site web pour vous\nconcentrer sur votre activité.",
       "heroLead": "Nous vous accompagnons dans la création d’un site web qui met en valeur votre commerce ou votre activité, de la mise en ordre des textes aux mises à jour après la mise en ligne. Les petites entreprises, les commerces et les organismes de formation peuvent nous contacter, quel que soit leur secteur d’activité.",
@@ -1521,12 +1573,12 @@
           "priceNote": "Le devis est établi au cas par cas après vérification des fonctions concernées, des services externes, du traitement des données et du mode de gestion."
         },
         {
-          "title": "Formule de maintenance",
-          "body": "Pour les personnes qui mettent elles-mêmes leur contenu à jour et souhaitent confier le suivi technique régulier.",
+          "title": "Maintenance (formule standard d’ingénieur-conseil IT)",
+          "body": "Pour les personnes qui mettent leur contenu à jour et souhaitent déléguer les vérifications techniques régulières et disposer d’un interlocuteur. La maintenance est proposée dans la formule standard d’ingénieur-conseil IT.",
           "includes": [
             "Contrôle automatique de la disponibilité, sauvegardes et vérifications périodiques",
             "Diagnostic initial des incidents et restauration à partir d’une sauvegarde convenue à l’avance",
-            "Jusqu’à 30 minutes par mois au total pour les vérifications, le diagnostic, la restauration et les communications associées"
+            "Accès aux consultations IT et AI en plus de la maintenance du site"
           ],
           "priceNote": "Les mises à jour des textes, images et actualités ne sont pas incluses. Cette formule ne garantit ni le rétablissement des pannes chez des prestataires externes, ni une assistance humaine pendant 24 heures ou une intervention immédiate."
         },
@@ -1534,9 +1586,9 @@
           "title": "Formule de gestion des mises à jour",
           "body": "Pour celles et ceux qui souhaitent confier à un interlocuteur unique les modifications des horaires d’ouverture, des tarifs, des photos et des actualités.",
           "includes": [
-            "Contenu de la formule de maintenance (jusqu’à 30 minutes par mois)",
+            "Maintenance du site (périmètre de maintenance de la formule standard d’ingénieur-conseil IT)",
             "Remplacement des textes et images sur les pages existantes, publication des actualités",
-            "Jusqu’à 60 minutes par mois consacrées aux mises à jour, y compris la vérification des contenus, les échanges, les demandes de validation et la mise en ligne (soit jusqu’à 90 minutes par mois au total, maintenance comprise)"
+            "Jusqu’à 60 minutes de mises à jour par mois, y compris la vérification des modifications, les échanges, les demandes de validation et la publication"
           ],
           "priceNote": "La création de pages, les modifications du design, les nouvelles fonctionnalités et la rédaction de longs textes font l’objet d’un devis distinct. Les photos et informations factuelles à publier sont à fournir par vos soins."
         },
@@ -1554,7 +1606,7 @@
       ],
       "costExample": {
         "title": "Exemple de coût sur 1 an",
-        "body": "Formule de lancement : 156,750 yens + formule de gestion des mises à jour : 15,400 yens × 12 mois = 341,550 yens TTC. Les frais externes (nom de domaine, hébergement, services payants, etc.) s’ajoutent. Vous pouvez également nous confier uniquement la création, sans accompagnement mensuel."
+        "body": "Formule de lancement à partir de 150 000 ¥ + mises à jour prises en charge à 15 400 ¥ × 12 mois = à partir de 334 800 ¥ TTC. Les frais externes, tels que les domaines, serveurs et services payants, sont facturés séparément. Vous pouvez aussi commander la création du site sans assistance mensuelle."
       },
       "termsTitle": "Conditions d’intervention à vérifier avant de vous engager",
       "terms": [

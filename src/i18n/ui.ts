@@ -526,6 +526,67 @@ export const ui: Record<Locale, UiText> = {
     thanksBody:
       "We will review it and usually respond within one or two business days.",
     returnHome: "Return home",
+    pricingFinder: {
+      eyebrow: "Finder / quick assessment",
+      title: "Find pricing items that match your project",
+      lead: "Choose a category and scope to see relevant items from the pricing table. Results are indicative. We prepare a formal quote after reviewing your requirements.",
+      categoryLegend: "1. What would you like to do?",
+      sizeLegend: "2. How much would you like to take on?",
+      resultTitle: "Matching pricing items",
+      resultCount: "Matching pricing items: {count}.",
+      resultSummary: "Indicative options for “{category}” × “{size}”.",
+      resultNote:
+        "Prices are indicative. We’ll quote for your specific scope after reviewing the requirements.",
+      resultEmpty:
+        "No matching items were found. See the full pricing table below.",
+      jump: "View in pricing table",
+      reset: "Start over",
+      listLead: "See the full pricing table below.",
+      categories: {
+        website: {
+          label: "Build a new website",
+          hint: "New projects: landing pages, company sites, online stores, and design",
+        },
+        "site-improve": {
+          label: "Improve an existing website",
+          hint: "Features, SEO, speed, accessibility, and security settings",
+        },
+        automation: {
+          label: "Automate work or build a business system",
+          hint: "Automation, internal tools, web apps, and integration with core systems",
+        },
+        ai: {
+          label: "Adopt AI",
+          hint: "Workflow improvement, internal chatbots, production rollout, and training",
+        },
+        advisor: {
+          label: "Get IT advice or maintenance",
+          hint: "IT Advisory Engineer and website maintenance and updates",
+        },
+        "it-environment": {
+          label: "Set up office computers or networks",
+          hint: "LAN, Microsoft 365 / Google Workspace, and device setup",
+        },
+        security: {
+          label: "Check security",
+          hint: "Pre-launch reviews, vulnerability assessments, fixes, and ongoing support",
+        },
+      },
+      sizes: {
+        small: {
+          label: "Start small",
+          hint: "Focus on 1 specific need",
+        },
+        standard: {
+          label: "Cover the essentials",
+          hint: "Put the necessary features and processes in place",
+        },
+        large: {
+          label: "Build a more extensive solution",
+          hint: "Accommodate custom requirements, several teams, or multiple features",
+        },
+      },
+    },
   },
   "zh-cn": {
     workRelatedServices: "相关服务",
@@ -669,6 +730,66 @@ export const ui: Record<Locale, UiText> = {
     thanksTitle: "感谢您的来信",
     thanksBody: "我们会确认内容，通常在1至2个工作日内回复。",
     returnHome: "返回首页",
+    pricingFinder: {
+      eyebrow: "费用筛选 / 快速匹配",
+      title: "按条件查找相符的费用项目",
+      lead: "选择类别和规模后，即可查看费用表中的参考项目。结果仅供参考，正式报价将在确认需求后单独提供。",
+      categoryLegend: "1. 您想做什么？",
+      sizeLegend: "2. 您打算做到怎样的规模？",
+      resultTitle: "匹配的费用项目",
+      resultCount: "找到{count}个匹配的费用项目。",
+      resultSummary: "“{category}” × “{size}”的参考项目。",
+      resultNote:
+        "金额仅供参考。我们将在确认需求后根据内容和费用提供正式报价。",
+      resultEmpty: "没有找到匹配项目。请浏览下方完整费用表。",
+      jump: "在费用表中查看",
+      reset: "重新选择",
+      listLead: "下方完整费用表列出了所有项目。",
+      categories: {
+        website: {
+          label: "新建网站",
+          hint: "新建落地页、企业网站、电商网站与设计",
+        },
+        "site-improve": {
+          label: "改善现有网站",
+          hint: "功能扩展、SEO、速度、无障碍和安全设置",
+        },
+        automation: {
+          label: "将业务自动化或系统化",
+          hint: "自动化、内部工具、Web应用及核心系统集成",
+        },
+        ai: {
+          label: "引入AI",
+          hint: "业务改善、内部聊天机器人、正式部署和培训",
+        },
+        advisor: {
+          label: "获得IT咨询或维护",
+          hint: "IT顾问工程师及网站维护与更新",
+        },
+        "it-environment": {
+          label: "配置内部电脑和网络",
+          hint: "LAN、Microsoft 365 / Google Workspace及终端配置",
+        },
+        security: {
+          label: "检查安全性",
+          hint: "上线前审查、漏洞评估、安全改进和持续支持",
+        },
+      },
+      sizes: {
+        small: {
+          label: "先小规模尝试",
+          hint: "先解决1个具体问题",
+        },
+        standard: {
+          label: "满足常规需求",
+          hint: "覆盖所需的功能和范围",
+        },
+        large: {
+          label: "建设更完整的方案",
+          hint: "涵盖定制需求、多个部门或多项功能",
+        },
+      },
+    },
   },
   es: {
     workRelatedServices: "Servicios relacionados",
@@ -825,6 +946,67 @@ export const ui: Record<Locale, UiText> = {
     thanksBody:
       "Lo revisaremos y normalmente responderemos en uno o dos días laborables.",
     returnHome: "Volver al inicio",
+    pricingFinder: {
+      eyebrow: "Buscador / consulta rápida",
+      title: "Encuentre los precios que se ajustan a su proyecto",
+      lead: "Elija una categoría y un alcance para ver las opciones pertinentes de la tabla de precios. Los resultados son orientativos. Prepararemos un presupuesto formal tras revisar sus necesidades.",
+      categoryLegend: "1. ¿Qué quiere hacer?",
+      sizeLegend: "2. ¿Qué alcance le gustaría dar al proyecto?",
+      resultTitle: "Conceptos de precio que coinciden",
+      resultCount: "Conceptos de precio encontrados: {count}.",
+      resultSummary: "Opciones orientativas para «{category}» × «{size}».",
+      resultNote:
+        "Los importes son orientativos. Tras revisar los requisitos, prepararemos un presupuesto individual para el alcance y el coste.",
+      resultEmpty:
+        "No encontramos conceptos que coincidan. Consulte la tabla completa de precios más abajo.",
+      jump: "Ver en la tabla de precios",
+      reset: "Empezar de nuevo",
+      listLead: "La tabla de precios completa figura más abajo.",
+      categories: {
+        website: {
+          label: "Crear un sitio web nuevo",
+          hint: "Páginas de destino, sitios corporativos, comercio electrónico y diseño",
+        },
+        "site-improve": {
+          label: "Mejorar un sitio web existente",
+          hint: "Nuevas funciones, SEO, velocidad, accesibilidad y configuración de seguridad",
+        },
+        automation: {
+          label: "Automatizar tareas o crear un sistema empresarial",
+          hint: "Automatización, herramientas internas, aplicaciones web e integración con sistemas centrales",
+        },
+        ai: {
+          label: "Incorporar AI",
+          hint: "Mejora de procesos, chatbots internos, puesta en producción y formación",
+        },
+        advisor: {
+          label: "Recibir asesoría de TI o mantenimiento",
+          hint: "Asesoría de TI por un ingeniero, mantenimiento y actualización web",
+        },
+        "it-environment": {
+          label: "Configurar los equipos y la red de la oficina",
+          hint: "LAN, Microsoft 365 / Google Workspace y configuración de dispositivos",
+        },
+        security: {
+          label: "Revisar la seguridad",
+          hint: "Revisión antes del lanzamiento, evaluación de vulnerabilidades, correcciones y soporte continuo",
+        },
+      },
+      sizes: {
+        small: {
+          label: "Empezar a pequeña escala",
+          hint: "Centrarse en 1 necesidad concreta",
+        },
+        standard: {
+          label: "Cubrir lo esencial",
+          hint: "Preparar las funciones y el alcance necesarios",
+        },
+        large: {
+          label: "Desarrollar una solución más completa",
+          hint: "Incluir requisitos a medida, varios departamentos o distintas funciones",
+        },
+      },
+    },
   },
   pt: {
     workRelatedServices: "Serviços relacionados",
@@ -980,6 +1162,67 @@ export const ui: Record<Locale, UiText> = {
     thanksBody:
       "Vamos analisá-la e normalmente responderemos em um ou dois dias úteis.",
     returnHome: "Voltar ao início",
+    pricingFinder: {
+      eyebrow: "Busca de preços / consulta rápida",
+      title: "Encontre os preços que se encaixam no seu projeto",
+      lead: "Escolha uma categoria e um escopo para ver itens relevantes da tabela de preços. Os resultados são estimativas. Preparamos um orçamento formal após analisar os requisitos.",
+      categoryLegend: "1. O que você quer fazer?",
+      sizeLegend: "2. Qual é o porte do projeto?",
+      resultTitle: "Itens de preço correspondentes",
+      resultCount: "Itens de preço encontrados: {count}.",
+      resultSummary: "Opções indicativas para “{category}” × “{size}”.",
+      resultNote:
+        "Os valores são estimativas. Após analisar os requisitos, preparamos um orçamento de acordo com o escopo.",
+      resultEmpty:
+        "Não encontramos itens correspondentes. Consulte a tabela completa de preços abaixo.",
+      jump: "Ver na tabela de preços",
+      reset: "Recomeçar",
+      listLead: "Veja todos os itens na tabela de preços abaixo.",
+      categories: {
+        website: {
+          label: "Criar um site novo",
+          hint: "Páginas de destino, sites corporativos, lojas virtuais e design",
+        },
+        "site-improve": {
+          label: "Melhorar um site existente",
+          hint: "Novas funções, SEO, velocidade, acessibilidade e configurações de segurança",
+        },
+        automation: {
+          label: "Automatizar o trabalho ou criar um sistema empresarial",
+          hint: "Automação, ferramentas internas, aplicativos web e integração com sistemas centrais",
+        },
+        ai: {
+          label: "Adotar AI",
+          hint: "Melhoria de processos, chatbots internos, implantação em produção e treinamento",
+        },
+        advisor: {
+          label: "Receber orientação de TI ou manutenção",
+          hint: "Assessoria com engenheiro de TI, manutenção e atualização de sites",
+        },
+        "it-environment": {
+          label: "Configurar computadores e redes da empresa",
+          hint: "LAN, Microsoft 365 / Google Workspace e configuração de dispositivos",
+        },
+        security: {
+          label: "Avaliar a segurança",
+          hint: "Revisão antes da publicação, testes de vulnerabilidade, correções e suporte contínuo",
+        },
+      },
+      sizes: {
+        small: {
+          label: "Começar pequeno",
+          hint: "Focar em 1 necessidade específica",
+        },
+        standard: {
+          label: "Cobrir o essencial",
+          hint: "Preparar as funções e o escopo necessários",
+        },
+        large: {
+          label: "Construir uma solução mais completa",
+          hint: "Atender a requisitos personalizados, vários departamentos ou múltiplas funções",
+        },
+      },
+    },
   },
   fr: {
     workRelatedServices: "Services associés",
@@ -1135,6 +1378,68 @@ export const ui: Record<Locale, UiText> = {
     thanksBody:
       "Nous l’examinerons et répondrons généralement sous un à deux jours ouvrés.",
     returnHome: "Retour à l’accueil",
+    pricingFinder: {
+      eyebrow: "Recherche de prix / estimation rapide",
+      title: "Trouvez les tarifs adaptés à votre projet",
+      lead: "Choisissez une catégorie et un périmètre pour consulter les postes correspondants dans le tableau des tarifs. Les résultats sont indicatifs. Un devis est établi après examen de vos besoins.",
+      categoryLegend: "1. Que souhaitez-vous faire ?",
+      sizeLegend: "2. Quelle ampleur souhaitez-vous donner au projet ?",
+      resultTitle: "Postes tarifaires correspondants",
+      resultCount: "Nombre de postes tarifaires trouvés : {count}.",
+      resultSummary: "Options indicatives pour « {category} » × « {size} ».",
+      resultNote:
+        "Les montants sont indicatifs. Nous établissons un devis adapté au périmètre après examen des besoins.",
+      resultEmpty:
+        "Aucun poste correspondant. Consultez le tableau complet des tarifs ci-dessous.",
+      jump: "Voir dans le tableau des tarifs",
+      reset: "Recommencer",
+      listLead:
+        "Consultez tous les postes dans le tableau des tarifs ci-dessous.",
+      categories: {
+        website: {
+          label: "Créer un site web",
+          hint: "Pages de destination, sites d’entreprise, boutiques en ligne et conception",
+        },
+        "site-improve": {
+          label: "Améliorer un site existant",
+          hint: "Fonctionnalités, SEO, vitesse, accessibilité et réglages de sécurité",
+        },
+        automation: {
+          label: "Automatiser des tâches ou créer un système métier",
+          hint: "Automatisation, outils internes, applications web et intégration aux systèmes centraux",
+        },
+        ai: {
+          label: "Adopter l’AI",
+          hint: "Amélioration des processus, chatbots internes, mise en production et formation",
+        },
+        advisor: {
+          label: "Bénéficier de conseils IT ou de maintenance",
+          hint: "Ingénieur-conseil IT, maintenance et mises à jour de sites web",
+        },
+        "it-environment": {
+          label: "Configurer les ordinateurs et le réseau de l’entreprise",
+          hint: "LAN, Microsoft 365 / Google Workspace et configuration des appareils",
+        },
+        security: {
+          label: "Évaluer la sécurité",
+          hint: "Revue avant publication, évaluation des vulnérabilités, corrections et accompagnement continu",
+        },
+      },
+      sizes: {
+        small: {
+          label: "Commencer à petite échelle",
+          hint: "Se concentrer sur 1 besoin précis",
+        },
+        standard: {
+          label: "Couvrir l’essentiel",
+          hint: "Mettre en place les fonctions et le périmètre nécessaires",
+        },
+        large: {
+          label: "Mettre en place une solution plus complète",
+          hint: "Couvrir des besoins sur mesure, plusieurs équipes ou plusieurs fonctionnalités",
+        },
+      },
+    },
   },
   ko: {
     workRelatedServices: "관련 서비스",
@@ -1282,6 +1587,67 @@ export const ui: Record<Locale, UiText> = {
     thanksTitle: "문의해 주셔서 감사합니다",
     thanksBody: "내용을 확인한 뒤 보통 1~2영업일 이내에 답변드립니다.",
     returnHome: "홈으로 돌아가기",
+    pricingFinder: {
+      eyebrow: "요금 찾기 / 간편 진단",
+      title: "조건에 맞는 요금 항목 찾기",
+      lead: "분류와 규모를 선택하면 요금표에서 관련 항목을 안내합니다. 결과는 참고용이며, 요구사항을 확인한 뒤 개별 견적을 드립니다.",
+      categoryLegend: "1. 어떤 작업이 필요하신가요?",
+      sizeLegend: "2. 어느 정도 규모로 진행하고 싶으신가요?",
+      resultTitle: "조건에 맞는 요금 항목",
+      resultCount: "조건에 맞는 요금 항목을 {count}개 찾았습니다.",
+      resultSummary: "‘{category}’ × ‘{size}’를 선택했을 때의 기준입니다.",
+      resultNote:
+        "금액은 참고용입니다. 요구사항을 확인한 뒤 작업 범위와 비용을 개별 견적으로 안내합니다.",
+      resultEmpty:
+        "조건에 맞는 항목을 찾지 못했습니다. 아래 전체 요금표를 확인해 주세요.",
+      jump: "요금표에서 보기",
+      reset: "다시 선택",
+      listLead: "전체 항목은 아래 요금표에서 확인할 수 있습니다.",
+      categories: {
+        website: {
+          label: "새 웹사이트를 만들고 싶어요",
+          hint: "랜딩 페이지·기업 사이트·쇼핑몰·디자인 신규 제작",
+        },
+        "site-improve": {
+          label: "기존 웹사이트를 개선하고 싶어요",
+          hint: "기능 추가·SEO·속도·접근성·보안 설정",
+        },
+        automation: {
+          label: "업무를 자동화하거나 시스템화하고 싶어요",
+          hint: "자동화·사내 도구·웹 앱·기간 시스템 연동",
+        },
+        ai: {
+          label: "AI를 도입하고 싶어요",
+          hint: "업무 개선·사내 챗봇·본격 도입·교육",
+        },
+        advisor: {
+          label: "IT 상담이나 유지보수가 필요해요",
+          hint: "IT 자문 엔지니어·웹사이트 유지보수 및 업데이트",
+        },
+        "it-environment": {
+          label: "사내 PC와 네트워크를 정비하고 싶어요",
+          hint: "LAN·Microsoft 365 / Google Workspace·기기 설정",
+        },
+        security: {
+          label: "보안을 점검하고 싶어요",
+          hint: "공개 전 검토·취약점 진단·개선·지속 지원",
+        },
+      },
+      sizes: {
+        small: {
+          label: "작게 시작하고 싶어요",
+          hint: "구체적인 과제 1개부터 시작",
+        },
+        standard: {
+          label: "필요한 범위를 갖추고 싶어요",
+          hint: "필수 기능과 필요한 범위를 고르게 정비",
+        },
+        large: {
+          label: "본격적으로 구축하고 싶어요",
+          hint: "맞춤 요구사항·여러 부서·여러 기능까지 확대",
+        },
+      },
+    },
   },
   de: {
     workRelatedServices: "Passende Leistungen",
@@ -1437,6 +1803,67 @@ export const ui: Record<Locale, UiText> = {
     thanksBody:
       "Wir prüfen sie und antworten in der Regel innerhalb von ein bis zwei Werktagen.",
     returnHome: "Zur Startseite",
+    pricingFinder: {
+      eyebrow: "Preisfinder / Kurzeinschätzung",
+      title: "Finden Sie passende Positionen auf der Preisliste",
+      lead: "Wählen Sie eine Kategorie und einen Umfang, um passende Positionen der Preisliste zu sehen. Die Ergebnisse dienen der Orientierung. Nach Prüfung Ihrer Anforderungen erstellen wir ein individuelles Angebot.",
+      categoryLegend: "1. Was möchten Sie tun?",
+      sizeLegend: "2. Welchen Umfang planen Sie?",
+      resultTitle: "Passende Positionen der Preisliste",
+      resultCount: "Passende Positionen gefunden: {count}.",
+      resultSummary: "Richtwerte für „{category}“ × „{size}“.",
+      resultNote:
+        "Die Beträge dienen der Orientierung. Nach Prüfung der Anforderungen erhalten Sie ein individuelles Angebot zum Umfang und zu den Kosten.",
+      resultEmpty:
+        "Keine passende Position gefunden. Die vollständige Preisliste finden Sie weiter unten.",
+      jump: "In der Preisliste ansehen",
+      reset: "Neu auswählen",
+      listLead: "Alle Positionen stehen weiter unten in der Preisliste.",
+      categories: {
+        website: {
+          label: "Eine neue Website erstellen",
+          hint: "Landingpages, Unternehmenswebsites, Onlineshops und Design",
+        },
+        "site-improve": {
+          label: "Eine vorhandene Website verbessern",
+          hint: "Funktionen, SEO, Ladegeschwindigkeit, Barrierefreiheit und Sicherheitseinstellungen",
+        },
+        automation: {
+          label: "Arbeit automatisieren oder ein Geschäftssystem erstellen",
+          hint: "Automatisierung, interne Werkzeuge, Web-Apps und Anbindung an Kernsysteme",
+        },
+        ai: {
+          label: "AI einsetzen",
+          hint: "Prozessverbesserung, interne Chatbots, Produktivbetrieb und Schulung",
+        },
+        advisor: {
+          label: "IT-Beratung oder Wartung erhalten",
+          hint: "IT Advisor Engineer sowie Wartung und Aktualisierung von Websites",
+        },
+        "it-environment": {
+          label: "Bürocomputer und Netzwerke einrichten",
+          hint: "LAN, Microsoft 365 / Google Workspace und Geräteeinrichtung",
+        },
+        security: {
+          label: "Sicherheit prüfen",
+          hint: "Prüfung vor Veröffentlichung, Schwachstellenanalyse, Korrekturen und laufende Betreuung",
+        },
+      },
+      sizes: {
+        small: {
+          label: "Klein anfangen",
+          hint: "Auf 1 konkretes Anliegen konzentrieren",
+        },
+        standard: {
+          label: "Das Wesentliche umsetzen",
+          hint: "Benötigte Funktionen und den passenden Umfang abdecken",
+        },
+        large: {
+          label: "Eine umfangreichere Lösung umsetzen",
+          hint: "Individuelle Anforderungen, mehrere Abteilungen oder mehrere Funktionen einbeziehen",
+        },
+      },
+    },
   },
   ru: {
     workRelatedServices: "Связанные услуги",
@@ -1593,6 +2020,67 @@ export const ui: Record<Locale, UiText> = {
     thanksBody:
       "Мы рассмотрим его и обычно отвечаем в течение одного–двух рабочих дней.",
     returnHome: "На главную",
+    pricingFinder: {
+      eyebrow: "Подбор цен / быстрая оценка",
+      title: "Найдите цены, подходящие для вашего проекта",
+      lead: "Выберите категорию и масштаб, чтобы увидеть соответствующие позиции в таблице цен. Результаты ориентировочные. Мы подготовим официальную смету после рассмотрения требований.",
+      categoryLegend: "1. Что вы хотите сделать?",
+      sizeLegend: "2. Какой масштаб проекта вы планируете?",
+      resultTitle: "Подходящие позиции в таблице цен",
+      resultCount: "Найдено подходящих позиций: {count}.",
+      resultSummary: "Ориентиры для «{category}» × «{size}».",
+      resultNote:
+        "Цены приведены для справки. После изучения требований мы подготовим индивидуальную смету по нужному объёму работ.",
+      resultEmpty:
+        "Подходящие позиции не найдены. См. полную таблицу цен ниже.",
+      jump: "Посмотреть в таблице цен",
+      reset: "Выбрать заново",
+      listLead: "Все позиции приведены в таблице цен ниже.",
+      categories: {
+        website: {
+          label: "Создать новый сайт",
+          hint: "Лендинги, корпоративные сайты, интернет-магазины и дизайн",
+        },
+        "site-improve": {
+          label: "Улучшить существующий сайт",
+          hint: "Функции, SEO, скорость, доступность и настройка безопасности",
+        },
+        automation: {
+          label: "Автоматизировать задачи или создать бизнес-систему",
+          hint: "Автоматизация, внутренние инструменты, веб-приложения и интеграция с основными системами",
+        },
+        ai: {
+          label: "Внедрить AI",
+          hint: "Улучшение процессов, внутренние чат-боты, запуск в эксплуатацию и обучение",
+        },
+        advisor: {
+          label: "Получить ИТ-консультации или обслуживание",
+          hint: "ИТ-советник, обслуживание и обновление сайтов",
+        },
+        "it-environment": {
+          label: "Настроить компьютеры и сеть компании",
+          hint: "LAN, Microsoft 365 / Google Workspace и настройка устройств",
+        },
+        security: {
+          label: "Проверить безопасность",
+          hint: "Проверка перед запуском, оценка уязвимостей, исправления и постоянная поддержка",
+        },
+      },
+      sizes: {
+        small: {
+          label: "Начать с малого",
+          hint: "Сосредоточиться на 1 конкретной задаче",
+        },
+        standard: {
+          label: "Реализовать необходимое",
+          hint: "Внедрить необходимые функции в нужном объёме",
+        },
+        large: {
+          label: "Создать более масштабное решение",
+          hint: "Учесть индивидуальные требования, несколько отделов или функций",
+        },
+      },
+    },
   },
 };
 
