@@ -228,6 +228,10 @@ const navSection = (href: string) =>
     }
   });
   window
-    .matchMedia("(min-width: 1400px)")
+    .matchMedia(
+      document.documentElement.lang === "ja"
+        ? "(min-width: 1400px)"
+        : "(min-width: 1501px)",
+    )
     .addEventListener("change", closeMenus);
 </script>
