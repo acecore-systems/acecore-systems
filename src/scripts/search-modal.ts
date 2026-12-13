@@ -711,7 +711,12 @@ function initializeSearchModal() {
     "[data-search-open]",
   )) {
     trigger.addEventListener("click", () => {
-      trigger.closest("details")?.removeAttribute("open");
+      const menu = trigger.closest("details");
+      if (menu) {
+        menu.open = false;
+        // showModal() がフォーカスの復帰先として記憶できるよう、表示中の開閉ボタンに移す。
+        menu.querySelector("summary")?.focus({ preventScroll: true });
+      }
 
       if (!dialog.open) dialog.showModal();
       window.setTimeout(() => input.focus(), 0);
