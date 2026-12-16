@@ -19,6 +19,10 @@ export const contentReleases = Object.freeze({
       "/pricing/items/42",
     ],
   },
+  // Releases without a route only hide their own nodes, never a whole page.
+  mobileApp: {
+    paths: ["/serviceDetails/development/offerings/6", "/pricing/items/43"],
+  },
 });
 
 export function getContentNode(tree, pointer) {

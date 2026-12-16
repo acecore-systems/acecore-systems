@@ -125,14 +125,6 @@
       "detailUrl": "/services/development/#internal-tool"
     },
     {
-      "key": "mobile-app",
-      "track": "development",
-      "label": "スマホアプリ開発",
-      "price": "10万円〜",
-      "note": "iOS・Androidの両対応のほか、Androidのみ・iOSのみの開発にも対応します。社内向けの業務アプリ、お客様向けのアプリのどちらも開発できます。表示額は最小構成の目安です。対応OS・画面数・ログインやプッシュ通知などの機能・外部連携・ストア公開の有無を確認して個別に見積ります。",
-      "detailUrl": "/services/development/#mobile-app"
-    },
-    {
       "key": "web-app",
       "track": "development",
       "label": "中規模Webアプリ",
@@ -355,6 +347,14 @@
       "price": "月額33,000円〜",
       "note": "保守、更新、アクセス解析、改善、相談と連絡をすべて合計月3時間まで。 税込の目安。外部費用は実費別途、時間超過は着手前に見積り。",
       "detailUrl": "/services/website/#growth"
+    },
+    {
+      "key": "mobile-app",
+      "track": "development",
+      "label": "スマホアプリ開発",
+      "price": "10万円〜",
+      "note": "iOS・Androidの両対応のほか、Androidのみ・iOSのみの開発にも対応します。社内向けの業務アプリ、お客様向けのアプリのどちらも開発できます。表示額は最小構成の目安です。対応OS・画面数・ログインやプッシュ通知などの機能・外部連携・ストア公開の有無を確認して個別に見積ります。",
+      "detailUrl": "/services/development/#mobile-app"
     }
   ]
 }
