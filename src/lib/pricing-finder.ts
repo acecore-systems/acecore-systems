@@ -31,7 +31,7 @@ export const pricingFinderMatches: Record<
   },
   automation: {
     small: ["small-automation", "discovery"],
-    standard: ["internal-tool", "web-app"],
+    standard: ["internal-tool", "mobile-app", "web-app"],
     large: ["web-app", "integrated-system"],
   },
   ai: {
