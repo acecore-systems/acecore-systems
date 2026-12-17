@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import RepresentativePhoneLink from "../components/RepresentativePhoneLink.astro";
 import site from "../data/site.json";
 import { getLocalizedContent } from "../i18n/content";
 import { htmlLangMap, type Locale } from "../i18n";
@@ -29,6 +30,9 @@ const formText = getContactFormText(locale);
       <p class="page-eyebrow">{formText.eyebrow}</p>
       <h1 class="page-title">{data.heroTitle}</h1>
       <p class="page-lead">{data.heroLead}</p>
+      {locale === "ja" && (
+        <RepresentativePhoneLink label="電話でのお問い合わせ" />
+      )}
     </div>
   </section>
 

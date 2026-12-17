@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import RepresentativePhoneLink from "../components/RepresentativePhoneLink.astro";
 import PricingFinder from "../components/PricingFinder.astro";
 import site from "../data/site.json";
 import { getLocalizedContent } from "../i18n/content";
@@ -120,6 +121,7 @@ const jsonLd = [
       <a class="purpose-text-link" href={getLocalizedUrl("/services/", locale)}>
         {text.purposeViewServices}
       </a>
+      {locale === "ja" && <RepresentativePhoneLink label="見積りのご相談" />}
     </div>
   </section>
 

@@ -1,0 +1,34 @@
+---
+import site from "../data/site.json";
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<p class="representative-phone">
+  <a class="purpose-text-link" href={"tel:" + site.phone.replaceAll("-", "")}>
+    <span>{label}（株式会社Acecore代表・国内）</span>
+    <span class="representative-phone__number">{site.phone}</span>
+  </a>
+</p>
+
+<style>
+  .representative-phone {
+    margin: 0;
+  }
+
+  .representative-phone a {
+    min-height: 44px;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+
+  .representative-phone__number {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>
