@@ -3,6 +3,7 @@ import { getLocalizedUrl, type Locale } from "../i18n";
 import { getLocalizedContent } from "../i18n/content";
 import { getUi } from "../i18n/ui";
 import PurposeIcon from "./PurposeIcon.astro";
+import RepresentativePhoneLink from "./RepresentativePhoneLink.astro";
 interface Props {
   locale: Locale;
   ctaId?: string;
@@ -16,9 +17,21 @@ const text = getUi(locale);
   <div class="container purpose-callout__inner">
     <h2 id={ctaId}>{home.ctaTitle}</h2>
     <p>{home.ctaBody}</p>
-    <a class="purpose-button" href={getLocalizedUrl("/contact/", locale)}>
-      {text.purposeContact}
-      <PurposeIcon name="arrow" />
-    </a>
+    <div class="purpose-callout-actions">
+      <a class="purpose-button" href={getLocalizedUrl("/contact/", locale)}>
+        {text.purposeContact}
+        <PurposeIcon name="arrow" />
+      </a>
+      {locale === "ja" && <RepresentativePhoneLink label="電話で相談" />}
+    </div>
   </div>
 </aside>
+
+<style>
+  .purpose-callout-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+</style>

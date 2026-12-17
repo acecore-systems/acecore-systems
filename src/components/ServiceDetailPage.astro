@@ -5,6 +5,7 @@ import ServiceHandoff from "./ServiceHandoff.astro";
 import PurposeWork from "./PurposeWork.astro";
 import PurposeCaseCards from "./PurposeCaseCards.astro";
 import PurposeIcon from "./PurposeIcon.astro";
+import RepresentativePhoneLink from "./RepresentativePhoneLink.astro";
 import site from "../data/site.json";
 import { getLocalizedContent } from "../i18n/content";
 import { getLocalizedUrl, type Locale } from "../i18n";
@@ -765,13 +766,26 @@ const pricingAnchor =
           <h2 id="detail-cta-title">{data.ctaTitle}</h2>
           <p>{data.ctaBody}</p>
         </div>
-        <a class="editorial-link editorial-link--primary" href={contactHref}>
-          {text.discussThis}
-        </a>
+        <div class="service-cta-actions">
+          <a class="editorial-link editorial-link--primary" href={contactHref}>
+            {text.discussThis}
+          </a>
+          {locale === "ja" && <RepresentativePhoneLink label="電話で相談" />}
+        </div>
       </aside>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .service-cta-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+</style>
+
 <script>
   const revealLinkedDetails = () => {
     let id: string;
