@@ -1,4 +1,14 @@
 {
+  "pendingContent": {
+    "/serviceDetails/development/offerings/6": {
+      "sourceHash": "1a57c24ca31a3f047f2036170b30d76e0b3e73dbce9cb89d73fdb1e4dbcea9ae",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    },
+    "/pricing/items/43": {
+      "sourceHash": "49dc87946cfa26e92c273b161c30a443f72e2627f1b535a5200f6fafefc18c1e",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
+  },
   "sourceHash": "7f336328902f3b66edb48cd0d91b7b6b67a908070182f43970d2b284fff7925d",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {

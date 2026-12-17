@@ -317,17 +317,22 @@ test("翻訳待ちの料金は末尾の連続したwebsite項目に限られ、�
   const pricingItems = tree.pricing.items;
   const keys = pricingItems.map((item) => item.key);
   const pricingPrefix = "/pricing/items/";
-  const releaseIndexes = contentReleases.website.paths
-    .filter((pointer) => pointer.startsWith(pricingPrefix))
-    .map((pointer) => Number(pointer.slice(pricingPrefix.length)))
-    .sort((a, b) => a - b);
-  const firstRelease = releaseIndexes[0];
-  // The pending range must be one contiguous tail, so only the prefix before it can stay aligned with overlays.
+  const pricingIndexes = (paths) =>
+    paths
+      .filter((pointer) => pointer.startsWith(pricingPrefix))
+      .map((pointer) => Number(pointer.slice(pricingPrefix.length)))
+      .sort((a, b) => a - b);
+  const releaseIndexes = pricingIndexes(contentReleases.website.paths);
+  const allReleaseIndexes = pricingIndexes(
+    Object.values(contentReleases).flatMap((release) => release.paths),
+  );
+  const firstRelease = allReleaseIndexes[0];
+  // The pending ranges of all releases together must be one contiguous tail, so only the prefix before it can stay aligned with overlays.
   assert.deepEqual(
-    releaseIndexes,
+    allReleaseIndexes,
     pricingItems.slice(firstRelease).map((_, offset) => firstRelease + offset),
   );
-  // The release is exactly the website-track pricing items.
+  // The website release is exactly the website-track pricing items.
   assert.deepEqual(
     pricingItems.flatMap((item, index) =>
       item.track === "website" ? [index] : [],
@@ -443,4 +448,40 @@ test("未更新の既存SEO翻訳は翻訳状態ハッシュでも旧原文を�
   } finally {
     removeFixture(target);
   }
+});
+
+test("スマホアプリ開発の追加は料金と詳細を同じ公開単位として、既存訳を保ったまま翻訳完了まで他言語に出さない", () => {
+  const tree = readStructuredSourceTree(root);
+  const pointers = contentReleases.mobileApp.paths;
+  assert.deepEqual(
+    pointers.map(
+      (pointer) =>
+        getContentNode(tree, pointer)?.key ?? getContentNode(tree, pointer)?.id,
+    ),
+    ["mobile-app", "mobile-app"],
+  );
+  const declared = readJson(root, "src/i18n/translation-state.json");
+  const pending = Object.fromEntries(
+    pointers.map((pointer) => [pointer, declared.pendingContent[pointer]]),
+  );
+  for (const pointer of pointers) {
+    assert.equal(
+      pending[pointer].sourceHash,
+      calculateContentNodeHash(getContentNode(tree, pointer)),
+    );
+    for (const locale of translatedLocales)
+      assert.equal(isContentUnavailable(pointer, locale, pending), true);
+    assert.equal(isContentUnavailable(pointer, "ja", pending), false);
+  }
+  // The new items are appended after existing ones, so existing overlays keep their positions.
+  assert.equal(tree.pricing.items.at(-1).key, "mobile-app");
+  assert.equal(
+    tree.serviceDetails.development.offerings.at(-1).id,
+    "mobile-app",
+  );
+  // A release without a route hides only its own nodes, never a page.
+  assert.deepEqual(
+    getAvailableContentRouteLocales("/services/development/", locales, pending),
+    locales,
+  );
 });
