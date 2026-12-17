@@ -8,12 +8,12 @@ interface Props {
 const { label } = Astro.props;
 ---
 
-<p class="representative-phone">
+<div class="representative-phone">
   <a class="purpose-text-link" href={"tel:" + site.phone.replaceAll("-", "")}>
     <span>{label}（会社代表・国内）</span>
     <span class="representative-phone__number">{site.phone}</span>
   </a>
-</p>
+</div>
 
 <style>
   .representative-phone {
