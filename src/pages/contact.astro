@@ -30,9 +30,7 @@ const formText = getContactFormText(locale);
       <p class="page-eyebrow">{formText.eyebrow}</p>
       <h1 class="page-title">{data.heroTitle}</h1>
       <p class="page-lead">{data.heroLead}</p>
-      {locale === "ja" && (
-        <RepresentativePhoneLink label="電話でのお問い合わせ" />
-      )}
+      {locale === "ja" && <RepresentativePhoneLink label="電話で相談" />}
     </div>
   </section>
 
