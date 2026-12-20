@@ -1,3 +1,4 @@
+import { validateImplementation } from "./validate-implementation.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -847,3 +848,5 @@ for (const item of pricing.items) {
 console.log(
   `content validation passed: ${serviceSources.length + 1} services, ${workSources.length} work`,
 );
+
+validateImplementation(root);

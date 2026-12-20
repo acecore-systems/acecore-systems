@@ -40,6 +40,9 @@ jobs:
       - name: Validate content
         run: npm run validate:content
 
+      - name: Test implementation article checks
+        run: node --test tests/implementation-guide.test.mjs
+
       - name: Validate translations
         run: npm run validate:i18n
 
