@@ -1,15 +1,6 @@
 {
   "sourceHash": "ac9884249ec4b875d8384ccb1ec34086c8fb70de8503291a5a955b6e588252af",
-  "locales": [
-    "en",
-    "zh-cn",
-    "es",
-    "pt",
-    "fr",
-    "ko",
-    "de",
-    "ru"
-  ],
+  "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
     "sourceHash": "ac9884249ec4b875d8384ccb1ec34086c8fb70de8503291a5a955b6e588252af",
     "fixed": {
