@@ -10,7 +10,7 @@ export const SEARCH_NAMESPACE = "ja";
 export const EMBEDDING_MODEL = "@cf/baai/bge-m3";
 export const VECTOR_DIMENSIONS = 1024;
 export const VECTOR_METRIC = "cosine";
-export const MAX_SOURCE_PAGES = 64;
+export const MAX_SOURCE_PAGES = 80;
 export const MAX_VECTOR_COUNT = 512;
 
 const TARGET_CHUNK_LENGTH = 850;

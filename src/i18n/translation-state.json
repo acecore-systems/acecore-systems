@@ -319,5 +319,11 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "search-sync-schedule": {
+      "sourceHash": "f8973436d09c8f49d2e4a1ac1bd191e8389d70ab597ae2a0c813615c788d9481",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
