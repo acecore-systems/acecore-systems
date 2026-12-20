@@ -2,7 +2,7 @@
 title: "Technisches Design zur Übergabe des Kontexts eines Service-CTA an das Kontaktformular"
 description: "Implementierungsdesign, das den auf einer Serviceseite gelesenen Kontext an das Kontaktformular übergibt. Behandelt werden Mini-CTAs in Astro, der URL-Parameter-Vertrag, die anfängliche Kategorieauswahl, Subject-Prefill, mehrsprachige URLs, GA-Messung und Prüfung des generierten HTML."
 date: 2026-06-07T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "Website", "Services", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -417,6 +417,12 @@ rg -n "相談対象サービス" dist\contact\index.html
 ```
 
 Die letzte Prüfung bestätigt die Abwesenheit dessen, was nicht hinzugefügt werden sollte. Bei Formularänderungen werden sowohl Ergänzungen als auch bewusst ausgelassene Elemente geprüft.
+
+## Kontext beim Anruf erhalten
+
+Wir haben die zentrale Telefonnummer beim jeweiligen Angebot ergänzt. Das Formular übermittelt die Auswahl, am Telefon kennt unser Team die geöffnete Seite jedoch nicht. Der Leistungsname gehört deshalb neben die Nummer.
+
+Können Anrufende eine Position für Webdesign in der Preisliste nennen? Prüfen Sie auf dem Smartphone mit großer Schrift den Abstand zur Rufnummer und ob das Formular die Auswahl weiterhin übernimmt.
 
 ## Rollenverteilung mit dem KI-Chat
 

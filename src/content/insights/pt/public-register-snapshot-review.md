@@ -2,6 +2,7 @@
 title: "Usar registros públicos para gerar candidatos no CRM: preservar a fonte e as diferenças para revisão humana"
 description: "Apresentamos uma abordagem que separa o arquivo original dos dados públicos do momento da coleta e não aplica automaticamente duplicações, desaparecimentos ou alterações dos candidatos às informações existentes das empresas."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Dados", "CRM", "Operações"]
@@ -29,6 +30,12 @@ Por exemplo, o [catálogo de dados da cidade de Funabashi](https://www.city.funa
 Na conferência interna dos registros, comparamos todas as linhas das versões anterior e posterior e exibimos as diferenças de campos para nomes que puderam ser associados de forma inequívoca. Quando há vários registros com o mesmo nome, eles ficam pendentes, sem associação automática. O desaparecimento de uma linha é uma observação de que ela deixou de aparecer nos dados, não uma justificativa para indicar o encerramento ou excluir uma empresa. Endereços e números de telefone também não substituem automaticamente as informações existentes das empresas.
 
 Com dados fictícios, verificamos a reutilização de originais idênticos, alterações e desaparecimentos de campos, a suspensão de nomes duplicados e a retomada após falhas parciais. Este artigo não contém originais reais nem informações comerciais. Como os métodos de atualização e os identificadores variam conforme os dados, essa verificação não garante a possibilidade de coleta automática irrestrita em outros sites.
+
+## Por que houve 0 inclusões ao repetir?
+
+Na lista municipal de novembro de 2026, cadastramos 1 estabelecimento e excluímos 9 indicados como encerrados. A repetição gerou 0 envios adicionais. A automação dos meses seguintes não foi verificada.
+
+Uma coluna renomeada pode impedir toda a leitura e gerar 0 inclusões. Conte linhas lidas, excluídas, já cadastradas e enviadas. Confira se a inclusão anterior aparece entre os cadastros existentes para distinguir deduplicação de falha na importação.
 
 ## Passos para um primeiro teste
 

@@ -2,7 +2,7 @@
 title: "Impeça que respostas de IA façam promessas que não podem cumprir"
 description: "Evitar promessas de ações que a IA não executa: contexto, presença medida, frescor e falhas, anúncios com personalidade, supressão de textos similares e barreiras de envio."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -33,6 +33,12 @@ Transmita a publicação original, a troca recente que foi realmente confirmada,
 ## Não confunda expressões parecidas nem tipos diferentes de solicitação
 
 Diferencie uma publicação que procura participantes de uma fala de alguém que deseja participar. Redações parecidas não tornam produtos, edições ou condições de uso equivalentes; não misture orientações de ambientes diferentes. Antes do envio, verifique agradecimentos sem fundamento e respostas que tratem alguém como já aceito. Mesmo ao priorizar respostas, use espera limitada durante a limitação de requisições e evite duplicatas. Não registre uma espera ou resposta omitida como envio bem-sucedido.
+
+## Responder exatamente como na instrução
+
+No Discord, pedimos a resposta “`承認`” para aprovar a publicação. Quem copiava as aspas às vezes recebia outro pedido. Agora aceitamos essa resposta e avisamos a pessoa do resultado.
+
+Teste `承認`, `「承認」` e `承認しません` (não aprovo). Buscar apenas os dois caracteres aceitaria uma recusa. Mesmo com remetente e conversa corretos, confira qual versão foi aprovada se o texto mudou.
 
 ## Confira novamente os rascunhos antigos com as condições atuais
 

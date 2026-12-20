@@ -2,7 +2,7 @@
 title: "Cloudflare-Vectorize-Implementierungsleitfaden: Öffentliches HTML sicher synchronisieren"
 description: "Ein ausführlicher Leitfaden, um einen Corpus aus öffentlichem HTML zu erstellen, Pagefind verfügbar zu halten und Vectorize sicher zu synchronisieren."
 date: 2026-07-31T12:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "Cloudflare", "Vectorize", "Workers AI", "Website-Suche"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -396,6 +396,12 @@ Deshalb legt die Production-Synchronisierung einen build marker auf der öffentl
 Abschlussbedingung ist ein über die GitHub-Repository-Integration erfolgtes Cloudflare-Pages-Deployment. Eine nur lokal oder per Direct Upload vorübergehend veröffentlichte Ausgabe dient nicht als Grundlage für die Production-Synchronisierung.
 
 So werden Abweichungen wie „neuen Corpus mit einer alten Website synchronisieren“ oder „nur den Inhalt eines fehlgeschlagenen Deployment-Commits in den Suchergebnissen anzeigen“ verhindert.
+
+## Braucht jeder Abgleich einen neuen Build?
+
+Stimmen veröffentlichte und indexierte Version überein, lässt sich ein Build oft sparen. [Acecores Abgleich](https://github.com/acecore-systems/acecore-net/pull/376) überspringt ihn bei bestätigter Übereinstimmung.
+
+Testen Sie gleiche Versionen, einen neueren Live-Stand und eine unlesbare Versionsangabe. Wer Lesefehler als Übereinstimmung wertet, übersieht ausgebliebene Aktualisierungen.
 
 ## Die öffentliche Such-API braucht Kosten- und Datenschutzgrenzen
 

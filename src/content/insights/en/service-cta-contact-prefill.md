@@ -2,7 +2,7 @@
 title: "Technical design for carrying service CTA context into a contact form"
 description: "An implementation design for carrying the context a visitor was reading on a service page into the contact form. It covers mini CTAs in an Astro site, the URL parameter contract, initial form-category selection, subject prefill, multilingual URLs, GA measurement, and generated-HTML checks in a reusable form."
 date: 2026-06-07T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technology", "Website", "Services", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -417,6 +417,12 @@ rg -n "相談対象サービス" dist\contact\index.html
 ```
 
 The final check verifies that something which must not appear is absent. A form change should verify not only what was added, but also what the design deliberately chose not to add.
+
+## Preserve context on phone calls
+
+We added our main number to service inquiries. Forms carry the selected service forward, but staff answering a call cannot see the caller’s page. Keep the service name visible near the number.
+
+Can callers point to a website design item on the price list? Enlarge text on a phone and check that the item and call instructions stay close. Confirm the form still carries the same selection.
 
 ## Division of roles with the AI chat
 

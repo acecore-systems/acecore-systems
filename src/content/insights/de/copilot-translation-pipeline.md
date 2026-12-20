@@ -2,7 +2,7 @@
 title: "Mehrsprachige Blogs mit Sveltia CMS betreiben"
 description: "Acht statische Übersetzungen aus japanischer Quelle: Schutz von Zahlen, URLs und Code in OpenAI Batch, vollständige Prüfung vor dem Schreiben, PR, CI und GitHub-Veröffentlichung."
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -81,7 +81,7 @@ faq:
       answer: "Google betrachtet lokalisierte Seiten nur dann als Duplikate, wenn der Hauptinhalt nicht übersetzt ist. Varianten sollten mit hreflang verbunden werden."
 ---
 
-> Aktualisierung vom 17. November 2026: Neue Übersetzungen verwenden OpenAI Responses Batch mit `gpt-6.1-terra` und `medium`-Reasoning. Im [tatsächlichen Abhol-PR #189](https://github.com/acecore-systems/acecore-systems/pull/189) nutzten sieben Sprachen Batch-Ausgaben; fünf deutsche Datumsangaben wurden anhand der Vorlage korrigiert. Abholung, Prüfung, Merge und Veröffentlichung werden getrennt bestätigt.
+> Aktualisierung vom 17. November 2026: Damals verwendeten wir für neue Übersetzungen OpenAI Responses Batch mit `gpt-6.1-terra` und `medium`-Reasoning. Im [tatsächlichen Abhol-PR #189](https://github.com/acecore-systems/acecore-systems/pull/189) nutzten sieben Sprachen Batch-Ausgaben; fünf deutsche Datumsangaben wurden anhand der Vorlage korrigiert. Abholung, Prüfung, Merge und Veröffentlichung werden getrennt bestätigt.
 
 Erzeugen Sie zu Beginn eines mehrsprachigen Blog-Ablaufs lokales HTML eines repräsentativen Artikels und prüfen Sie Text, title, description und interne Links. Verknüpfen Sie nach [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions) nur vorhandene Sprachversionen. Nehmen Sie Übersetzungsdienst und fertige öffentliche Seiten getrennt ab.
 
@@ -89,13 +89,15 @@ Erzeugen Sie zu Beginn eines mehrsprachigen Blog-Ablaufs lokales HTML eines repr
 
 ## Aktueller Ablauf: Schutz, Prüfung und PR
 
-Bei Systems warten japanische Artikel- oder UI-Änderungen auf main 15 Minuten, bevor der [Einreichungsworkflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) aktuelles main nutzt. Die [Abholung](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) ist zu Minute 2, 17, 32 und 47 geplant, prüft sourceHash und erstellt eine PR. Der [Merge-Workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) leitet geeignete PRs über CI und bestehende GitHub-Veröffentlichung weiter. Planzeit, Batch-Abschluss, Merge und Veröffentlichung sind getrennte Zustände.
+Nach Änderungen an japanischen Artikeln oder UI-Texten auf main wartet Systems 15 Minuten und startet die [Einreichung](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) auf dem neuesten Stand von main. Die [Abholung](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) läuft stündlich zur Minute 2. Zu den Minuten 17, 32 und 47 entfällt sie, falls in den letzten 30 Stunden kein Einreichungsworkflow lief. Vor dem Übersetzungs-PR prüfen wir den `sourceHash` der japanischen Vorlage. Die [Integration](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) veröffentlicht geeignete PRs nach erfolgreicher CI über GitHub. Zeitplan, Batch-Abschluss, Merge und Veröffentlichung werden getrennt geprüft.
 
 Vor dem Senden werden Zahlen, URLs, vorhandene Platzhalter, inline code und fenced code durch eindeutige Tokens ersetzt. Bei Abholung wird aus passender japanischer Quelle wiederhergestellt; fehlende, doppelte, geänderte oder zusätzliche Tokens werden abgewiesen. Der Schutz verhindert Modelländerungen dieser Details, während Prüfung nach Wiederherstellung und Inhaltsreview bestehen bleiben.
 
 Laut [OpenAI-Batch-Dokumentation](https://developers.openai.com/api/docs/guides/batch) kann die Ergebnisreihenfolge abweichen; `custom_id` ordnet Sprache, source path und sourceHash zu. Die [Schutz- und Abholänderung](https://github.com/acecore-systems/acecore-systems/pull/131) prüft alle Ergebnisse vor Schreibbeginn. Ein später ungültiges, doppeltes oder veraltetes Ergebnis lässt keine früheren Übersetzungen teilweise angewandt zurück. Ein Artifact enthält Sprache, source path, Batch ID und Ursache. Das garantiert keine Dateisystemtransaktion gegen Datenträgerfehler während des Schreibens.
 
-Geprüft wurden 27 Tests und ein Offline-Schutz/Wiederherstellungsrundlauf für 55 japanische Quellen × 8 Locales, also 440 Ergebnisse. Es war keine neue Komplettübersetzung per Modell-API. Bestehende Übersetzungen werden mit Japanisch in derselben PR geändert, dann folgt der Hash der formatierten Quelle; niemals nur der Hash.
+Wir prüften 27 automatisierte Tests sowie offline Schutz und Wiederherstellung für 55 japanische Vorlagen × 8 Sprachen = 440 Ergebnisse. Eine komplette Neuübersetzung per Modell-API fand dabei nicht statt.
+
+Seit Dezember 2026 verwenden wir getrennte PRs für japanische Überarbeitungen und Übersetzungen. Bewahren Sie die Zuordnung zur bisherigen Vorlage. Ändert sich das Original erneut, prüfen Sie, welche Fassung übersetzt wurde. Ein bloßes Hash-Update verdeckt ausstehende Übersetzungen.
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>

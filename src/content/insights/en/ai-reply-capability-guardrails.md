@@ -2,7 +2,7 @@
 title: "Preventing AI Replies from Making Promises They Cannot Keep"
 description: "Prevent AI from promising actions it cannot perform. Covers conversation context, measured attendance, freshness and retrieval failure, persona-based announcements, similar-copy suppression and pre-send gates."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -33,6 +33,12 @@ Pass along the original post, the recent exchange that was actually confirmed, w
 ## Do not confuse similar wording or different kinds of requests
 
 Distinguish a post recruiting participants from a person's statement that they want to join. Similar wording does not make products, editions, or usage terms interchangeable; do not mix guidance for different environments. Check unsupported expressions of gratitude and replies that treat someone as already accepted before sending. Even when replies are prioritized, use bounded waits under rate limiting and prevent duplicates. Do not record a wait or a skipped reply as a successful send.
+
+## Try replying exactly as instructed
+
+Our Discord listing request asked people to reply with “`承認`” (approve). Copying the quotation marks could trigger another request. We now accept that reply and tell the sender the outcome.
+
+Test `承認`, `「承認」` and `承認しません` (I do not approve). A substring match would accept a refusal. Even with the right sender and thread, check which draft they saw if the text has since changed.
 
 ## Recheck old drafts against current conditions
 

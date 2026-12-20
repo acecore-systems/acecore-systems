@@ -87,7 +87,7 @@ faq:
       answer: You can consult us about business systems, web applications, admin interfaces, data and third-party service integrations, and improvements to existing systems. The site also includes information about IT advisory services, AI adoption, deployment support, and adding CMS, search, and form capabilities to websites.
     - question: Can I contact you even if I have not decided what to build?
       answer: Yes. We can begin by organizing your current workflow, challenges, users, constraints, and priorities. You are welcome to consult us before your requirements or procurement scope are finalized.
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 ---
 
 > November 2026 update: Start a consultation by outlining the current setup, desired outcome and constraints, then share them through the [guide](/guide/) or [contact page](/contact/). This starts a discussion; it does not automatically promise a deadline or result.
@@ -137,6 +137,12 @@ The [Services page](/en/services/) introduces support for business systems, web 
 The [Work page](/en/works/) presents projects we can share publicly, following the sequence from challenge to proposal and outcome. [Pricing guidance](/en/pricing/) and [Contact](/en/contact/) are also available as separate entry points so visitors can proceed according to their stage of consideration.
 
 The home page also offers entry points for situations such as "copying and manual work keep increasing," "the current system does not fit how people actually work," and "data and tools are fragmented." Even without knowing the name of a feature, visitors can move from the problem they are experiencing to the next relevant information.
+
+### Finding the right row in the price list
+
+In December 2026 we added a short questionnaire to the [pricing guide](/pricing/). Choose what you want to build and its scale. A small fix to a website and a complete new site lead to different entries.
+
+Use that entry to start the conversation. Tell us which materials you already have and who will maintain the site after launch so we can narrow down the estimate.
 
 ## Clarifying the connection with the main Acecore website
 

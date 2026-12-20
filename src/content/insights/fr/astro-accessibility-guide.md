@@ -2,7 +2,7 @@
 title: "Améliorations pratiques de l’accessibilité d’un site Astro"
 description: "Priorisez l’accessibilité Astro à partir d’une tâche réelle, comme un formulaire de contact."
 date: 2026-03-25T12:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Accessibilité"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -154,6 +154,12 @@ shortcuts: {
 ```
 
 ---
+
+## Où revient le focus après la recherche ?
+
+Sur ce site, fermer la recherche ouverte depuis le menu repliable rend le focus au menu. Le bouton de recherche peut alors être masqué.
+
+Sans souris, ouvrez le menu puis la recherche, fermez-la et appuyez sur Tab. Voyez-vous le focus et passez-vous facilement à la suite ? Testez les largeurs de part et d’autre du seuil de repli et les langues aux libellés plus longs.
 
 ## Accessibilité des formulaires
 

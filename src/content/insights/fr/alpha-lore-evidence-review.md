@@ -2,6 +2,7 @@
 title: "Vérifier si l’IA contredit les archives : distinguer les omissions des événements distincts lors de l’examen du canon"
 description: "Comment distinguer les omissions, les contradictions et les scènes distinctes lorsqu’on confronte un texte généré aux archives ? Présentation de l’évaluation sur 31 cas fixes concernant Alpha-kun et de ses limites."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["IA", "Vérification", "Exploitation"]
@@ -23,6 +24,12 @@ Lorsqu’une IA génère un texte à partir d’un récit ou d’archives profes
 Par exemple, si les archives indiquent seulement « a vu des nuages blancs pendant la promenade », la couleur des fleurs vues pendant cette promenade n’est pas précisée. Leur absence des archives ne permet pas de conclure qu’aucune fleur n’a été vue. En revanche, s’il est explicitement indiqué qu’« il n’a pas plu » pendant cette même promenade, une proposition affirmant qu’« il a plu à ce moment-là » est contradictoire. Cet exemple fictif illustre la différence entre les deux jugements.
 
 Même en présence d’indices similaires, il peut s’agir d’une promenade faite un autre jour. Il faut vérifier les éléments montrant que le sujet, l’événement et le moment sont les mêmes, et ne pas traiter une condition telle que « s’il pleut, rentrer » comme un compte rendu indiquant qu’il a effectivement plu. Lorsqu’une proposition attribue un résultat opposé à une scène dont l’issue est explicitement indéterminée à ce moment-là, on la traite comme un dépassement du cadre plutôt que comme une simple contradiction.
+
+## Quelle date sert de repère ?
+
+Dans un journal fictif écrit en 2023, « l’été d’il y a trois ans » désigne l’été 2020 même si on traduit en 2026. Le jour précis reste inconnu.
+
+Nous avons comparé 157 billets du [journal illustré d’Alpha](https://asv.acecore.net/fr/alpha-diary/) en 9 langues. Distinguez la date du billet, le recul indiqué et les inconnues. Chaque version doit permettre de retrouver la même période sans révéler la suite.
 
 ## Comparer les améliorations sur des cas fixes
 

@@ -2,6 +2,7 @@
 title: "Processamento de áudio de reuniões no Discord: gravação, transcrição e verificações ao parar"
 description: "Como projetar separadamente o processamento, da receção do áudio à transcrição, e o consentimento, a retenção e a confirmação da conclusão ao parar."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Áudio", "Operações"]
@@ -29,6 +30,14 @@ Do ponto de vista técnico, a ligação, a receção do áudio, a segmentação,
 No bot interno de reuniões em Rust, dividimos o áudio aproximadamente a cada 15 segundos ou nos silêncios e limitamos o número de transcrições processadas em simultâneo. Manter as tarefas concluídas até ao fim fazia com que aparecessem na indicação de trabalho pendente, pelo que alterámos o sistema para acompanhar apenas as tarefas em execução. Ao parar, o sistema incorpora o áudio já recebido, fecha a receção de novos dados e aguarda os segmentos em processamento.
 
 Num teste de regressão, confirmámos que, após o processamento consecutivo de 16 segmentos, o número de tarefas acompanhadas voltou a zero e que, ao parar, o sistema guardou o último segmento em processamento antes de terminar. Este é um teste do controlo e não comprova a evolução do uso de memória em reuniões longas em produção nem a qualidade do áudio de todos os participantes.
+
+## Comparar o fim da transcrição e da ata
+
+Em uma reunião de cerca de 81 minutos analisada em dezembro de 2026, havia registros até 8 segundos antes do fim. A extração de decisões parou em 774 de 1.490 itens. A duração da conexão e o último salvamento não mostravam a lacuna.
+
+O texto ultrapassou o limite de entrada. Resumimos repetições e vinculamos decisões às falas. Na implantação, ainda faltava verificar a última decisão de outra reunião longa.
+
+Simule uma conversa que proponha quarta-feira e mude para sexta-feira no fim. A ata deve indicar sexta-feira e citar a fala final.
 
 ## Começar os testes com áudio sintético
 

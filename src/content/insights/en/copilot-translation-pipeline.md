@@ -2,7 +2,7 @@
 title: "How to Run a Multilingual Blog with Sveltia CMS"
 description: "Publish eight static translations from Japanese source. Covers OpenAI Batch protection for numbers, URLs and code, validating all results before writing, translation PRs, CI and GitHub-connected publication."
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technology", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -85,7 +85,7 @@ faq:
       answer: "Google says localized pages are only duplicates when the main content remains untranslated. Keep each language page translated and connect variants with hreflang."
 ---
 
-> Updated 17 November 2026: New translations now use OpenAI Responses Batch with `gpt-6.1-terra` and `medium` reasoning. In [actual collection PR #189](https://github.com/acecore-systems/acecore-systems/pull/189), seven locales used Batch output and five German dates were corrected against the source. Collection, validation, PR merge and publication are separate checks.
+> Updated 17 November 2026: At the time, new translations used OpenAI Responses Batch with `gpt-6.1-terra` and `medium` reasoning. In [actual collection PR #189](https://github.com/acecore-systems/acecore-systems/pull/189), seven locales used Batch output and five German dates were corrected against the source. Collection, validation, PR merge and publication are separate checks.
 
 To start a multilingual blog workflow, generate localized HTML from a representative article’s translations and check body, title, description and internal links. Associate only existing language versions using [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions), accepting translation-service success separately from completed public pages.
 
@@ -93,13 +93,15 @@ To start a multilingual blog workflow, generate localized HTML from a representa
 
 ## Current workflow: protection, validation and PRs
 
-On Systems, updates to Japanese articles or UI source on main wait 15 minutes before the [submission workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) uses current main. The [collection workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) is scheduled at minutes 2, 17, 32 and 47 each hour, checks the current sourceHash and creates a translation PR. The [merge workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) advances qualifying PRs through CI and the existing GitHub-connected publication path. Scheduled time, Batch completion, merge and production publication are separate states.
+After a Japanese article or UI change reaches main, Systems waits 15 minutes and runs [submission](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) on the latest main. [Collection](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) runs at minute 2 each hour. At minutes 17, 32 and 47 it skips collection if no submission workflow ran in the past 30 hours. We compare results with the Japanese source’s `sourceHash` before opening a PR. [Integration](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) takes eligible PRs through CI and GitHub deployment. Track scheduling, Batch completion, merge and publication separately.
 
 Before sending, replace numbers, URLs, existing placeholders, inline code and fenced code with unique tokens. Restore the original text from the matching Japanese source during collection; reject missing, duplicated, altered or added tokens. This protects source details from model changes while retaining post-restoration validation and content review.
 
 The [OpenAI Batch documentation](https://developers.openai.com/api/docs/guides/batch) says output order may differ from input order, so use `custom_id` to match locale, source path and sourceHash. The [protection and collection change](https://github.com/acecore-systems/acecore-systems/pull/131) validates every result in the Batch before starting writes. A later invalid, duplicate or stale-source result cannot leave earlier translations applied. Failures record locale, source path, Batch ID and cause in an artifact. This is not a filesystem transaction guarantee against a disk failure during writing.
 
-The change checked 27 automation tests and an offline protection/restoration round trip for 55 Japanese sources × 8 locales, or 440 results. This was not a fresh full translation through the model API. Existing translated articles are revised with Japanese in the same PR, then the formatted source hash is updated. Never update only the hash while leaving translated content unchanged.
+We ran 27 automation tests and checked protection and restoration offline for 55 Japanese sources × 8 locales = 440 results. We did not rerun the entire set through the model API.
+
+Since December 2026 we use separate PRs for Japanese revisions and translations. Keep each translation paired with its original source revision. If Japanese changes again while you wait, check which version was translated. Updating only the hash hides stale passages.
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>

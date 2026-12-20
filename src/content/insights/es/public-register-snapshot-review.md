@@ -2,6 +2,7 @@
 title: "Usar registros públicos para generar candidatos para el CRM: conservar la fuente y los cambios para su revisión humana"
 description: "Presentamos un diseño que separa los archivos originales de los datos públicos de los momentos de observación y evita reflejar automáticamente en la información existente de las empresas los duplicados, las desapariciones y los cambios de los candidatos."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Datos", "CRM", "Operaciones"]
@@ -29,6 +30,12 @@ Por ejemplo, el [catálogo de datos de la ciudad de Funabashi](https://www.city.
 En una comprobación interna del registro, comparamos todas las filas de ambas versiones y mostramos las diferencias de los campos para los nombres que podían emparejarse de forma unívoca. Si hay varios registros con el mismo nombre, se dejan pendientes en lugar de vincularlos automáticamente. La desaparición de una fila es una observación de que ya no aparece en los datos; no se utiliza como prueba del cierre o la eliminación de una empresa. Las direcciones y los números de teléfono tampoco sobrescriben automáticamente la información existente de las empresas.
 
 Con datos ficticios, verificamos la reutilización de un mismo archivo original, los cambios y las desapariciones de campos, la retención de nombres duplicados para revisión y la reanudación tras fallos parciales. Este artículo no incluye archivos originales reales ni información comercial. Como los métodos de actualización y los identificadores varían según los datos, esta verificación no garantiza la obtención automatizada e ilimitada de datos de otros sitios.
+
+## Por qué hubo 0 altas al repetir
+
+En la lista municipal de noviembre de 2026 registramos 1 centro y excluimos 9 marcados como cerrados. Al repetir hubo 0 envíos adicionales. Quedó sin verificar la ejecución automática de meses posteriores.
+
+Otra causa de 0 altas es una columna renombrada que impida leer las filas. Cuente las leídas, excluidas, conocidas y enviadas. Compruebe que la última alta ya figura entre las conocidas para distinguir la deduplicación de un fallo de lectura.
 
 ## Pasos para una primera prueba
 

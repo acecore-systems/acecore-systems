@@ -2,6 +2,7 @@
 title: "Utiliser un registre public pour créer des candidats dans le CRM : conserver la source et les différences pour une vérification humaine"
 description: "Une conception qui distingue les fichiers sources des données publiques et les moments de leur observation, sans répercuter automatiquement les doublons, disparitions ou modifications des candidats sur les informations existantes des entreprises."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Données", "CRM", "Exploitation"]
@@ -29,6 +30,12 @@ Par exemple, le [catalogue de données de la ville de Funabashi](https://www.cit
 Lors d’un rapprochement interne de registres, nous avons comparé toutes les lignes avant et après la mise à jour et affiché les différences de champs pour les noms pouvant être associés de manière univoque. Lorsque plusieurs lignes portent le même nom, elles sont mises en attente plutôt qu’associées automatiquement. La disparition d’une ligne indique seulement qu’elle n’est plus visible dans les données ; elle ne justifie ni la conclusion d’une fermeture ni la suppression d’une entreprise. Les adresses et numéros de téléphone ne remplacent pas non plus automatiquement les informations existantes des entreprises.
 
 Nous avons utilisé des données fictives pour vérifier la réutilisation d’un fichier source identique, la modification et la disparition de champs, la mise en attente des noms en double et la reprise après un échec partiel. Cet article ne contient aucun fichier source réel ni aucune information commerciale réelle. Les méthodes de mise à jour et les identifiants variant selon les données, cette vérification ne garantit pas la possibilité d’effectuer une récupération automatique illimitée sur d’autres sites.
+
+## Pourquoi 0 ajout au second passage ?
+
+Dans une liste municipale de novembre 2026, nous avons inscrit 1 établissement et écarté 9 fermetures explicites. Le second passage a produit 0 envoi supplémentaire. Les mois suivants en mode automatique restent à vérifier.
+
+Une colonne renommée peut aussi donner 0 si aucune ligne ne passe. Comptez séparément les lignes lues, exclues, connues et envoyées. Vérifiez que le dernier ajout est désormais connu pour distinguer dédoublonnage et panne de lecture.
 
 ## Premières étapes à essayer
 

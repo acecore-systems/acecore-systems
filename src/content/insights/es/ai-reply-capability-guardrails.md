@@ -2,7 +2,7 @@
 title: "Evitar que una respuesta de IA prometa algo que no puede cumplir"
 description: "Evitar promesas de acciones que la IA no puede ejecutar: contexto, asistencia medida, frescura y fallos, anuncios con personalidad, supresión de textos similares y controles de envío."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -33,6 +33,12 @@ Transmite la publicación original, el intercambio reciente que se haya confirma
 ## No confundir expresiones similares ni tipos de solicitud
 
 Distingue una publicación que busca participantes de una persona que expresa su deseo de asistir. Una redacción parecida no hace equivalentes los productos, las ediciones ni las condiciones de uso; no mezcles las indicaciones de distintos entornos. Comprueba también, antes de enviar, los agradecimientos sin fundamento y las respuestas que dan por aceptada a una persona. Aunque se prioricen las respuestas, usa esperas limitadas cuando haya límites de solicitudes y evita duplicados. No registres una espera o una respuesta omitida como un envío correcto.
+
+## Copiar la respuesta indicada
+
+En Discord pedíamos responder «`承認`» para aprobar la publicación. A veces quien copiaba también las comillas recibía otra solicitud. Ahora aceptamos esa respuesta e informamos del resultado.
+
+Pruebe `承認`, `「承認」` y `承認しません` (no apruebo). Buscar solo los dos caracteres aceptaría una negativa. Aunque coincidan remitente e hilo, compruebe qué versión vio si se sustituyó el texto.
 
 ## Volver a comprobar los borradores antiguos con las condiciones actuales
 

@@ -2,7 +2,7 @@
 title: "Empêcher l’IA de promettre ce qu’elle ne peut pas tenir"
 description: "Éviter les promesses d’actions impossibles : contexte, fréquentation mesurée, fraîcheur et échecs, annonces cohérentes avec la personnalité, textes similaires et contrôles avant envoi."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -33,6 +33,12 @@ Transmettez la publication d’origine, les échanges récents effectivement con
 ## Ne pas confondre des formulations semblables ou des demandes différentes
 
 Distinguez une publication qui cherche des participants du message d’une personne qui souhaite participer. Des formulations proches ne rendent pas équivalents les produits, les éditions ou les conditions d’utilisation ; ne mélangez pas les indications de différents environnements. Vérifiez aussi avant envoi les remerciements sans fondement et les réponses qui considèrent la personne comme déjà acceptée. Même en donnant la priorité aux réponses, utilisez des attentes limitées en cas de limitation de débit et évitez les doublons. N’enregistrez pas une attente ou une réponse omise comme un envoi réussi.
+
+## Répondre en recopiant la consigne
+
+Sur Discord, nous demandions de répondre « `承認` » pour autoriser la publication. Copier les guillemets déclenchait parfois une nouvelle demande. Nous acceptons désormais cette réponse et indiquons le résultat à son auteur.
+
+Essayez `承認`, `「承認」` et `承認しません` (je refuse). Chercher seulement les deux premiers caractères ferait accepter un refus. Même si la personne et le fil sont corrects, vérifiez la version approuvée si le texte a changé.
 
 ## Réexaminer les anciens brouillons selon les conditions actuelles
 

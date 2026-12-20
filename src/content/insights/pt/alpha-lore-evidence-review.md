@@ -2,6 +2,7 @@
 title: "Verificar se a IA contradiz os registros: revisão do cânone que distingue informações ausentes de acontecimentos diferentes"
 description: "Como distinguir informações ausentes, contradições e cenas diferentes ao comparar textos gerados com os registros? Apresentamos a avaliação e os limites do conjunto fixo de 31 casos de Alpha-kun."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["IA", "Verificação", "Operação"]
@@ -23,6 +24,12 @@ Quando a IA gera textos com base em histórias existentes ou registros de trabal
 Por exemplo, se o registro disser apenas «viu nuvens brancas durante o passeio», a cor das flores vistas nesse passeio não está registrada. A ausência dessa informação, por si só, não permite concluir que a pessoa não viu flores. Por outro lado, se o registro disser explicitamente que «não choveu» durante o mesmo passeio, isso contradiz um candidato que diga «choveu naquela ocasião». Este é um exemplo fictício para ilustrar a diferença entre os julgamentos.
 
 Mesmo com indícios semelhantes, pode tratar-se de um passeio em outro dia. É preciso verificar as evidências de que o referente, o acontecimento e o momento são os mesmos e evitar tratar uma frase condicional como «se chover, voltarei para casa» como registro de que realmente choveu. Quando um candidato atribui um resultado oposto a uma cena cujo momento está explicitamente indefinido, o caso é tratado como extrapolação do escopo, separadamente de uma simples contradição.
+
+## Qual é a data de referência?
+
+Num diário fictício de 2023, “o verão de três anos atrás” indica o verão de 2020 mesmo na tradução de 2026. Não se sabe o dia exato.
+
+Comparamos 157 entradas do [diário ilustrado de Alpha](https://asv.acecore.net/pt/alpha-diary/) em 9 idiomas. Separe a data, o intervalo e o que ficou em aberto. Confira se é possível identificar a mesma época sem revelar a resposta de uma entrada posterior.
 
 ## Comparar melhorias com casos fixos
 

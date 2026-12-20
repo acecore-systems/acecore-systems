@@ -2,7 +2,7 @@
 title: "Guia de implementação do Cloudflare Vectorize: sincronize HTML público com segurança"
 description: "Um guia detalhado para criar o corpus a partir do HTML público, manter o Pagefind disponível e operar a sincronização do Vectorize com segurança."
 date: 2026-07-31T12:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags:
   ["Tecnologia", "Cloudflare", "Vectorize", "Workers AI", "Pesquisa interna"]
@@ -397,6 +397,12 @@ Por isso, colocamos um build marker no site publicado e verificamos o seguinte d
 O critério de conclusão é um deployment do Cloudflare Pages conectado ao GitHub repository. Um artefato publicado temporariamente de forma local ou por Direct Upload não serve como referência para a sincronização em Production.
 
 Isso evita divergências como “sincronizar um corpus novo em um site antigo” ou “mostrar nos resultados apenas o conteúdo de um commit cujo deployment falhou”.
+
+## É preciso gerar o site a cada conferência?
+
+Quando as versões publicada e indexada coincidem, é possível dispensar uma nova compilação. A [verificação periódica da Acecore](https://github.com/acecore-systems/acecore-net/pull/376) faz isso após confirmar a igualdade.
+
+Simule versões iguais, uma versão publicada mais recente e uma versão ilegível. Tratar falha de leitura como igualdade impede detectar atualizações perdidas.
 
 ## Definir limites de custo e privacidade para a API pública de pesquisa
 

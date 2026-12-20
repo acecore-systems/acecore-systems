@@ -2,7 +2,7 @@
 title: "Conception technique pour transmettre le contexte d’un CTA de service au formulaire de contact"
 description: "Conception d’implémentation permettant de transmettre au formulaire le contexte lu sur une page de service. Elle couvre les mini-CTA dans Astro, le contrat de paramètres URL, la sélection initiale de catégorie, le prefill de l’objet, les URL multilingues, la mesure GA et la vérification du HTML généré."
 date: 2026-06-07T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "Site web", "Services", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -417,6 +417,12 @@ rg -n "相談対象サービス" dist\contact\index.html
 ```
 
 La dernière vérification confirme l’absence de ce qui ne doit pas être ajouté. Une modification de formulaire vérifie autant les ajouts que les absences voulues.
+
+## Garder le contexte au téléphone
+
+Nous avons ajouté le numéro du standard aux rubriques de contact. Le formulaire transmet le service choisi, mais au téléphone notre équipe ignore quelle page est ouverte. Gardez le nom du service près du numéro.
+
+Peut-on désigner une ligne du tarif de création de sites ? Agrandissez le texte sur mobile, vérifiez la proximité du libellé et du numéro puis contrôlez que le formulaire reprend toujours la sélection.
 
 ## Répartition des rôles avec le chat IA
 

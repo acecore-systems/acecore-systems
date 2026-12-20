@@ -2,6 +2,7 @@
 title: "Comprobar si la IA contradice los registros: revisión del canon que distingue entre lo no registrado y otros acontecimientos"
 description: "Cómo distinguir lo no registrado, las contradicciones y las escenas diferentes al cotejar textos generados con los registros. Presentamos la evaluación y los límites del conjunto fijo de 31 casos de Alpha-kun."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["IA", "Verificación", "Operaciones"]
@@ -23,6 +24,12 @@ Cuando la IA genera textos basados en historias existentes o registros de trabaj
 Por ejemplo, si el registro solo dice «vio nubes blancas durante el paseo», el color de las flores que vio durante ese paseo no está registrado. El mero hecho de que no figure en el registro no permite concluir que no vio flores. En cambio, si se indica explícitamente que «no llovió» durante ese mismo paseo, esto contradice un candidato que diga «llovió en ese momento». Este es un ejemplo ficticio que ilustra la diferencia entre ambos criterios.
 
 Aunque haya indicios similares, podría tratarse de un paseo de otro día. Hay que comprobar las pruebas de que el referente, el acontecimiento y el momento son los mismos, y evitar tratar una frase condicional como «si llueve, vuelve a casa» como un registro de que realmente llovió. Si un candidato asigna un resultado contrario a una escena en la que el resultado en ese momento se indica explícitamente como indeterminado, se trata como una extralimitación, no como una simple contradicción.
+
+## Desde qué fecha se cuenta
+
+En un diario ficticio de 2023, «el verano de hace tres años» sigue siendo el verano de 2020 aunque se traduzca en 2026. Se desconoce el día exacto.
+
+Cotejamos 157 entradas del [diario ilustrado de Alpha](https://asv.acecore.net/es/alpha-diary/) en 9 idiomas. Separe la fecha, el intervalo y los datos desconocidos. Compruebe que se identifica la misma época sin adelantar la solución de una entrega posterior.
 
 ## Comparar las mejoras con casos fijos
 

@@ -2,6 +2,7 @@
 title: "Using public registers for CRM candidates: preserve sources and differences for human review"
 description: "A design that separates original public data from acquisition observations and prevents duplicate, disappeared, or changed candidates from being automatically reflected in existing company records."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Data", "CRM", "Operations"]
@@ -29,6 +30,12 @@ For example, [Funabashi City's data catalog](https://www.city.funabashi.lg.jp/sh
 In an internal register-matching exercise, we compared all rows before and after and displayed field differences for names that could be uniquely matched. When multiple entries had the same name, we held them for review rather than matching them automatically. A missing row is an observation that it is no longer visible in the data, not evidence of a closure or grounds for deleting a company. Addresses and phone numbers are not automatically overwritten in existing company records either.
 
 Using fictional data, we tested reuse of identical originals, field changes and disappearances, holding duplicate names for review, and resuming after partial failures. This article contains no actual originals or sales information. Update methods and identifiers differ by dataset, so these tests cannot be treated as a guarantee that unrestricted automated acquisition from other sites is appropriate.
+
+## Why did a repeat run add nothing?
+
+From a municipal facility list for November 2026 we registered 1 new entry and excluded 9 marked closed. A repeat sent 0 more. This did not verify unattended runs for later months.
+
+A renamed column can also yield 0 by preventing any reads. Count rows read, excluded, already registered and newly sent separately. Check that the previous addition now appears among existing entries.
 
 ## Steps to try first
 

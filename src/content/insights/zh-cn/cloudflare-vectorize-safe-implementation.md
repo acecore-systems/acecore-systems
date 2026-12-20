@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize 实现指南：安全同步已发布 HTML"
 description: "详细说明如何从已发布 HTML 创建 corpus、保留 Pagefind，并安全运行 Vectorize 同步。"
 date: 2026-07-31T12:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["技术", "Cloudflare", "Vectorize", "Workers AI", "站内搜索"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -396,6 +396,12 @@ GitHub 的 `main` 与 Cloudflare Pages 当前已发布的 commit 并不总是相
 完成条件是通过 GitHub repository 连接的 Cloudflare Pages deployment。我们不会把本地或 Direct Upload 临时发布的成果物作为 Production 同步基准。
 
 这样可以防止“把新 corpus 同步到旧网站”或“只把 deployment 失败 commit 的内容显示在搜索结果中”等偏差。
+
+## 每次定期核对都要重新构建吗
+
+如果线上版本和搜索索引中的版本相同，就可以考虑省去构建。[Acecore 官网的定期核对](https://github.com/acecore-systems/acecore-net/pull/376)会在确认一致后跳过构建。
+
+在测试环境中分别模拟版本相同、只有线上版本更新和一方版本无法读取。把读取失败当成一致，就无法发现遗漏的更新。
 
 ## 为公开搜索 API 设置成本与隐私边界
 

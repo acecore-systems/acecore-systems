@@ -2,6 +2,7 @@
 title: "Réduire séparément les exécutions GitHub Actions en double et la durée des builds Gradle"
 description: "Revoir les conditions de déclenchement de la CI en double sur les push et les PR, et comparer le cache Gradle Android sur un même commit. Critères de décision et limites des mesures."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Exploitation"]
@@ -23,6 +24,14 @@ Si la CI Android répète les mêmes opérations à chaque exécution, une compa
 Dans un autre système de comptes rendus de réunion, la CI habituelle et Rust parity étaient déclenchés à la fois par les push sur les branches de travail et par les PR. Nous avons limité les déclenchements par push à main, maintenu les vérifications des PR et permis une exécution manuelle pour les vérifications avant la création d’une PR. Les conditions de déclenchement des mises en production n’ont pas été modifiées.
 
 Selon une analyse interne, en 11, 97 exécutions déclenchées par push correspondaient à des PR dont l’exécution avait également réussi, pour un total de 342 minutes sur les runners Linux. Il s’agit du temps d’exécution à examiner pour détecter les doublons, et non du temps ou du montant facturé réellement économisé après la modification. Avant de restreindre les déclenchements concernés, il faut vérifier comment valider les changements sans PR et s’assurer que les contrôles obligatoires et les releases ne seront pas bloqués. Les conditions de push et de pull_request sont décrites dans les [événements GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
+
+## Compter séparément les contrôles programmés
+
+Sur 3 sites, nous avons gardé la synchronisation à chaque modification et espacé les contrôles de rattrapage de 15 minutes à une heure. Comparez les déclencheurs dans [cet exemple](https://github.com/acecore-systems/acecore-net/pull/372).
+
+Le total quotidien passe de 4 × 24 × 3 = 288 à 1 × 24 × 3 = 72. Ces 216 exécutions prévues en moins ne garantissent pas une baisse proportionnelle du temps ou des frais.
+
+Une mise à jour manquée peut-elle attendre ? Remplacez une phrase de test et notez quand la nouvelle apparaît et quand l’ancienne disparaît des résultats.
 
 ## Mesures et conditions au sein du job
 

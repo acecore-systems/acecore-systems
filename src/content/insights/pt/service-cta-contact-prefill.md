@@ -2,7 +2,7 @@
 title: "Projeto técnico para levar o contexto de um CTA de serviço ao formulário de contato"
 description: "Projeto de implementação para levar ao formulário o contexto lido em uma página de serviço. Abrange mini CTAs em Astro, contrato de parâmetros de URL, seleção inicial da categoria, prefill do assunto, URLs multilíngues, medição com GA e verificação do HTML gerado."
 date: 2026-06-07T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Tecnologia", "Site", "Serviços", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -417,6 +417,12 @@ rg -n "相談対象サービス" dist\contact\index.html
 ```
 
 A última verificação confirma a ausência do que decidimos não adicionar. Mudanças em formulários devem conferir tanto o que foi incluído quanto o que foi deliberadamente omitido.
+
+## Manter o contexto por telefone
+
+Incluímos o telefone geral na área de consulta de cada serviço. O formulário transmite a seleção, mas quem atende ao telefone desconhece a página aberta. Deixe o nome do serviço perto do número.
+
+É possível indicar um item de criação de sites na tabela? Aumente a fonte no celular e confira a distância entre o item e o telefone. Verifique se o formulário ainda recebe a seleção.
 
 ## Divisão de papéis com o chat de IA
 

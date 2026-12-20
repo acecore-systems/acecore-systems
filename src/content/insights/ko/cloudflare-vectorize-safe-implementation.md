@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize 구현 가이드: 공개 HTML을 안전하게 동기화하는 방법"
 description: "공개 HTML에서 corpus를 만들고 Pagefind를 유지하면서 Vectorize 동기화를 안전하게 운영하는 상세 가이드입니다."
 date: 2026-07-31T12:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["기술", "Cloudflare", "Vectorize", "Workers AI", "사이트 검색"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -396,6 +396,12 @@ GitHub의 `main`과 현재 Cloudflare Pages에 공개된 commit은 항상 같지
 완료 조건은 GitHub repository와 연결된 Cloudflare Pages deployment입니다. 로컬이나 Direct Upload로 임시 공개한 산출물은 Production 동기화의 기준으로 삼지 않습니다.
 
 이렇게 하면 “새 corpus를 이전 사이트에 동기화”하거나 “deployment에 실패한 commit의 내용만 검색 결과에 노출”하는 불일치를 막을 수 있습니다.
+
+## 정기 점검 때마다 빌드해야 할까
+
+공개 버전과 검색에 반영된 버전이 같으면 재빌드를 생략할 수 있습니다. [Acecore 공식 사이트 점검](https://github.com/acecore-systems/acecore-net/pull/376)에서는 일치를 확인한 뒤 생략합니다.
+
+시험 환경에서 두 버전이 같은 경우, 공개 버전만 최신인 경우, 한쪽을 읽지 못한 경우를 만듭니다. 읽기 실패를 일치로 보면 누락된 갱신을 찾을 수 없습니다.
 
 ## 공개 검색 API에 비용과 개인정보 경계를 둔다
 
