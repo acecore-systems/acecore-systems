@@ -11,7 +11,7 @@ export const EMBEDDING_MODEL = "@cf/baai/bge-m3";
 export const VECTOR_DIMENSIONS = 1024;
 export const VECTOR_METRIC = "cosine";
 export const MAX_SOURCE_PAGES = 88;
-export const MAX_VECTOR_COUNT = 512;
+export const MAX_VECTOR_COUNT = 544;
 
 const TARGET_CHUNK_LENGTH = 850;
 const MAX_CHUNK_LENGTH = 1_200;
