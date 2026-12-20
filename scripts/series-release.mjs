@@ -112,150 +112,13 @@ const run = (cmd, ...args) =>
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
     timeout: 60000,
-    env: {
-      ...env,
-      X_CLIENT_ID: "",
-      X_CLIENT_SECRET: "",
-      X_REFRESH_TOKEN: "",
-    },
   }).trim();
 const git = (...args) => run("git", ...args);
 const gh = (...args) => run("gh", ...args);
-const vault = "repos/" + repo + "/environments/series-publication/secrets";
-function persistRefresh(value) {
-  for (let i = 0; i < 3; i++) {
-    try {
-      execFileSync(
-        "gh",
-        [
-          "secret",
-          "set",
-          "X_REFRESH_TOKEN",
-          "-R",
-          repo,
-          "--env",
-          "series-publication",
-        ],
-        {
-          input: value,
-          stdio: ["pipe", "ignore", "ignore"],
-          timeout: 30000,
-          env: {
-            ...env,
-            X_REFRESH_TOKEN: "",
-            X_CLIENT_SECRET: "",
-            X_CLIENT_ID: "",
-          },
-        },
-      );
-      return;
-    } catch {
-      /* 同じ値の保存だけを再試行 */
-    }
-  }
-  throw new Error(
-    "更新トークンを保存できません。配信を止めて再認可してください",
-  );
-}
-export async function refresh(config, request, save) {
-  const basic = Buffer.from(
-    config.X_CLIENT_ID + ":" + config.X_CLIENT_SECRET,
-  ).toString("base64");
-  const res = await request("https://api.x.com/2/oauth2/token", {
-    method: "POST",
-    redirect: "error",
-    signal: AbortSignal.timeout(15000),
-    headers: { Authorization: "Basic " + basic },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      refresh_token: config.X_REFRESH_TOKEN,
-      client_id: config.X_CLIENT_ID,
-    }),
-  });
-  requireThat(res.ok, "X OAuth HTTP " + res.status);
-  const data = await res.json();
-  if (data.refresh_token) await save(data.refresh_token);
-  requireThat(
-    typeof data.access_token === "string" && data.access_token.length > 0,
-    "アクセストークンなし",
-  );
-  if (data.scope)
-    requireThat(
-      ["users.read", "tweet.read", "tweet.write"].every((s) =>
-        data.scope.split(" ").includes(s),
-      ),
-      "Xのスコープ不足",
-    );
-  return data.access_token;
-}
-async function connect() {
-  for (const k of [
-    "GH_TOKEN",
-    "X_CLIENT_ID",
-    "X_CLIENT_SECRET",
-    "X_REFRESH_TOKEN",
-  ])
-    requireThat(env[k], k + " 未設定");
-  gh("api", vault + "/public-key", "--silent");
-  // 更新前に、現在の値を同じSecretへ保存して書き込み権限を検査する。
-  persistRefresh(env.X_REFRESH_TOKEN);
-  const bearer = await refresh(env, fetch, persistRefresh);
-  async function twitter(text) {
-    const url = text
-      ? "https://api.x.com/2/tweets"
-      : "https://api.x.com/2/users/me";
-    const method = text ? "POST" : "GET";
-    const authorization = "Bearer " + bearer;
-    const res = await fetch(url, {
-      method,
-      headers: { authorization, "Content-Type": "application/json" },
-      body: text ? JSON.stringify({ text }) : undefined,
-      redirect: "error",
-      signal: AbortSignal.timeout(15000),
-    });
-    requireThat(res.ok, "X API HTTP " + res.status);
-    return (await res.json()).data;
-  }
-  const user = await twitter();
-  requireThat(
-    user?.username?.toLowerCase() === plan.account,
-    "X投稿先が異なります",
-  );
-  console.log("認証確認済み @" + plan.account);
-  return { user, twitter };
-}
-export async function publishOnce(x, ops) {
-  const user = await ops.identity();
-  requireThat(
-    user?.username?.toLowerCase() === plan.account,
-    "X投稿先の不一致",
-  );
-  const html = await ops.production(x);
-  requireThat(matches(x, html), "本番確認未完了");
-  await ops.claim(x);
-  const result = await ops.send(x.text);
-  requireThat(/^\d+$/.test(result?.id), "X投稿結果不明。自動再送禁止");
-  await ops.record(x, result.id);
-  return result.id;
-}
-
 const guard = (x) =>
   requireThat(
     due(plan, env.APPROVED_PLAN, new Date())?.slug === x.slug,
     "配信時間外",
-  );
-const tag = (x) => "refs/tags/series-x/" + x.slug;
-const mark = (ref, commit) =>
-  gh(
-    "api",
-    "-X",
-    "POST",
-    "repos/" + repo + "/git/refs",
-    "-f",
-    "ref=" + ref,
-    "-f",
-    "sha=" + commit,
-    "--silent",
   );
 async function deploy(x) {
   const base = git("rev-parse", "HEAD");
@@ -364,9 +227,9 @@ async function production(x) {
     }
     await sleep(20000);
   }
-  throw new Error("本番未反映。Xに送信しません");
+  throw new Error("本番未反映。正午のX予約を確認してください");
 }
-async function release(checkOnly = false) {
+async function release() {
   requireThat(
     env.GITHUB_REPOSITORY === repo &&
       env.GITHUB_REF === "refs/heads/main" &&
@@ -374,47 +237,25 @@ async function release(checkOnly = false) {
     "main専用",
   );
   requireThat(validate(plan) === env.APPROVED_PLAN, "計画不一致");
-  if (checkOnly) {
-    await connect();
-    return;
-  }
   const x = due(plan, env.APPROVED_PLAN, new Date());
   if (!x) {
     console.log("配信対象なし");
     return;
   }
-  requireThat(
-    !git("ls-remote", "origin", tag(x)),
-    "送信処理済み。手動照合してください",
-  );
-  const { user, twitter } = await connect();
-  requireThat(!existsSync(target(x)), "公開済みのため自動送信を保留");
+  requireThat(!existsSync(target(x)), "公開済みのため停止");
   guard(x);
-  const commit = await deploy(x);
-  const id = await publishOnce(x, {
-    identity: () => user,
-    production,
-    claim: () => {
-      guard(x);
-      const remote = JSON.parse(
-        gh("api", "repos/" + repo + "/contents/" + target(x) + "?ref=main"),
-      );
-      requireThat(
-        Buffer.from(remote.content, "base64").toString("utf8") === source(x),
-        "公開後の原稿変更",
-      );
-      mark(tag(x), commit);
-    },
-    send: twitter,
-    record: (_, id) => {
-      console.log("https://x.com/" + plan.account + "/status/" + id);
-      mark("refs/tags/series-posted/" + x.slug + "/" + id, commit);
-    },
-  });
-  console.log("投稿完了", id);
+  console.log("公開コミット", await deploy(x));
+  const remote = JSON.parse(
+    gh("api", "repos/" + repo + "/contents/" + target(x) + "?ref=main"),
+  );
+  requireThat(
+    Buffer.from(remote.content, "base64").toString("utf8") === source(x),
+    "公開後の原稿変更",
+  );
+  await production(x);
+  console.log("本番確認完了", x.url);
 }
 if (import.meta.main) {
   console.log("計画ID", validate(plan));
   if (process.argv[2] === "--release") await release();
-  if (process.argv[2] === "--verify-auth") await release(true);
 }
