@@ -22,11 +22,15 @@ processFigure:
 
 47都道府県の送料を順に調べていて、36件目でリクエスト制限にかかりました。先頭からやり直すと、いちばん利用枠が厳しいときに35件の成功分をもう一度問い合わせることになります。
 
+読み取りAPIを順に呼ぶバッチの担当者が、429の後に別プロセスでも続きから再開できる処理を作ります。
+
+確認日　2026年12月21日
+
 ## 失敗した行を飛ばさない
 
 次に試す番号を保存します。取得を始めた時点で番号を進めると、失敗した36件目が抜けます。ここでは実際のAPIを呼ばず、一度だけ429を返す関数を使います。
 
-Python 3.13 での実行例です。
+Python 3.13 で、次のコードを `example.py` に保存し、`python example.py` を実行します。
 
 ```python
 def audit(resume, changed=False):
@@ -62,14 +66,69 @@ assert audit(True) == 48
 
 先頭からなら36＋47＝83回、続きからなら36＋12＝48回。条件を変えると83回に戻ります。送料照会の合成試験でも83回と48回でした。36件目を含むので残りは12件です。
 
+仕様の確認には[MDNの429応答の解説](https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/429)を使います。
+
 ## 実際のAPIではすぐに再送しない
 
 このループは回数を比べる実験です。実装ではサーバーが指定する待機時間を確認し、再開可能時刻を保存して処理を終えます。待機時間がないときの上限と再試行回数も決めておきます。
 
 今回の監査では同一監査内の5分以内に1回だけ再開し、商品、原稿、製造条件、在庫を再確認しました。実行をまたぐ場合は成功結果と進捗を同じトランザクションで保存します。並列処理なら連番の代わりに成功した地域IDの集合を持ちます。注文確定など副作用のある操作は、この照会用の方法だけでは二重実行を防げません。
 
-## 参考資料
+[HTTPの再試行とメソッドの意味](https://www.rfc-editor.org/rfc/rfc9110.html)も参照してください。
 
-- [MDNの429応答の解説](https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/429)
-- [HTTPの再試行とメソッドの意味](https://www.rfc-editor.org/rfc/rfc9110.html)
-- [画像配信とAPI制限](/insights/public-image-cache-and-api-rate-limits/)
+## 待機期限を保存して接続を閉じる
+
+定期起動されるジョブを想定し、時刻はUTCの秒で渡します。ここで扱うRetry-Afterは秒数形式だけです。HTTP日時の場合は日付に変換して差を取り、解釈不能なら自動再試行を止めます。
+
+[Retry-Afterの指定形式](https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Retry-After)、[urllib.requestでのHTTP通信](https://docs.python.org/ja/3/library/urllib.request.html)で、利用する機能の仕様を確認できます。
+
+空の作業フォルダで次のコードを `lab.py` に保存し、Python 3.13 で `python lab.py` を実行します。
+
+```python
+import sqlite3
+from contextlib import closing
+from urllib.error import HTTPError
+
+calls = []
+def get(i):
+    calls.append(i)
+    if calls == [1,2]:
+        raise HTTPError("https://example.org",429,"busy",{"Retry-After":"7"},None)
+    return i*10
+
+def tick(now, version):
+    with closing(sqlite3.connect("job.db")) as db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS done(v TEXT,id INT,val INT,PRIMARY KEY(v,id));
+        CREATE TABLE IF NOT EXISTS gate(k TEXT PRIMARY KEY, until_s INT);
+        """)
+        if db.execute("SELECT 1 FROM gate WHERE k='api' AND until_s>?",(now,)).fetchone():
+            return "wait"
+        for i in range(1,4):
+            if db.execute("SELECT 1 FROM done WHERE v=? AND id=?",(version,i)).fetchone():
+                continue
+            try:
+                value = get(i)
+            except HTTPError as e:
+                if e.code != 429: raise
+                with db:
+                    db.execute("REPLACE INTO gate VALUES('api',?)",(now+int(e.headers["Retry-After"]),))
+                return "pause"
+            with db:
+                db.execute("INSERT INTO done VALUES(?,?,?)",(version,i,value))
+        return "done"
+print([tick(t,"v1") for t in (100,106,107)])
+assert calls == [1,2,2,3]
+print(calls)
+```
+
+検証結果
+
+```text
+['pause', 'wait', 'done']
+[1, 2, 2, 3]
+```
+
+空のフォルダで実行します。106秒ではAPIを呼ばず、107秒で2番をやり直します。実接続ではgetをタイムアウト付きのurllib.request.urlopenに置き換え、成功応答を検査してから保存します。期限は実際に429を受けた時刻から計算します。入力条件の版を変えても同じAPIの待機期限は共有します。複数の実行元がある場合は起動を直列化してください。
+
+関連記事　[画像配信とAPI制限](/insights/public-image-cache-and-api-rate-limits/)

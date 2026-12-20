@@ -22,11 +22,15 @@ processFigure:
 
 代表番号を複数人で使っている会社では、電話番号だけで担当者が決まりません。要約文の精度が高くても、別の人の履歴に残れば業務で使えません。まず、記録を自動確定してよい条件を決めます。
 
+通話終了イベントをCRMへ連携する人が、組織をまたぐ同じ番号と確定直前の候補追加を扱います。
+
+確認日　2026年12月21日
+
 ## 完了通知は複数回来るものとして試す
 
 通話IDを一意にし、候補が一人のときだけ登録します。下書きの削除が遅れても、確定済みの通話を下書き一覧から除くようにします。ここでは一つの組織の架空データに限定します。
 
-Python 3.13 での実行例です。
+Python 3.13 で、次のコードを `example.py` に保存し、`python example.py` を実行します。
 
 ```python
 import sqlite3
@@ -60,14 +64,55 @@ print(db.execute("""SELECT call FROM draft d WHERE NOT EXISTS
 
 c1は7番の顧客に1件だけ残り、下書き一覧はc2だけです。同じ通知で顧客が変わったときも上書きしません。元の音声をもう一度処理して要約を改善するときには、上書きとは別に訂正の履歴を設けます。
 
+仕様の確認には[SQLiteのUPSERT](https://www.sqlite.org/lang_upsert.html)を使います。
+
 ## 送信直前に照合し直す理由
 
 実装では通話中の下書きと終了後の確定を分け、削除処理に失敗しても確定済みの下書きを表示しない経路を確認しました。実通話での受入は別工程です。
 
 本番では画面から渡された候補を信用せず、サーバー側で組織、閲覧範囲、現在の顧客候補を再取得して同じ取引で判定します。組織ごとに通話IDが重なるなら、主キーと照合条件の両方に組織IDを入れます。
 
-## 参考資料
+[SQLiteのトランザクション](https://www.sqlite.org/lang_transaction.html)も参照してください。
 
-- [SQLiteのUPSERT](https://www.sqlite.org/lang_upsert.html)
-- [SQLiteのトランザクション](https://www.sqlite.org/lang_transaction.html)
-- [AIに任せる判断の範囲](/insights/ai-reply-capability-guardrails/)
+## 候補数の確認と確定を一つのSQLにする
+
+通話側で確認した組織IDを使い、候補がちょうど1人のときだけ登録します。自動連携に同意した顧客だけを載せる対応表を想定しています。録音や要約はサンプルに入れません。
+
+[PostgreSQLのトランザクション分離](https://www.postgresql.org/docs/current/transaction-iso.html)で、利用する機能の仕様を確認できます。
+
+空の作業フォルダで次のコードを `lab.py` に保存し、Python 3.13 で `python lab.py` を実行します。
+
+```python
+import sqlite3
+db=sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE contact(org INT,phone TEXT,id INT,PRIMARY KEY(org,phone,id));
+CREATE TABLE calls(org INT,call TEXT,phone TEXT,PRIMARY KEY(org,call));
+CREATE TABLE note(org INT,call TEXT,customer INT,PRIMARY KEY(org,call));
+INSERT INTO contact VALUES(1,'00',7),(2,'00',8);
+INSERT INTO calls VALUES(1,'a','00'),(1,'b','00'),(2,'a','00');
+""")
+def save(org,key):
+    with db:
+        return db.execute("""
+        INSERT INTO note
+        SELECT c.org,c.call,min(p.id) FROM calls c
+        JOIN contact p ON p.org=c.org AND p.phone=c.phone
+        WHERE c.org=? AND c.call=?
+        GROUP BY c.org,c.call HAVING count(*)=1
+        ON CONFLICT(org,call) DO NOTHING""",(org,key)).rowcount
+assert save(1,"a")==1 and save(1,"a")==0
+db.execute("INSERT INTO contact VALUES(1,'00',9)")
+assert save(1,"b")==0 and save(2,"a")==1
+print(db.execute("SELECT * FROM note ORDER BY org").fetchall())
+```
+
+検証結果
+
+```text
+[(1, 'a', 7), (2, 'a', 8)]
+```
+
+minは1件に絞った後の値を返します。HAVINGを外すと小さいIDを勝手に選んでしまいます。追加0件なら同じ組織と通話IDでnoteを再取得し、既存なら完了、なければ手動確認に振り分けます。確認画面で担当者が選んだときにも権限と候補を再照合し、選択者と理由を記録します。
+
+関連記事　[AIに任せる判断の範囲](/insights/ai-reply-capability-guardrails/)
