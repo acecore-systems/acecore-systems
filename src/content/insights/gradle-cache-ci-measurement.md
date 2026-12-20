@@ -2,6 +2,7 @@
 title: "GitHub Actionsの重複実行とGradleビルド時間を別々に減らす"
 description: "pushとPRで重複するCIの起動条件を見直し、AndroidのGradleキャッシュを同一コミットで比較。判断条件と実測の限界を整理します。"
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "運用"]
@@ -23,6 +24,14 @@ AndroidのCIが毎回同じ処理を繰り返すなら、キャッシュの復�
 別の会議録システムでは、作業ブランチへのpushとPRの両方で通常CIとRust parityが起動していました。pushによる起動はmainに絞り、PRの検証は維持し、PR作成前に確認したい場合は手動実行を使えるようにしました。本番リリースの起動条件は変更していません。
 
 社内の調査では、11月にPR側も成功したpush起動が97回、Linuxランナーの合計が342分でした。これは重複を調べる対象の実行時間であり、変更後に実際に節約した時間や請求額ではありません。PRがない変更をどう検証するか、必須チェックとリリースを止めないかを確認してから対象を絞ります。[GitHub Actionsのイベント](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)でpushとpull_requestの条件を確認できます。
+
+## 定期実行は更新時の処理と分けて数える
+
+検索用データを更新する3サイトでは、記事が変わったときの同期を残し、反映漏れを拾う定期照合だけを15分おきから毎時1回へ変更しました。[公式サイトの変更例](https://github.com/acecore-systems/acecore-net/pull/372)では、更新直後の処理と定期照合の起動条件を見比べられます。
+
+1日あたりの予定回数は、3サイトで4回 × 24時間 × 3＝288回から、1回 × 24時間 × 3＝72回になりました。減ったのは予定上の216回です。実行時間や請求額が同じ割合で減るとは限りません。
+
+間隔を延ばせるかは、通常の同期が一度漏れたときに、次の照合まで待てるかで判断します。検証用のページで一文を差し替え、新しい文が検索できる時刻と古い文が検索結果から消える時刻を記録すると、更新と削除の両方を確かめられます。
 
 ## ジョブ内の実測結果と条件
 

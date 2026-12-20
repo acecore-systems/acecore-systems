@@ -2,7 +2,7 @@
 title: "Sveltia CMSで多言語ブログを運用する方法"
 description: "日本語を正本に8言語を静的公開する運用を解説。OpenAI Batchの数値・URL・コード保護、全件検証後の書込み、翻訳PR・CI・GitHub連携公開を整理します。"
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["技術", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -85,7 +85,7 @@ faq:
       answer: "Googleは、主本文が翻訳されているローカライズページを単なる重複とは扱いません。各言語版を同じslugで対応させ、hreflangやsitemapで関係を示すのが基本です。"
 ---
 
-> 2026年11月17日追記：現在の新規翻訳は `gpt-6.1-terra`、推論 `medium` のOpenAI Responses Batchを使います。[実際の回収PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)では、Astro多言語記事の7言語にBatch出力を使い、ドイツ語は日付5箇所を原文に合わせて修正しました。回収、検証、PR統合と公開は別々に確認します。
+> 2026年11月17日追記：この時点の新規翻訳は `gpt-6.1-terra`、推論 `medium` のOpenAI Responses Batchを使いました。[実際の回収PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)では、Astro多言語記事の7言語にBatch出力を使い、ドイツ語は日付5箇所を原文に合わせて修正しました。回収、検証、PR統合と公開は別々に確認します。
 
 多言語ブログ運用を始めるなら、まず代表記事の翻訳ファイルから言語別HTMLを生成し、本文・title・description・内部リンクを確認します。[Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions)に沿って実在する言語版だけを対応付け、翻訳サービスの成功と公開ページの完成を別に検収してください。
 
@@ -93,13 +93,15 @@ faq:
 
 ## 現行の翻訳運用：保護・検証・PRを分ける
 
-このSystemsでは、日本語記事やUI原稿のmain更新から15分待ち、最新mainで[Batch投入workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)を実行します。[回収workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)は毎時2・17・32・47分を予定し、現在のsourceHashと照合して翻訳PRを作ります。[統合workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)はCIと条件が揃ったPRを既存のGitHub連携公開へ進めます。予定時刻、Batch完了、PR統合、本番公開は別の状態です。
+このSystemsでは、日本語記事やUI原稿のmain更新から15分待ち、最新mainで[Batch投入workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)を実行します。[回収workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)は毎時2分を基本とします。17分・32分・47分にも直近30時間の投入ワークフローの実行履歴を調べ、実行がなければ回収を省きます。結果を取得したら、日本語の原稿を識別する `sourceHash` と照合して翻訳PRを作ります。[統合workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)はCIと条件が揃ったPRを既存のGitHub連携公開へ進めます。予定時刻、Batch完了、PR統合、本番公開は別の状態です。
 
 送信前に、数値、URL、既存placeholder、inline code、fenced codeを一意のtokenへ置き換えます。回収時には一致する日本語sourceから原文を復元し、tokenの欠落・重複・改変・追加を拒否します。保護は翻訳モデルに意味を改変させないための仕組みで、復元後の検証と本文のレビューも続けます。
 
 [OpenAIのBatch仕様](https://developers.openai.com/api/docs/guides/batch)では返却順序が入力順と一致するとは限らないため、`custom_id`で言語・source path・sourceHashを照合します。[保護と回収の改修](https://github.com/acecore-systems/acecore-systems/pull/131)は、Batch内のすべての結果を検証した後に書込みを始めます。後半の不正結果、重複結果、古いsourceで前半だけが適用される状態を防ぎ、検証失敗の言語・source path・Batch ID・原因をartifactへ記録します。これは途中のディスク障害まで含むファイルシステムのtransaction保証とは異なります。
 
-改修では27件の自動化テストと、日本語55 source × 8 localeの440結果を保護・復元するオフライン検査を確認しました。実モデルAPIへの追加呼出しによる全件再翻訳の実証ではありません。既存8言語の改訂は日本語と同じPRで内容を揃え、整形後のsource hashを更新します。翻訳済みの内容を変えずhashだけ合わせないことが必要です。
+改修では27件の自動化テストと、日本語55 source × 8 localeの440結果を保護・復元するオフライン検査を確認しました。実モデルAPIへの追加呼出しによる全件再翻訳の実証ではありません。
+
+2026年12月から、既存記事の改訂では日本語のPRと翻訳のPRを分けています。日本語を修正する段階では、前回翻訳した原稿と既訳の組み合わせを保ちます。翻訳結果を待つ間に日本語が再度変わっていたら、どの原稿に対する訳なのかを確かめてください。古い訳のままハッシュだけを最新の原稿に合わせると、再翻訳の必要な箇所が分からなくなります。
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>
@@ -450,7 +452,7 @@ const displayPosts = basePosts.map((post) => localizePost(post, posts, locale));
 title: "Sveltia CMSで多言語ブログを運用する方法"
 description: "Sveltia CMSとGitHub Copilotで翻訳PRを作る運用メモ"
 date: 2026-06-07T17:00
-lastUpdated: 2026-06-07T00:00
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["技術", "GitHub Copilot", "i18n", "CMS", "SEO"]
 ```
