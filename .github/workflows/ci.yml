@@ -43,6 +43,9 @@ jobs:
       - name: Test implementation article checks
         run: node --test tests/implementation-guide.test.mjs
 
+      - name: Validate release plan without publishing
+        run: node scripts/series-release.mjs && node --test tests/series-release.test.mjs
+
       - name: Validate translations
         run: npm run validate:i18n
 
