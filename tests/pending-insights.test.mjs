@@ -172,7 +172,13 @@ test("翻訳待ちから一部完成・全言語完成へ進むと、宣言とso
         (value) => value !== slug,
       )) {
         const path = `${directory}/${publishedSlug}.md`;
-        cpSync(join(root, path), join(fixtureRoot, path));
+        // Only the subject of this test should be pending in the fixture.
+        const source = state.pendingInsights?.[publishedSlug]?.locales.includes(
+          locale,
+        )
+          ? "src/content/insights/" + publishedSlug + ".md"
+          : path;
+        cpSync(join(root, source), join(fixtureRoot, path));
       }
     }
     const fullHash = calculateTranslationSourceHash(fixtureRoot);
@@ -250,7 +256,15 @@ test("新記事の待機宣言があっても、別の翻訳欠落はsource検�
     }
     writeFileSync(
       join(fixtureRoot, "src/i18n/translation-state.json"),
-      JSON.stringify(createTranslationState(fixtureRoot, pendingState)),
+      JSON.stringify(
+        createTranslationState(fixtureRoot, {
+          ...pendingState,
+          pendingInsights: {
+            ...state.pendingInsights,
+            ...pendingState.pendingInsights,
+          },
+        }),
+      ),
     );
     rmSync(
       join(
