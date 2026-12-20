@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize実装ガイド：公開HTMLを安全に同期する"
 description: "公開HTMLからcorpusを作り、Pagefindと併用しながらVectorizeを安全に同期・運用するための実装ガイドです。"
 date: 2026-07-31T12:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["技術", "Cloudflare", "Vectorize", "Workers AI", "サイト内検索"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -396,6 +396,12 @@ GitHubの `main` と、現在Cloudflare Pagesで公開されているcommitは�
 完了条件は、GitHub repository連携のCloudflare Pages deploymentです。手元やDirect Uploadで一時的に公開した成果物を、本番同期の基準にはしません。
 
 これにより、「新しいcorpusを古いサイトへ同期する」「deploymentに失敗したcommitの内容だけ検索結果へ出す」といったズレを防げます。
+
+## 定期照合のたびにサイトをビルドする必要はあるか
+
+公開中の版と検索に反映済みの版が同じなら、定期照合で毎回サイトを作り直す必要があるかを見直せます。[Acecore公式サイトの定期照合](https://github.com/acecore-systems/acecore-net/pull/376)では、一致を確認できたときに再ビルドを省くようにしました。
+
+ここで区別したいのは「一致した」と「版を取得できなかった」です。検証環境で、両方の版が同じ場合、公開側だけが進んだ場合、片方の情報を読めない場合を作ります。最後のケースまで一致と判定してしまうと、更新漏れを拾うための定期照合が機能しません。
 
 ## 公開検索APIにはコストとプライバシーの境界を置く
 
