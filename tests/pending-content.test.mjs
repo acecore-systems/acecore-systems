@@ -63,6 +63,21 @@ const fixture = () => {
   const target = mkdtempSync(join(tmpdir(), "systems-pending-content-"));
   for (const path of ["src/data", "src/i18n/content", "src/content/insights"])
     cpSync(join(root, path), join(target, path), { recursive: true });
+  // These fixtures model fixed content only. Complete unrelated pending
+  // Insights inside the temporary copy, leaving undeclared gaps detectable.
+  const { pendingInsights = {} } = readJson(
+    root,
+    "src/i18n/translation-state.json",
+  );
+  for (const [slug, pending] of Object.entries(pendingInsights)) {
+    for (const locale of pending.locales) {
+      cpSync(
+        join(target, "src/content/insights", slug + ".md"),
+        join(target, "src/content/insights", locale, slug + ".md"),
+        { force: false },
+      );
+    }
+  }
   // Start from an untranslated fixture even after the real Batch has completed.
   // The CI contract must stay valid for the eventual translation PR too.
   for (const locale of translatedLocales) {
