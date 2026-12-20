@@ -1,0 +1,205 @@
+{
+  "account": "acecorenet",
+  "timezone": "Asia/Tokyo",
+  "start": "09:00",
+  "items": [
+    {
+      "date": "2026-12-22",
+      "id": 6,
+      "slug": "http-429-checkpoint",
+      "title": "APIが36件目で429を返したら？ 途中から再開できるバッチの作り方",
+      "text": "47件のAPI照会が36件目で429に。最初からやり直すと計83回、続きからなら48回。\n成功した処理と次に呼べる時刻をSQLiteに保存し、再起動しても途中から再開できるバッチをPythonで作ります。\nhttps://systems.acecore.net/insights/http-429-checkpoint/",
+      "sha256": "33aecf205e54bd310adea3f1a145e8e1e9a1853f34ad7d06211a3f3afe97dff1",
+      "url": "https://systems.acecore.net/insights/http-429-checkpoint/"
+    },
+    {
+      "date": "2026-12-23",
+      "id": 1,
+      "slug": "durable-objects-sql-index",
+      "title": "Durable ObjectsのSQLが読みすぎるとき、商品ごとの最新履歴を索引で引く",
+      "text": "「最後に送った商品データはどの版？」\nこの確認を繰り返すと、履歴が増えるほど読み取りも増えます。Durable Objectsのローカル試験で、同じ結果を返すSQLの読み取りが1,020行から1行に減った索引の作り方を紹介します。\nhttps://systems.acecore.net/insights/durable-objects-sql-index/",
+      "sha256": "9d6506025eb56d48e2f20915ee0067f3a88278fcf8c0f466ca9deec2d9404e9d",
+      "url": "https://systems.acecore.net/insights/durable-objects-sql-index/"
+    },
+    {
+      "date": "2026-12-24",
+      "id": 16,
+      "slug": "css-catalog-regression",
+      "title": "デザインシステムの見本だけが正しい？ Playwrightで配布CSSとの差を検出する",
+      "text": "見本のボタンはきれいなのに、配布CSSを使うと文字がはみ出す。\n画面幅320pxでだけ起きる差をPlaywrightで再現します。見本用のスタイルが不具合を隠していないか、CIで調べる方法です。\nhttps://systems.acecore.net/insights/css-catalog-regression/",
+      "sha256": "1ee195dd13b5e1bbf844237226e69b3b06b535a641d9b9e18863f070c50af282",
+      "url": "https://systems.acecore.net/insights/css-catalog-regression/"
+    },
+    {
+      "date": "2026-12-25",
+      "id": 10,
+      "slug": "gift-checkout-two-devices",
+      "title": "住所を知らない相手に贈れるECを作る。受取人の入力を注文者の画面に反映する方法",
+      "text": "贈り先の住所は受取人が入力。注文者は入力前の画面を開いたまま購入ボタンを押した。\n住所を見せずに送料の変更を伝え、古い金額での決済を防ぐ仕組みを、画面とAPIの両方から解説します。\nhttps://systems.acecore.net/insights/gift-checkout-two-devices/",
+      "sha256": "baa8eb50adaaf722e854d3ced203bbb8ae3a67a69388765bbf19fc90962443aa",
+      "url": "https://systems.acecore.net/insights/gift-checkout-two-devices/"
+    },
+    {
+      "date": "2026-12-26",
+      "id": 21,
+      "slug": "dynmap-tile-regression",
+      "title": "PaperとDynmapの描画テストを自動化する。地形を戻したら地図も元に戻るか",
+      "text": "地形を戻したら地図も元通り。でも、最初から一度も地図が更新されていなかったら？\nPaperとDynmapで、変更と復元の両方を確認するテストを作ります。PNGの再圧縮と絵の変化も区別します。\nhttps://systems.acecore.net/insights/dynmap-tile-regression/",
+      "sha256": "ce6867ddc15321c3c01b7e24492130b0a2038780db4db7c313a4c289dee89cf4",
+      "url": "https://systems.acecore.net/insights/dynmap-tile-regression/"
+    },
+    {
+      "date": "2026-12-27",
+      "id": 22,
+      "slug": "ardour-sfizz-cc11",
+      "title": "Ardourとsfizzで管楽器に強弱を付ける。CC11の効き方を同じMIDIノートで比べる",
+      "text": "フルートの長い音を、吹き直さずに途中から強くしたい。\n同じ音程と長さでCC11だけが違うMIDIを2つ作り、Ardourとsfizzで聴き比べます。書き出したWAVの音量差を測るPython例も用意しました。\nhttps://systems.acecore.net/insights/ardour-sfizz-cc11/",
+      "sha256": "8b208c934b137bf87d3410a60169853025a277e9a96b90ce83fbae0136aa45ae",
+      "url": "https://systems.acecore.net/insights/ardour-sfizz-cc11/"
+    },
+    {
+      "date": "2026-12-28",
+      "id": 5,
+      "slug": "vectorize-published-revisions",
+      "title": "Vectorizeの検索に古い記事を出さない。D1の公開版と照合する方法",
+      "text": "記事を取り下げたのに、検索には古い抜粋が残っている。\nVectorizeが返す候補をD1の公開データと照合し、旧版と非公開記事を除く方法です。検索順位を保ったまま、まとめて問い合わせます。\nhttps://systems.acecore.net/insights/vectorize-published-revisions/",
+      "sha256": "7e2a9e8cdab896a834622c1376eff662d760626973bee41f63c4c5be4a284013",
+      "url": "https://systems.acecore.net/insights/vectorize-published-revisions/"
+    },
+    {
+      "date": "2026-12-29",
+      "id": 7,
+      "slug": "delta-sync-business-keys",
+      "title": "CSVの差分同期で何を比較する？ 取得日時と業務データを切り分ける",
+      "text": "CSVの取得日時だけが変わると毎回全件更新。逆に、内容だけで重複を消すと、A→B→Aの最後の変更を落とすことも。\n差分判定と再送の判定を分けて、通信が途切れても履歴を守る方法を試します。\nhttps://systems.acecore.net/insights/delta-sync-business-keys/",
+      "sha256": "ed354487b448a5b0cccdb3fa00d726db29ab54e4f526f374048a3223dda7e40d",
+      "url": "https://systems.acecore.net/insights/delta-sync-business-keys/"
+    },
+    {
+      "date": "2026-12-30",
+      "id": 8,
+      "slug": "discord-polling-recovery",
+      "title": "Discord Botの巡回が止まったら、どのメッセージから読み直す？",
+      "text": "Discord Botの停止中に投稿が複数ページ分たまったら、どのIDから読み直しますか？\n最新ページを保存した直後にもう一度停止させて、間の投稿を飛ばさない巡回処理を検証します。\nhttps://systems.acecore.net/insights/discord-polling-recovery/",
+      "sha256": "f4089291e8482e4429aba5309b0ff3e25ee9e23e3afa5cb0f02ffe8ad7ef7731",
+      "url": "https://systems.acecore.net/insights/discord-polling-recovery/"
+    },
+    {
+      "date": "2026-12-31",
+      "id": 9,
+      "slug": "queues-cron-image-jobs",
+      "title": "Cloudflare QueuesとCronで画像生成を予約する。最後の投票から誰も来ない場合の設計",
+      "text": "投票から画像を生成する仕組みで、締切後に誰もアクセスしなかったら？\nCronで対象を拾い、Cloudflare Queuesから同じ依頼が2回届いても、実行権を取れるのは1回だけにする方法です。\nhttps://systems.acecore.net/insights/queues-cron-image-jobs/",
+      "sha256": "bfc3b8a90522556838c44aa0eaba837c4cc5d4c05f700b073747d273ece87db2",
+      "url": "https://systems.acecore.net/insights/queues-cron-image-jobs/"
+    },
+    {
+      "date": "2027-01-01",
+      "id": 18,
+      "slug": "station-stop-resolution",
+      "title": "「船橋駅」で遠方のバス停が混じる。経路検索の駅名をどこまで正規化するか",
+      "text": "「船橋駅」で検索したのに、遠くのバス停まで候補に出てくる。\n駅名の表記ゆれを吸収しつつ、同名の別の駅を消さない検索をJavaScriptで作ります。現在地を使うのは候補を並べるときです。\nhttps://systems.acecore.net/insights/station-stop-resolution/",
+      "sha256": "09aca6cb4c081607557acc113285fb645dcd3c2d136c7ca55cd6ccb706f99a3a",
+      "url": "https://systems.acecore.net/insights/station-stop-resolution/"
+    },
+    {
+      "date": "2027-01-02",
+      "id": 15,
+      "slug": "ios-business-card-ocr",
+      "title": "iPhoneの名刺OCRで代表・直通・FAXを分ける。Visionの認識結果を入力候補に変える",
+      "text": "名刺の番号は正しく読めたのに、直通とFAXが逆に入った。\niPhoneのVisionが返す文字の位置と高さを使って、ラベルと番号を対応付けます。判断がつかない行は確認に回します。\nhttps://systems.acecore.net/insights/ios-business-card-ocr/",
+      "sha256": "c941a42bcd802ca230e6e97f2674a2d9923ddc7f6b0400ca2cde9c281aed321c",
+      "url": "https://systems.acecore.net/insights/ios-business-card-ocr/"
+    },
+    {
+      "date": "2027-01-03",
+      "id": 13,
+      "slug": "songbird-playback-events",
+      "title": "Discordの読み上げBotが正常終了を失敗扱いする。Songbirdの再生イベントを追う",
+      "text": "読み上げは最後まで聞こえたのに、Botは「再生失敗」と報告。音声合成のHTTP 200だけでは、どこで失敗したか分かりません。\nSongbirdの終了通知を再生ごとに追い、前の読み上げの通知と区別します。\nhttps://systems.acecore.net/insights/songbird-playback-events/",
+      "sha256": "f041aaa5c93adb7ff6a21e053dcea59fff8666387f6b88f09b83da8d9c5920f7",
+      "url": "https://systems.acecore.net/insights/songbird-playback-events/"
+    },
+    {
+      "date": "2027-01-04",
+      "id": 19,
+      "slug": "reservation-capacity-sweep",
+      "title": "予約の空き枠を計算する。スタッフの予定とメニュー別の同時受付上限を両立する方法",
+      "text": "スタッフは2人空いていても、使える設備は1台。最後の予約枠を2人が同時に申し込んだら？\n空き時間の計算から、DB接続を2つ使って一方だけが予約できることを確認するところまで試します。\nhttps://systems.acecore.net/insights/reservation-capacity-sweep/",
+      "sha256": "67cb38bd82456f46467656507725cea08a3476b26d8e8dd4443c76797bace0a7",
+      "url": "https://systems.acecore.net/insights/reservation-capacity-sweep/"
+    },
+    {
+      "date": "2027-01-05",
+      "id": 2,
+      "slug": "d1-stock-hold-release",
+      "title": "D1で在庫の仮押さえを解除する。期限切れとキャンセルが重なっても二重に戻さないSQL",
+      "text": "カートの取り置き期限が切れた瞬間に、購入者もキャンセル。2個の取り置きを解除したのに、残数が4個増えたら？\nD1で、在庫を戻せる状態をSQLで限定します。売却済みの分が戻らないことも試せます。\nhttps://systems.acecore.net/insights/d1-stock-hold-release/",
+      "sha256": "7f5eefb69d1427d0bd2a67ebbab836a5964587dfbabced5177b3b7d301d46432",
+      "url": "https://systems.acecore.net/insights/d1-stock-hold-release/"
+    },
+    {
+      "date": "2027-01-06",
+      "id": 3,
+      "slug": "d1-dirty-account-rollup",
+      "title": "D1のポイント集計を差分更新にする。訂正と再実行で残高をずらさない方法",
+      "text": "ポイントの履歴を訂正するたびに、全員の残高を計算し直していませんか？\n変更のあった会員だけをD1で再集計します。途中で処理が止まっても、未処理の会員を見失わない方法です。\nhttps://systems.acecore.net/insights/d1-dirty-account-rollup/",
+      "sha256": "336aeed109b79dd89c78021e2e173c249b8e9761687f3eb4bd1cd30ad29f2af4",
+      "url": "https://systems.acecore.net/insights/d1-dirty-account-rollup/"
+    },
+    {
+      "date": "2027-01-07",
+      "id": 4,
+      "slug": "d1-kana-backfill",
+      "title": "ふりがな検索を後付けする。Cloudflare D1で手入力を残す分割更新",
+      "text": "ふりがなの自動入力中に、本人が正しい読みを登録。後からバッチが古い読みで上書きしないようにするには？\nD1の更新条件を工夫し、分割処理と手入力が重なるケースを試します。\nhttps://systems.acecore.net/insights/d1-kana-backfill/",
+      "sha256": "287e2e4b5a794714d96a5d7bed6bcff1c6e7c756a88911cf6637249602a3fedf",
+      "url": "https://systems.acecore.net/insights/d1-kana-backfill/"
+    },
+    {
+      "date": "2027-01-08",
+      "id": 11,
+      "slug": "asterisk-caption-latency",
+      "title": "Asteriskの通話にリアルタイム字幕を付ける。8kHz音声の区切り方と遅延の測り方",
+      "text": "4秒ごとに音声を区切る字幕で、認識処理が0.56秒なら、話し始めから何秒で読めるでしょうか？\nAsteriskの音声をPythonで切り出し、終話時に残る短い音も拾いながら、字幕の遅延を測ります。\nhttps://systems.acecore.net/insights/asterisk-caption-latency/",
+      "sha256": "85a0860d521ec261c7763b703ec97ec70dec12ddb53cf6d54888f4585125d6a0",
+      "url": "https://systems.acecore.net/insights/asterisk-caption-latency/"
+    },
+    {
+      "date": "2027-01-09",
+      "id": 12,
+      "slug": "ios-voip-call-state",
+      "title": "React NativeでIP電話を作る。PushKitとSIPの着信をCallKitで一つにまとめる",
+      "text": "iPhoneの着信画面が同じ電話で二度出る。PushKitとSIPのどちらが先に届いても、同じ呼として扱うには？\nReact NativeとCallKitの役割を分け、番号が後から届くケースを試します。\nhttps://systems.acecore.net/insights/ios-voip-call-state/",
+      "sha256": "5a2ac363a4a95596ac995225194ad6f1d811bd1754d345a2d806c4d1f7426cdd",
+      "url": "https://systems.acecore.net/insights/ios-voip-call-state/"
+    },
+    {
+      "date": "2027-01-10",
+      "id": 14,
+      "slug": "crm-call-summary-commit",
+      "title": "通話要約をCRMに自動登録する。顧客の取り違えと二重登録を防ぐデータ設計",
+      "text": "会社の代表番号に担当者が2人。通話要約はどちらの履歴に残す？\n候補が1人のときだけCRMに自動登録するSQLを紹介します。確定直前に候補が増える場合と、同じ通知が再送される場合も試します。\nhttps://systems.acecore.net/insights/crm-call-summary-commit/",
+      "sha256": "78f1783a5a294eae0524b8572653c75a2129b0ddcc8332395147433df462a785",
+      "url": "https://systems.acecore.net/insights/crm-call-summary-commit/"
+    },
+    {
+      "date": "2027-01-11",
+      "id": 17,
+      "slug": "redmine-repository-docs",
+      "title": "RedmineプラグインからGitHubの設計書を読む。複数リポジトリと改名に対応する設計",
+      "text": "GitHubでリポジトリを改名。その後、別のリポジトリが旧名を使い始めたら、古いブックマークはどこを開く？\nRedmineから設計書を読むプラグインで、IDと閲覧権限を照合する手順を紹介します。\nhttps://systems.acecore.net/insights/redmine-repository-docs/",
+      "sha256": "ec6c1509c7482c3a43514682322e6bbabfe9326eff6ab92d8983b01d689f8d51",
+      "url": "https://systems.acecore.net/insights/redmine-repository-docs/"
+    },
+    {
+      "date": "2027-01-12",
+      "id": 20,
+      "slug": "markdown-link-translation-test",
+      "title": "AI翻訳でMarkdownのリンクが変わる。原稿と生成HTMLを別々に検査する",
+      "text": "翻訳したページで本文のリンクが1つ消えたのに、ナビに同じURLがあって検査が通ってしまう。\nMarkdownと生成HTMLを分けて調べ、どの工程でリンクが変わったか突き止める方法です。\nhttps://systems.acecore.net/insights/markdown-link-translation-test/",
+      "sha256": "47f232198337bd2bb386e0207fe9c2be096bd9cb3cb72da6c9868d450b28a333",
+      "url": "https://systems.acecore.net/insights/markdown-link-translation-test/"
+    }
+  ]
+}

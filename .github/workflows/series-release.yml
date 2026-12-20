@@ -1,0 +1,59 @@
+name: Approved technical series
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      deliver:
+        description: "当日の承認済み1件を公開し、本番確認後にXへ投稿"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: approved-technical-series
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.SERIES_ENABLED == 'true')
+    environment: series-publication
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/series-release.mjs && node --test tests/series-release.test.mjs
+      - name: 承認済み当日分の確認
+        id: due
+        if: vars.SERIES_ENABLED == 'true' && (github.event_name == 'schedule' || inputs.deliver)
+        env:
+          APPROVED_PLAN: ${{ vars.APPROVED_SERIES_SHA256 }}
+        run: |
+          node --input-type=module -e "import {due,plan} from './scripts/series-release.mjs';console.log('today='+Boolean(due(plan,process.env.APPROVED_PLAN,new Date())))" >> "$GITHUB_OUTPUT"
+      - name: 公開専用GitHub App
+        if: steps.due.outputs.today == 'true'
+        id: publisher
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.SERIES_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SERIES_APP_PRIVATE_KEY }}
+      - name: 当日分をPRで公開し本番確認後にXへ送信
+        if: steps.due.outputs.today == 'true'
+        env:
+          APPROVED_PLAN: ${{ vars.APPROVED_SERIES_SHA256 }}
+          GH_TOKEN: ${{ steps.publisher.outputs.token }}
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+        run: |
+          gh auth setup-git
+          node scripts/series-release.mjs --release
