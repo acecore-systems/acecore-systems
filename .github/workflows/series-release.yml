@@ -4,6 +4,10 @@ on:
     - cron: "0 0 * * *"
   workflow_dispatch:
     inputs:
+      verify_auth:
+        description: "認証のみ。更新トークンの保存とX本人確認を実行する（公開・投稿なし）"
+        type: boolean
+        default: false
       deliver:
         description: "当日の承認済み1件を公開し、本番確認後にXへ投稿"
         type: boolean
@@ -39,21 +43,25 @@ jobs:
         run: |
           node --input-type=module -e "import {due,plan} from './scripts/series-release.mjs';console.log('today='+Boolean(due(plan,process.env.APPROVED_PLAN,new Date())))" >> "$GITHUB_OUTPUT"
       - name: 公開専用GitHub App
-        if: steps.due.outputs.today == 'true'
+        if: steps.due.outputs.today == 'true' || inputs.verify_auth
         id: publisher
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ secrets.SERIES_APP_CLIENT_ID }}
           private-key: ${{ secrets.SERIES_APP_PRIVATE_KEY }}
       - name: 当日分をPRで公開し本番確認後にXへ送信
-        if: steps.due.outputs.today == 'true'
+        if: steps.due.outputs.today == 'true' || inputs.verify_auth
         env:
           APPROVED_PLAN: ${{ vars.APPROVED_SERIES_SHA256 }}
           GH_TOKEN: ${{ steps.publisher.outputs.token }}
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_SECRET: ${{ secrets.X_API_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          VERIFY_ONLY: ${{ inputs.verify_auth }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
         run: |
           gh auth setup-git
-          node scripts/series-release.mjs --release
+          if [ "$VERIFY_ONLY" = "true" ]; then
+            node scripts/series-release.mjs --verify-auth
+          else
+            node scripts/series-release.mjs --release
+          fi

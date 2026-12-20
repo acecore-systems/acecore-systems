@@ -87,3 +87,54 @@ test("通信結果不明のとき再送しない", async () => {
   await assert.rejects(publishOnce(x, ops));
   assert.deepEqual(calls, ["claim"]);
 });
+import { refresh } from "../scripts/series-release.mjs";
+const mockConfig = {
+  X_CLIENT_ID: "test",
+  X_CLIENT_SECRET: "example",
+  X_REFRESH_TOKEN: "old",
+};
+test("Xの更新トークンを保存するまでアクセストークンを使用しない", async () => {
+  const steps = [];
+  const request = async (url, opts) => {
+    assert.equal(url, "https://api.x.com/2/oauth2/token");
+    assert.equal(opts.body.get("refresh_token"), "old");
+    assert.equal(opts.redirect, "error");
+    steps.push("request");
+    return Response.json({
+      access_token: "temporary",
+      refresh_token: "new",
+      scope: "tweet.read tweet.write users.read offline.access",
+    });
+  };
+  const access = await refresh(mockConfig, request, async (v) => steps.push(v));
+  assert.deepEqual(steps, ["request", "new"]);
+  assert.equal(access, "temporary");
+  await assert.rejects(
+    refresh(mockConfig, request, async () => {
+      throw Error("save failed");
+    }),
+    /save failed/,
+  );
+});
+test("Xの交換失敗・権限不足なら停止", async () => {
+  let saved = false;
+  await assert.rejects(
+    refresh(
+      mockConfig,
+      async () => new Response(null, { status: 401 }),
+      () => {
+        saved = true;
+      },
+    ),
+    /401/,
+  );
+  assert.equal(saved, false);
+  await assert.rejects(
+    refresh(
+      mockConfig,
+      async () => Response.json({ access_token: "token", scope: "tweet.read" }),
+      () => {},
+    ),
+    /スコープ不足/,
+  );
+});

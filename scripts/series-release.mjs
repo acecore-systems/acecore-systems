@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -114,54 +114,115 @@ const run = (cmd, ...args) =>
     timeout: 60000,
     env: {
       ...env,
-      X_API_KEY: "",
-      X_API_SECRET: "",
-      X_ACCESS_TOKEN: "",
-      X_ACCESS_SECRET: "",
+      X_CLIENT_ID: "",
+      X_CLIENT_SECRET: "",
+      X_REFRESH_TOKEN: "",
     },
   }).trim();
 const git = (...args) => run("git", ...args);
 const gh = (...args) => run("gh", ...args);
-const encode = (v) =>
-  encodeURIComponent(v).replace(
-    /[!'()*]/g,
-    (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase(),
+const vault = "repos/" + repo + "/environments/series-publication/secrets";
+function persistRefresh(value) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      execFileSync(
+        "gh",
+        [
+          "secret",
+          "set",
+          "X_REFRESH_TOKEN",
+          "-R",
+          repo,
+          "--env",
+          "series-publication",
+        ],
+        {
+          input: value,
+          stdio: ["pipe", "ignore", "ignore"],
+          timeout: 30000,
+          env: {
+            ...env,
+            X_REFRESH_TOKEN: "",
+            X_CLIENT_SECRET: "",
+            X_CLIENT_ID: "",
+          },
+        },
+      );
+      return;
+    } catch {
+      /* 同じ値の保存だけを再試行 */
+    }
+  }
+  throw new Error(
+    "更新トークンを保存できません。配信を止めて再認可してください",
   );
-async function twitter(text) {
-  const url = text
-    ? "https://api.x.com/2/tweets"
-    : "https://api.x.com/2/users/me";
-  const method = text ? "POST" : "GET";
-  const fields = {
-    oauth_consumer_key: env.X_API_KEY,
-    oauth_nonce: randomBytes(20).toString("hex"),
-    oauth_signature_method: "HMAC-SHA1",
-    oauth_timestamp: String(Math.floor(Date.now() / 1000)),
-    oauth_token: env.X_ACCESS_TOKEN,
-    oauth_version: "1.0",
-  };
-  const pairs = Object.entries(fields)
-    .map(([k, v]) => k + "=" + encode(v))
-    .sort()
-    .join("&");
-  const key = [env.X_API_SECRET, env.X_ACCESS_SECRET].map(encode).join("&");
-  fields.oauth_signature = createHmac("sha1", key)
-    .update([method, url, pairs].map(encode).join("&"))
-    .digest("base64");
-  const authorization =
-    "OAuth " +
-    Object.entries(fields)
-      .map(([k, v]) => k + '="' + encode(v) + '"')
-      .join(", ");
-  const res = await fetch(url, {
-    method,
-    headers: { authorization, "Content-Type": "application/json" },
-    body: text ? JSON.stringify({ text }) : undefined,
+}
+export async function refresh(config, request, save) {
+  const basic = Buffer.from(
+    config.X_CLIENT_ID + ":" + config.X_CLIENT_SECRET,
+  ).toString("base64");
+  const res = await request("https://api.x.com/2/oauth2/token", {
+    method: "POST",
     redirect: "error",
     signal: AbortSignal.timeout(15000),
+    headers: { Authorization: "Basic " + basic },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      refresh_token: config.X_REFRESH_TOKEN,
+      client_id: config.X_CLIENT_ID,
+    }),
   });
-  requireThat(res.ok, "X API HTTP " + res.status);
-  return (await res.json()).data;
+  requireThat(res.ok, "X OAuth HTTP " + res.status);
+  const data = await res.json();
+  if (data.refresh_token) await save(data.refresh_token);
+  requireThat(
+    typeof data.access_token === "string" && data.access_token.length > 0,
+    "アクセストークンなし",
+  );
+  if (data.scope)
+    requireThat(
+      ["users.read", "tweet.read", "tweet.write"].every((s) =>
+        data.scope.split(" ").includes(s),
+      ),
+      "Xのスコープ不足",
+    );
+  return data.access_token;
+}
+async function connect() {
+  for (const k of [
+    "GH_TOKEN",
+    "X_CLIENT_ID",
+    "X_CLIENT_SECRET",
+    "X_REFRESH_TOKEN",
+  ])
+    requireThat(env[k], k + " 未設定");
+  gh("api", vault + "/public-key", "--silent");
+  // 更新前に、現在の値を同じSecretへ保存して書き込み権限を検査する。
+  persistRefresh(env.X_REFRESH_TOKEN);
+  const bearer = await refresh(env, fetch, persistRefresh);
+  async function twitter(text) {
+    const url = text
+      ? "https://api.x.com/2/tweets"
+      : "https://api.x.com/2/users/me";
+    const method = text ? "POST" : "GET";
+    const authorization = "Bearer " + bearer;
+    const res = await fetch(url, {
+      method,
+      headers: { authorization, "Content-Type": "application/json" },
+      body: text ? JSON.stringify({ text }) : undefined,
+      redirect: "error",
+      signal: AbortSignal.timeout(15000),
+    });
+    requireThat(res.ok, "X API HTTP " + res.status);
+    return (await res.json()).data;
+  }
+  const user = await twitter();
+  requireThat(
+    user?.username?.toLowerCase() === plan.account,
+    "X投稿先が異なります",
+  );
+  console.log("認証確認済み @" + plan.account);
+  return { user, twitter };
 }
 export async function publishOnce(x, ops) {
   const user = await ops.identity();
@@ -305,39 +366,33 @@ async function production(x) {
   }
   throw new Error("本番未反映。Xに送信しません");
 }
-async function release() {
+async function release(checkOnly = false) {
   requireThat(
     env.GITHUB_REPOSITORY === repo &&
       env.GITHUB_REF === "refs/heads/main" &&
       env.GITHUB_ACTIONS === "true",
     "main専用",
   );
+  requireThat(validate(plan) === env.APPROVED_PLAN, "計画不一致");
+  if (checkOnly) {
+    await connect();
+    return;
+  }
   const x = due(plan, env.APPROVED_PLAN, new Date());
   if (!x) {
     console.log("配信対象なし");
     return;
   }
-  for (const k of [
-    "GH_TOKEN",
-    "X_API_KEY",
-    "X_API_SECRET",
-    "X_ACCESS_TOKEN",
-    "X_ACCESS_SECRET",
-  ])
-    requireThat(env[k], k + " 未設定");
   requireThat(
     !git("ls-remote", "origin", tag(x)),
     "送信処理済み。手動照合してください",
   );
-  requireThat(
-    (await twitter())?.username?.toLowerCase() === plan.account,
-    "投稿先が異なります",
-  );
+  const { user, twitter } = await connect();
   requireThat(!existsSync(target(x)), "公開済みのため自動送信を保留");
   guard(x);
   const commit = await deploy(x);
   const id = await publishOnce(x, {
-    identity: () => twitter(),
+    identity: () => user,
     production,
     claim: () => {
       guard(x);
@@ -361,4 +416,5 @@ async function release() {
 if (import.meta.main) {
   console.log("計画ID", validate(plan));
   if (process.argv[2] === "--release") await release();
+  if (process.argv[2] === "--verify-auth") await release(true);
 }
