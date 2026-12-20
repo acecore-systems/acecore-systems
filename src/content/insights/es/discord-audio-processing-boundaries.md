@@ -2,6 +2,7 @@
 title: "Procesamiento del audio de reuniones en Discord: grabación, transcripción y comprobaciones al detenerse"
 description: "Cómo diseñar por separado el procesamiento desde la recepción del audio hasta la transcripción, y las comprobaciones de consentimiento, retención y finalización al detenerse."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Operaciones"]
@@ -29,6 +30,14 @@ Desde el punto de vista técnico, la conexión, la recepción del audio, la segm
 En la versión en Rust de nuestro bot interno para reuniones, el audio se divide aproximadamente cada 15 segundos o cuando hay silencio, y se limita el número de transcripciones simultáneas. Si las tareas terminadas se conservan hasta el final, aparecen junto a las pendientes en el indicador de procesamiento, por lo que cambiamos el sistema para hacer seguimiento únicamente de las tareas en ejecución. Al detenerse, incorpora el audio ya recibido, deja de aceptar audio nuevo y espera a que terminen los segmentos en procesamiento.
 
 En las pruebas de regresión, confirmamos que el número de tareas en seguimiento volvía a cero después de procesar 16 segmentos consecutivos y que, al detenerse, se guardaba el último segmento en procesamiento antes de finalizar. Se trata de una prueba de control y no demuestra cómo evoluciona el uso de memoria en reuniones largas en producción ni la calidad del audio de todos los participantes.
+
+## Comparar el final de la transcripción y del acta
+
+En una reunión de unos 81 minutos revisada en diciembre de 2026 había registros hasta 8 segundos antes del final, pero la extracción de acuerdos se detuvo en 774 de 1.490 elementos. La duración y el último guardado no revelaban la omisión.
+
+El texto superaba el límite de entrada. Acortamos las repeticiones y vinculamos los acuerdos a las intervenciones. Al desplegar faltaba comprobar el último acuerdo de otra reunión larga.
+
+Simule una conversación que proponga el miércoles y al final lo cambie al viernes. El acta debe indicar viernes y citar la intervención final.
 
 ## Empezar las pruebas con audio sintético
 

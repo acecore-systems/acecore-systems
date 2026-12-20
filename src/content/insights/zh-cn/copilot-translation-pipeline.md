@@ -2,7 +2,7 @@
 title: "用 Sveltia CMS 运营多语言博客的方法"
 description: "以日语正本生成8种语言静态页面，说明OpenAI Batch对数字、URL、代码的保护、全部结果验证后写入、翻译PR、CI及GitHub关联发布。"
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["技术", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -81,7 +81,7 @@ faq:
       answer: "Google 的说明是，主要内容已经翻译的本地化页面不会仅因为内容对应就成为重复页面。应保持 slug 对应，并通过 hreflang 表示关系。"
 ---
 
-> 2026年11月17日更新：新的翻译使用 `gpt-6.1-terra`、`medium` 推理的OpenAI Responses Batch。[实际回收PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)中，7种语言使用Batch输出，德语的5处日期按原文修正。回收、验证、合并PR与发布分别确认。
+> 2026年11月17日更新：当时的新翻译使用 `gpt-6.1-terra`、`medium` 推理的OpenAI Responses Batch。[实际回收PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)中，7种语言使用Batch输出，德语的5处日期按原文修正。回收、验证、合并PR与发布分别确认。
 
 开始多语言博客流程时，先用代表文章的翻译文件生成各语言HTML，检查正文、title、description和内部链接。按照[Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions)仅关联存在的语言版本，并将翻译服务成功与公开页面完成分别验收。
 
@@ -89,13 +89,15 @@ faq:
 
 ## 现行翻译：分别处理保护、验证和PR
 
-Systems的main更新日语文章或UI后，等待15分钟，再由[提交workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)读取最新main。[回收workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)计划每小时第2、17、32、47分钟执行，核对当前sourceHash并创建翻译PR。[合并workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)将满足条件的PR经过CI交给现有GitHub关联发布。计划时刻、Batch完成、PR合并和生产发布是不同状态。
+日文文章或界面文案合入 main 后，Systems 等待15分钟，在最新 main 上执行[提交任务](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)。[回收任务](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)通常在每小时第2分钟运行。第17、32、47分钟也会检查过去30小时的提交记录，若没有运行过提交任务则跳过回收。取得结果后，核对日文原稿的 `sourceHash` 并创建翻译 PR。[合并任务](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)让满足 CI 等条件的 PR 通过既有的 GitHub 集成发布。计划时间、Batch 完成、合并和上线要分别确认。
 
 发送前将数字、URL、现有placeholder、inline code和fenced code替换成唯一token。回收时从匹配的日语source恢复原文，拒绝token缺失、重复、改写或增加。保护用于避免模型改动这些细节，恢复后的验证和内容审查仍然必要。
 
 [OpenAI Batch文档](https://developers.openai.com/api/docs/guides/batch)说明输出顺序可能不同，因此通过`custom_id`匹配语言、source path和sourceHash。[保护与回收改修](https://github.com/acecore-systems/acecore-systems/pull/131)验证Batch内全部结果后才开始写入。后半的不合格、重复或旧source结果不会使前半翻译已被部分应用。失败artifact记录语言、source path、Batch ID和原因。这不等于对写入期间磁盘故障的文件系统事务保证。
 
-改修验证了27项自动化测试，以及55个日语source × 8个locale、共440结果的离线保护恢复往返。这不是新增模型API调用的全量重译。现有译文与日语在同一PR改订，再更新格式化后的source hash；不能只对齐hash而不改译文。
+我们通过了27项自动化测试，并离线验证了55份日文原稿 × 8种语言共440个结果的保护和还原。没有再次调用模型 API 进行全量翻译。
+
+自2026年12月起，已发布文章的日文修订和翻译分别提交 PR。修改日文时保留旧译文与原稿版本的对应关系。等待期间若日文再变，要核对翻译依据的版本。只改哈希值会掩盖仍需翻译的部分。
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>

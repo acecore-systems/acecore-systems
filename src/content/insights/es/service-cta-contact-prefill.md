@@ -2,7 +2,7 @@
 title: "Diseño técnico para trasladar el contexto de una CTA de servicio al formulario de contacto"
 description: "Diseño de implementación para llevar al formulario el contexto que el usuario estaba leyendo en una página de servicio. Incluye mini CTA en Astro, el contrato de parámetros URL, la selección inicial de categoría, el prefill del asunto, URL multilingües, medición con GA y comprobaciones del HTML generado."
 date: 2026-06-07T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Tecnología", "Sitio web", "Servicios", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -417,6 +417,12 @@ rg -n "相談対象サービス" dist\contact\index.html
 ```
 
 La última comprobación confirma que no aparece aquello que decidimos no añadir. En formularios se revisa tanto lo agregado como lo deliberadamente ausente.
+
+## Conservar el contexto por teléfono
+
+Añadimos el teléfono central a las consultas por servicio. El formulario transmite la selección, pero quien responde al teléfono desconoce la página abierta. Mantenga el servicio junto al número.
+
+¿Puede indicar una partida de diseño web de la tarifa? Amplíe el texto en el móvil, revise la distancia entre el nombre y el teléfono y compruebe que el formulario sigue recibiendo la selección.
 
 ## Reparto de funciones con el chat de IA
 

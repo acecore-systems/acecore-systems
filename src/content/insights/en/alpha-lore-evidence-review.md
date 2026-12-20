@@ -2,6 +2,7 @@
 title: "Checking Whether AI Contradicts the Record: A Canon Review That Separates Omissions from Different Events"
 description: "How can omissions, contradictions, and different scenes be distinguished when checking generated text against a record? We examine the evaluation and limitations of Alpha-kun's fixed 31-case set."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Verification", "Operations"]
@@ -23,6 +24,12 @@ When AI generates text based on an existing story or business record, treating e
 For example, if a record only says, “I saw white clouds on a walk,” it does not specify the color of any flowers seen on that walk. The mere absence of that information does not establish that no flowers were seen. On the other hand, if the record explicitly says “it did not rain” on the same walk, it contradicts a candidate that says “it rained then.” This is a hypothetical example illustrating the difference in judgment.
 
 Even with similar clues, the walk might have taken place on a different day. Check for evidence that the subject, event, and time are the same, and avoid treating a conditional statement such as “If it rains, I will go home” as a record that it actually rained. If a candidate assigns an opposite outcome to a scene whose outcome at that point is explicitly unresolved, treat it as overreach rather than a simple contradiction.
+
+## Which date anchors a relative expression?
+
+In a fictional diary written in 2023, “three summers ago” means summer 2020 even if translated in 2026. The exact day is unknown.
+
+We checked 157 entries in [Alpha’s diary](https://asv.acecore.net/en/alpha-diary/) across 9 languages. Separate the entry date, the interval and what remains unknown. Readers should find the same period in each language without learning the answer from a later entry too early.
 
 ## Comparing improvements with fixed cases
 

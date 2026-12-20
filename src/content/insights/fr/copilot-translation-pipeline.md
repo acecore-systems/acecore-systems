@@ -2,7 +2,7 @@
 title: "Comment gérer un blog multilingue avec Sveltia CMS"
 description: "Publier huit traductions statiques du japonais : protection des nombres, URL et code dans OpenAI Batch, validation complète avant écriture, PR, CI et publication liée à GitHub."
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -81,7 +81,7 @@ faq:
       answer: "Google indique que des pages localisées ne sont considérées comme doublons que si le contenu principal n'est pas traduit. Il faut relier les variantes avec hreflang."
 ---
 
-> Mise à jour du 17 novembre 2026 : les nouvelles traductions utilisent OpenAI Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Dans le [PR de collecte réel #189](https://github.com/acecore-systems/acecore-systems/pull/189), sept langues ont utilisé Batch et cinq dates allemandes ont été corrigées selon la source. Collecte, validation, fusion et publication sont vérifiées séparément.
+> Mise à jour du 17 novembre 2026 : les nouvelles traductions utilisaient alors OpenAI Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Dans le [PR de collecte réel #189](https://github.com/acecore-systems/acecore-systems/pull/189), sept langues ont utilisé Batch et cinq dates allemandes ont été corrigées selon la source. Collecte, validation, fusion et publication sont vérifiées séparément.
 
 Pour commencer un flux multilingue, générez le HTML localisé d’un article représentatif et vérifiez texte, title, description et liens internes. Associez les seules versions existantes selon [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions), en distinguant réussite du service de traduction et pages publiques achevées.
 
@@ -89,13 +89,15 @@ Pour commencer un flux multilingue, générez le HTML localisé d’un article r
 
 ## Flux actuel : protection, validation et PR
 
-Sur Systems, les modifications d’articles ou d’UI japonais sur main attendent 15 minutes avant que le [workflow d’envoi](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) utilise main actuel. La [collecte](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml), prévue aux minutes 2, 17, 32 et 47 de chaque heure, vérifie sourceHash et crée une PR. La [fusion](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) fait passer les PR valides par CI puis par la publication GitHub existante. Horaire prévu, Batch terminé, fusion et publication sont distincts.
+Sur Systems, après une modification des articles ou de l’interface en japonais sur main, le [dépôt](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) démarre 15 minutes plus tard sur la dernière version de main. La [collecte](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) a lieu à la minute 2 de chaque heure. Aux minutes 17, 32 et 47, elle est ignorée si aucun dépôt n’a été lancé depuis 30 heures. Nous comparons les résultats au `sourceHash` japonais avant de créer la PR. Le [processus de fusion](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) publie via GitHub les PR satisfaisant aux contrôles CI et autres critères. Vérifiez séparément programmation, fin du Batch, fusion et publication.
 
 Avant l’envoi, nombres, URL, placeholders existants, inline code et fenced code deviennent des tokens uniques. La collecte restaure l’original depuis la source japonaise correspondante et rejette tokens manquants, dupliqués, modifiés ou ajoutés. Cette protection évite les changements du modèle sur ces détails ; validation après restauration et revue restent nécessaires.
 
 La [documentation OpenAI Batch](https://developers.openai.com/api/docs/guides/batch) indique que l’ordre peut changer ; `custom_id` associe langue, source path et sourceHash. La [modification de collecte](https://github.com/acecore-systems/acecore-systems/pull/131) valide tous les résultats avant d’écrire. Un résultat invalide, dupliqué ou périmé ultérieur ne laisse pas les traductions précédentes appliquées partiellement. Un artifact enregistre langue, source path, Batch ID et cause. Ce n’est pas une transaction du système de fichiers contre une panne disque pendant l’écriture.
 
-27 tests et un aller-retour hors ligne de 55 sources japonaises × 8 locales, soit 440 résultats, ont été vérifiés. Il ne s’agit pas d’une retraduction complète par de nouveaux appels au modèle. Les traductions existantes sont révisées avec le japonais dans la même PR, puis le hash de source formatée est actualisé ; jamais le hash seul.
+Nous avons vérifié 27 tests automatisés et, hors ligne, la protection et la restitution de 55 sources japonaises × 8 langues, soit 440 résultats. Nous n’avons pas tout retraduit via l’API du modèle.
+
+Depuis décembre 2026, les révisions japonaises et leurs traductions ont des PR distinctes. Conservez le lien entre chaque traduction et sa source. Si celle-ci change encore, vérifiez quelle version a été traduite. Actualiser uniquement le hachage masque les passages à retraduire.
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>

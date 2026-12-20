@@ -1,8 +1,8 @@
 {
-  "sourceHash": "7f336328902f3b66edb48cd0d91b7b6b67a908070182f43970d2b284fff7925d",
+  "sourceHash": "ac9884249ec4b875d8384ccb1ec34086c8fb70de8503291a5a955b6e588252af",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "7f336328902f3b66edb48cd0d91b7b6b67a908070182f43970d2b284fff7925d",
+    "sourceHash": "ac9884249ec4b875d8384ccb1ec34086c8fb70de8503291a5a955b6e588252af",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -79,9 +79,9 @@
     },
     "insights": {
       "src/content/insights/acecore-systems-site-renewal.md": {
-        "source": "66d00c8bc3a07104799804d756f702e216fef6ede05e14524f9c8f9a714f5e7f",
-        "translations": "137004af5276efd8c4f26163ae8f5779ebcaeb0345f6641fcddcfe82267038cc",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "c18ea7b14395e3d461c7466f77a2f18e5cb8a1d936061ddc7a255d07e428bd96",
+        "translations": "e2886d10c6480226a3e4e04f3e24cf8f313099a76529499e92f481006a531014",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/ai-chat-markdown-link-safety.md": {
         "source": "7745ba7c677629333ff3e5200dd745933cbfbef1ba513cc63c9d18039d2809b2",
@@ -94,19 +94,19 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/ai-reply-capability-guardrails.md": {
-        "source": "eb9ecb1f304b2697919c0d93c3be9a396ac20d0beb4a13127f7acfd22ed17466",
-        "translations": "11aa3ced652b5487988107a8c945308a4afbfab43555ff9192f68eff177a3ca0",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "fb7304c11acb3a90df0a44ab1fb9bfedc05d33b3d1a4521cfca7a3aa62159d13",
+        "translations": "d1ca26851103dd87d9a20ce9b1cc68466cfd316ff71beb73cef08b7482268ad0",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/alpha-lore-evidence-review.md": {
-        "source": "fbeaaea0ef9b049e430de7412c563bbc03a9fc006bce132f06e1e36d4aa2fa93",
-        "translations": "2c26bf0379914ba054bcf02db6201164042dec33d42840668e638ec759b7257d",
-        "lastUpdated": null
+        "source": "12ca1d3d967ec15e7566a2ee88b8b1189042f895fa73a540a621e1289bf755f5",
+        "translations": "ac0c284dec28c524c9a7d9b29465fa1801011601705a1a6e424c95c4e13c479b",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/astro-accessibility-guide.md": {
-        "source": "d40ba38147202e94d4cb95a3c002e12fe3e2094ce834f4ab387b7fc424866666",
-        "translations": "eab0d2a094c68ffafe9a47365390abb96289b0a8adb9850c776a3e0a7eb18e83",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "fd973b0d44861610b534b762ef65ee31c2deb5dd4f6cfacf19d2fe30cbd4cbb9",
+        "translations": "a7fb6ec7bc470a7cdb02bbf65d50c33692789d1cc7c258de25756e5335953384",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/astro-ai-contact-chat.md": {
         "source": "270acb4d7b1282229f0bfea4c5fca70687b75bbc60a1e48611aeed44e01a7c60",
@@ -119,9 +119,9 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/astro-i18n-blog-translation.md": {
-        "source": "b1d7683007440fdc9aba2e19b55e0828452bccf234ea7823fd45bea931f20ac1",
-        "translations": "5dd200718ae688781b46ed9664f4b999905c2783feeb3fa411664f19f9b75efd",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "a0221b51dd0e9d2175ff2a09d8d9f44dd22fd2b7764801751f60df4139bec722",
+        "translations": "8f7e9e06ca1c26e93257dc70b7e1d8ff1eca616c93b46ef71c3d3184a86f3e98",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/astro-performance-tuning.md": {
         "source": "8e8269da759a4de135a1af9e99cc2133d7105db5fa7be4d89556959189129fc3",
@@ -164,9 +164,9 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/cloudflare-vectorize-safe-implementation.md": {
-        "source": "e4e1b5a4746dc269b19725994ace18348f4eac302638e321bedf5519f9bb8b60",
-        "translations": "4031d41cec7b0107be21c46a5559819403b844a14409f977908200997a222c22",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "0f26a81c04c0779aa64d4988188451f7dd88d2eaad070de1e93d632f06b6124f",
+        "translations": "b5b9a814029cbd827c52aa94910aabce273e469664a92be57aff91bf74135b3b",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/cms-selection-and-turnstile.md": {
         "source": "8eba13e314302d6d96bfc02cf7ed06e799faed0f03b9b6b3ba2202aaf3293c58",
@@ -184,9 +184,9 @@
         "lastUpdated": null
       },
       "src/content/insights/copilot-translation-pipeline.md": {
-        "source": "ff3c39c0c1b48718af8efb787c72bbdd941223c8f34a5c0bb0f18617f73b2f63",
-        "translations": "785bcd0cf02d40a7e8e8f44d71126fc8e0e5043e830dffb204f2b4702a2c929a",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "e66a27718b6fb8352ad8b090b51aaf27dd01e272c28cedc862e595135326ccd2",
+        "translations": "4901432790b899cd4a63b71764e41e66f2ad458a8cfab334e6cddccacb2eb495",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/desktop-automation-shared-lock.md": {
         "source": "0f94357bfdc58878f0211e1e4b1b405cbf4c628e8626ad20b51549f8057abada",
@@ -194,9 +194,9 @@
         "lastUpdated": null
       },
       "src/content/insights/discord-audio-processing-boundaries.md": {
-        "source": "f5952cdae139c7851d8724f5ef7be3d5019a1601ab22b8e7e3afa064d2cfe14d",
-        "translations": "5cc71f0a9b6e7975e2f6770db0674b9112a3190726cb5c338967aad16c90b280",
-        "lastUpdated": null
+        "source": "7bb531676c9a75ae4974ff8bbcd9f20c522c9e5c482bf7fbd6fd917c0dcc95df",
+        "translations": "c649a26d41598b8d67685c109b87e82ac293ed026637ed4d74737e19f1358ba7",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/dynmap-512-migration.md": {
         "source": "d11a91ca0db3ae98de592351ff6ab62a19b18e9f5a1c5c62a445012065e087b2",
@@ -209,9 +209,9 @@
         "lastUpdated": null
       },
       "src/content/insights/gradle-cache-ci-measurement.md": {
-        "source": "24c2353f117b352d0864b8b280311cb78ff0e080e5ac4bdefcb57c904f578867",
-        "translations": "692eed96a63b377e8533ceb58429334abf360f3ed52bf8b111ba63e922a22ce0",
-        "lastUpdated": null
+        "source": "b9aea84ec9bc23ff00db0f460ab8a85e98ddacd7d2ef950a608cb46d7e15f3e0",
+        "translations": "9627e3ee1f36fa89ae7bc10a6725e31740be895fb2f44e41263fd07464ce83ea",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/hatt-homepage-launch.md": {
         "source": "0669db3652f546090c8a6ade675a26c3e112d87b6433b9ceb4b10b2142341c26",
@@ -264,9 +264,9 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/public-register-snapshot-review.md": {
-        "source": "7cc32757befe781b23edc24d0664f657c4fb8f7c37091f30b18d5afd2fce7966",
-        "translations": "320b568fd5d7edd25c48f45a67909eccac9894d2804adf946c0198a075110a16",
-        "lastUpdated": null
+        "source": "3adfffa2f5d2959e1bcc758d07515b32d3c04ab1ff0a7fea85359fe9d834dbb8",
+        "translations": "51573d05ba16bd80a35a4472327af3919a9794075eb23f71706e69271e155d84",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/restic-r2-backup-verification.md": {
         "source": "7c70c10cbab671a67311a8281da2246a22fcefbcb575cfe2bd1d2354727c3bc6",
@@ -279,9 +279,9 @@
         "lastUpdated": null
       },
       "src/content/insights/service-cta-contact-prefill.md": {
-        "source": "929b7df7f639444341fe74d897631466465597539ebfcaca13a9bea209225123",
-        "translations": "1556bd0ff021df285d2e59a420ef2faade4d1ca05d97dcdc59cd16f5dd0f3d4a",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "959583a0665276b728f2645bd8efa8018ef875af253dd0872fbab2e87a69b194",
+        "translations": "e84a78151ab9f358088bdef6b17a368814e80312b4cfdfe50bc20c8978569881",
+        "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/tax-return-with-copilot.md": {
         "source": "e87689dc372281404d1afc7bf1c1a2b982aa17a90fef52af4766c3f26633d764",

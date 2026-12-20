@@ -2,6 +2,7 @@
 title: "Reduzir separadamente as execuções duplicadas do GitHub Actions e o tempo de build do Gradle"
 description: "Revisamos as condições que iniciam execuções duplicadas de CI em push e PR e comparamos o cache do Gradle para Android no mesmo commit. Apresentamos os critérios de decisão e os limites das medições."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Operações"]
@@ -23,6 +24,14 @@ Se o CI do Android repete os mesmos processos a cada execução, uma comparaçã
 Em outro sistema de atas de reunião, tanto o push para uma branch de trabalho quanto o PR iniciavam o CI normal e o Rust parity. Limitamos o acionamento por push à main, mantivemos a validação do PR e disponibilizamos a execução manual para quem quisesse verificar alterações antes de abrir um PR. As condições de acionamento das releases de produção não foram alteradas.
 
 Em uma investigação interna, no mês 11, houve 97 execuções acionadas por push cuja validação no PR correspondente também foi bem-sucedida, totalizando 342 minutos em runners Linux. Esse é o tempo de execução das atividades analisadas quanto à duplicação, não o tempo ou o valor de cobrança efetivamente economizado após a mudança. Antes de definir o escopo, é preciso verificar como validar alterações sem PR e garantir que as verificações obrigatórias e as releases não sejam interrompidas. As condições de push e pull_request podem ser consultadas nos [eventos do GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
+
+## Contar execuções agendadas separadamente
+
+Em 3 sites, mantivemos a sincronização da busca ao editar artigos. Só a verificação de falhas passou de cada 15 minutos para uma vez por hora. Compare os gatilhos [neste exemplo](https://github.com/acecore-systems/acecore-net/pull/372).
+
+O total diário caiu de 4 × 24 × 3 = 288 para 1 × 24 × 3 = 72. São 216 execuções previstas a menos. Tempo e custo podem cair em proporções diferentes.
+
+Uma atualização perdida pode esperar? Substitua uma frase de teste e registre quando a nova aparece na busca e a antiga desaparece.
 
 ## Resultados medidos e condições do job
 

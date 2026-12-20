@@ -2,7 +2,7 @@
 title: "Sveltia CMS로 다국어 블로그를 운영하는 방법"
 description: "일본어 정본으로 8개 언어 정적 페이지를 운영하는 방법. OpenAI Batch의 숫자·URL·코드 보호, 전체 검증 후 쓰기, 번역 PR·CI·GitHub 연계 공개를 설명합니다."
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["기술", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -81,7 +81,7 @@ faq:
       answer: "Google 문서에 따르면 본문이 번역되어 있다면 현지화 페이지가 단순 중복으로 취급되는 것은 아닙니다. hreflang으로 관계를 명확히 합니다."
 ---
 
-> 2026년 11월 17일 업데이트: 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 OpenAI Responses Batch를 사용합니다. [실제 회수 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서는 7개 언어에 Batch 결과를 사용하고 독일어 날짜 5곳을 원문에 맞게 수정했습니다. 회수, 검증, PR 병합과 공개는 별도로 확인합니다.
+> 2026년 11월 17일 업데이트: 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 OpenAI Responses Batch를 사용했습니다. [실제 회수 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서는 7개 언어에 Batch 결과를 사용하고 독일어 날짜 5곳을 원문에 맞게 수정했습니다. 회수, 검증, PR 병합과 공개는 별도로 확인합니다.
 
 다국어 블로그 운영은 대표 글의 번역 파일로 언어별 HTML을 생성해 본문, title, description, 내부 링크를 확인하는 것부터 시작하세요. [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions)에 따라 실제 있는 언어판만 연결하고 번역 서비스 성공과 공개 페이지 완성을 따로 검수하세요.
 
@@ -89,13 +89,15 @@ faq:
 
 ## 현행 번역 운영: 보호·검증·PR을 구분한다
 
-Systems는 일본어 기사·UI의 main 갱신 후 15분 기다렸다가 최신 main으로 [제출 workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)를 실행합니다. [회수 workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)는 매시간 2·17·32·47분 예정이며 현재 sourceHash와 대조해 번역 PR을 만듭니다. [병합 workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)는 조건과 CI를 충족한 PR을 기존 GitHub 연계 공개로 보냅니다. 예정 시각·Batch 완료·병합·운영 공개는 별도 상태입니다.
+Systems는 일본어 글이나 UI가 main에 반영되면 15분 뒤 최신 main에서 [제출 작업](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)을 실행합니다. [회수 작업](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)은 매시 2분에 실행합니다. 17분, 32분, 47분에도 최근 30시간의 제출 작업 이력을 살펴 실행 기록이 없으면 회수를 건너뜁니다. 결과를 일본어 원고의 `sourceHash`와 대조해 번역 PR을 만듭니다. [병합 작업](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)은 CI 등 조건을 충족한 PR을 기존 GitHub 연동으로 공개합니다. 예정 시각, Batch 완료, 병합, 공개는 따로 확인합니다.
 
 제출 전 숫자·URL·기존 placeholder·inline code·fenced code를 고유 token으로 바꿉니다. 회수 때 일치하는 일본어 source에서 원문을 복원하고 token 누락·중복·변조·추가를 거부합니다. 모델의 세부 변경을 막는 보호이며 복원 후 검증과 내용 리뷰도 유지합니다.
 
 [OpenAI Batch 문서](https://developers.openai.com/api/docs/guides/batch)는 반환 순서가 다를 수 있다고 설명하므로 `custom_id`로 언어·source path·sourceHash를 대조합니다. [보호·회수 수정](https://github.com/acecore-systems/acecore-systems/pull/131)은 Batch의 모든 결과를 검증한 뒤 쓰기를 시작합니다. 뒤쪽 오류·중복·오래된 source 때문에 앞쪽만 적용되는 상태를 막고 artifact에 언어·source path·Batch ID·원인을 남깁니다. 쓰기 중 디스크 장애까지 파일시스템 transaction으로 보장한다는 뜻은 아닙니다.
 
-27개 자동화 테스트와 일본어 55 source × 8 locale, 440개 결과의 오프라인 보호·복원 왕복을 확인했습니다. 추가 모델 API로 전체 재번역한 실증은 아닙니다. 기존 번역 개정은 일본어와 같은 PR로 맞추고 정형 후 source hash를 갱신합니다. 번역 내용을 두고 hash만 맞추지 않습니다.
+자동화 테스트 27건과 일본어 원고 55개 × 8개 언어, 총 440건의 보호 및 복원을 오프라인으로 확인했습니다. 모델 API로 전체를 다시 번역하지는 않았습니다.
+
+2026년 12월부터 기존 글의 일본어 수정과 번역은 별도 PR로 처리합니다. 기존 번역과 당시 원고의 연결을 유지합니다. 기다리는 동안 일본어가 다시 바뀌면 번역 기준 버전을 확인합니다. 해시만 갱신하면 재번역할 부분이 드러나지 않습니다.
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>

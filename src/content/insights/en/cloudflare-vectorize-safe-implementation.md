@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize Implementation Guide: Safely Sync Public HTML"
 description: "A detailed guide to building a corpus from public HTML, keeping Pagefind available, and operating Vectorize synchronization safely."
 date: 2026-07-31T12:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technology", "Cloudflare", "Vectorize", "Workers AI", "Site Search"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -396,6 +396,12 @@ For Production synchronization, we therefore place a build marker on the publish
 Completion means a Cloudflare Pages deployment connected to the GitHub repository. We do not use artifacts temporarily published locally or through Direct Upload as the basis for Production synchronization.
 
 This prevents mismatches such as synchronizing a new corpus to an old site or publishing search results for content from a commit whose deployment failed.
+
+## Does every scheduled check need a build?
+
+When the live and indexed revisions match, a rebuild may be unnecessary. [Acecore’s scheduled check](https://github.com/acecore-systems/acecore-net/pull/376) skips it after confirming a match.
+
+Test matching revisions, a newer live revision and an unreadable revision in staging. Treating missing data as a match defeats the check for missed updates.
 
 ## Put cost and privacy boundaries around the public search API
 

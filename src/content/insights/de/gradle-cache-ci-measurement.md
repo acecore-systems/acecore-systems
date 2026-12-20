@@ -2,6 +2,7 @@
 title: "Doppelte GitHub-Actions-Ausführungen und Gradle-Build-Zeiten unabhängig voneinander reduzieren"
 description: "Startbedingungen für doppelte CI-Ausführungen bei Push und PR überprüfen und den Android-Gradle-Cache mit demselben Commit vergleichen. Entscheidungskriterien und Grenzen der Messung im Überblick."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Betrieb"]
@@ -23,6 +24,14 @@ Wenn die Android-CI bei jeder Ausführung dieselben Schritte wiederholt, kann ei
 In einem anderen Sitzungsprotokollsystem wurden sowohl beim Push auf einen Arbeitsbranch als auch beim PR die reguläre CI und Rust parity gestartet. Der Push-Auslöser wurde auf main beschränkt, die PR-Prüfung blieb bestehen, und für Prüfungen vor dem Erstellen eines PR wurde eine manuelle Ausführung ermöglicht. Die Auslösebedingungen für Produktionsreleases wurden nicht geändert.
 
 Eine interne Untersuchung ergab für den Monat 11 insgesamt 97 durch Push ausgelöste Ausführungen, bei denen auch die PR-Prüfung erfolgreich war. Ihre Gesamtlaufzeit auf Linux-Runnern betrug 342 Minuten. Dies ist die Laufzeit der auf Überschneidungen untersuchten Ausführungen, nicht die nach der Änderung tatsächlich eingesparte Zeit oder der eingesparte Rechnungsbetrag. Vor der Eingrenzung des Umfangs wird geprüft, wie Änderungen ohne PR validiert werden und ob verpflichtende Checks und Releases weiterhin funktionieren. Die Bedingungen für push und pull_request lassen sich unter [GitHub-Actions-Ereignisse](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) nachlesen.
+
+## Geplante Läufe getrennt zählen
+
+Auf 3 Websites blieb der Suchabgleich bei Artikeländerungen erhalten. Nur die Nachkontrolle wechselte von 15 Minuten auf einen Stundentakt. [Dieses Beispiel](https://github.com/acecore-systems/acecore-net/pull/372) zeigt die Auslöser.
+
+Pro Tag sank die Zahl von 4 × 24 × 3 = 288 auf 1 × 24 × 3 = 72 geplante Läufe. Das spart 216 Termine. Laufzeit und Kosten können sich anders entwickeln.
+
+Kann eine verpasste Änderung bis zur nächsten Prüfung warten? Tauschen Sie einen Testsatz aus und erfassen Sie, wann der neue auffindbar ist und der alte verschwindet.
 
 ## Messergebnisse und Bedingungen innerhalb des Jobs
 

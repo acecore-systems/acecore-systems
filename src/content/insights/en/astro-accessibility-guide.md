@@ -2,7 +2,7 @@
 title: "Practical Accessibility Improvements for an Astro Site"
 description: "Prioritize Astro accessibility work around a task users need to complete, such as a contact form."
 date: 2026-03-25T12:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Accessibility"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -154,6 +154,12 @@ shortcuts: {
 ```
 
 ---
+
+## Where does focus return after search closes?
+
+On this site we return keyboard focus to the menu when search was opened from a collapsed menu. The original search button may be hidden when the dialog closes.
+
+Open the menu and search without a mouse. Close search and press Tab again. Can you see where focus went and reach the next item naturally? Test both sides of the breakpoint and try a language with longer labels.
 
 ## Form Accessibility
 

@@ -2,6 +2,7 @@
 title: "Öffentliche Register als Quelle für CRM-Vorschläge nutzen"
 description: "So dokumentieren Sie Originaldateien und Abrufzeitpunkte, damit Fachleute doppelte, geänderte und fehlende Einträge vor der Übernahme prüfen können."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Daten", "CRM", "Betrieb"]
@@ -29,6 +30,12 @@ Im [Datenkatalog der Stadt Funabashi](https://www.city.funabashi.lg.jp/shisei/to
 Beim internen Abgleich haben wir alle Zeilen vor und nach der Aktualisierung verglichen. Bei eindeutig zuordenbaren Namen zeigten wir Änderungen der Felder an. Mehrfach vorkommende Namen blieben bis zur Prüfung zurückgestellt. Ein fehlender Eintrag ist eine Beobachtung zur Datenquelle. Eine Betriebsschließung oder Löschung im CRM erfordert eigene Belege. Adressen und Telefonnummern in bestehenden Unternehmensdaten blieben bis zur Entscheidung erhalten.
 
 Mit synthetischen Daten prüften wir die Wiederverwendung unveränderter Originale, geänderte und fehlende Felder, mehrdeutige Namen und die Wiederaufnahme nach Teilfehlern. Der Test deckt diese Fälle mit den verwendeten Daten ab. Prüfen Sie bei anderen Quellen die jeweiligen Aktualisierungsverfahren, Kennungen und Nutzungsbedingungen.
+
+## Warum gab es beim zweiten Lauf 0 Neuzugänge?
+
+Aus einem kommunalen Verzeichnis vom November 2026 übernahmen wir 1 Einrichtung und schlossen 9 ausdrücklich stillgelegte aus. Beim erneuten Lauf kamen 0 Sendungen hinzu. Der automatische Betrieb in Folgemonaten blieb ungeprüft.
+
+Auch umbenannte Spalten können zu 0 Einträgen führen. Zählen Sie gelesene, ausgeschlossene, bekannte und neu gesendete Zeilen getrennt. Der letzte Neuzugang sollte nun als bekannt gelten. Das unterscheidet Dublettenschutz von einem Lesefehler.
 
 ## So beginnen Sie mit einem Test
 

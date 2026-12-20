@@ -87,7 +87,7 @@ faq:
       answer: Você pode nos consultar sobre sistemas empresariais, aplicações web, painéis administrativos, integrações de dados e serviços externos e melhorias em sistemas existentes. Atualmente, também publicamos informações sobre consultoria de TI, adoção de IA, acompanhamento de deploys e adição de CMS, busca e formulários a sites.
     - question: Posso consultar mesmo sem ter decidido o que quero criar?
       answer: Sim. Podemos começar organizando a situação atual, os problemas, os usuários, as restrições e as prioridades. Você também pode nos consultar antes que os requisitos ou o escopo da contratação estejam definidos.
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 ---
 
 > Atualização de novembro de 2026: organize configuração atual, objetivo e restrições e compartilhe pela [guia](/guide/) ou [contato](/contact/). Isso inicia uma conversa, sem prometer automaticamente prazo ou resultado.
@@ -137,6 +137,12 @@ A [página de serviços](/pt/services/) apresenta sistemas empresariais, aplica�
 A [página de projetos](/pt/works/) apresenta iniciativas próprias e relacionadas que podemos divulgar, organizadas pelo percurso do problema à proposta e ao resultado. Também criamos entradas independentes para os [preços de referência](/pt/pricing/) e o [contato](/pt/contact/), permitindo avançar conforme a etapa de avaliação.
 
 A página inicial ainda oferece entradas baseadas em situações concretas, como «a redigitação de dados e o trabalho manual estão aumentando», «o sistema atual já não atende à equipe» ou «os dados e as ferramentas estão separados». Assim, mesmo sem saber o nome de uma função, você pode partir do problema atual para chegar à próxima informação.
+
+### Como localizar o item na tabela de preços
+
+Em dezembro de 2026, incluímos um questionário no [guia de preços](/pricing/). Escolha o que deseja criar e o porte do projeto. Um ajuste pontual e um site completo remetem a itens diferentes.
+
+Comece a conversa por esse item. Para detalhar o orçamento, informe quais materiais já tem e quem atualizará o site.
 
 ## Também reorganizamos a conexão com o site oficial da Acecore
 

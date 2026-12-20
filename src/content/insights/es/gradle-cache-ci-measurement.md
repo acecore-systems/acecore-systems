@@ -2,6 +2,7 @@
 title: "Reducir por separado las ejecuciones duplicadas de GitHub Actions y el tiempo de compilación de Gradle"
 description: "Revisamos las condiciones que activan ejecuciones duplicadas de CI en push y PR, y comparamos la caché de Gradle para Android en el mismo commit. Analizamos los criterios de decisión y los límites de las mediciones."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Operaciones"]
@@ -23,6 +24,14 @@ Si la CI de Android repite el mismo procesamiento en cada ejecución, una compar
 En otro sistema de actas de reuniones, tanto el push a una rama de trabajo como el PR activaban la CI habitual y la verificación de paridad de Rust. Limitamos la activación por push a main, mantuvimos la validación del PR y habilitamos la ejecución manual para quienes quisieran comprobar los cambios antes de crear el PR. No modificamos las condiciones de activación de los lanzamientos a producción.
 
 En una investigación interna, identificamos 97 ejecuciones activadas por push en el mes 11, cuyos PR correspondientes también habían terminado correctamente, con un total de 342 minutos de ejecución en runners de Linux. Este es el tiempo de ejecución objeto de la investigación sobre duplicados, no el tiempo ni el importe facturado que se ahorró realmente tras el cambio. Antes de delimitar el alcance, compruebe cómo se validarán los cambios sin PR y si se bloquearán las comprobaciones obligatorias o los lanzamientos. Puede consultar las condiciones de push y pull_request en los [eventos de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
+
+## Contar aparte las ejecuciones programadas
+
+En 3 sitios mantuvimos la sincronización de búsqueda al editar y pasamos solo la revisión de omisiones de cada 15 minutos a cada hora. Compare los disparadores en [este ejemplo](https://github.com/acecore-systems/acecore-net/pull/372).
+
+El total diario pasó de 4 × 24 × 3 = 288 a 1 × 24 × 3 = 72. Son 216 ejecuciones previstas menos. El tiempo y el coste pueden variar en otra proporción.
+
+¿Puede esperar un cambio omitido? Sustituya una frase de prueba y anote cuándo aparece la nueva en la búsqueda y desaparece la anterior.
 
 ## Resultados medidos y condiciones del job
 

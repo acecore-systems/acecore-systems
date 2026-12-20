@@ -2,7 +2,7 @@
 title: "Как вести многоязычный блог с Sveltia CMS"
 description: "Восемь статических переводов из японского источника: защита чисел, URL и кода в OpenAI Batch, проверка всех результатов до записи, PR, CI и публикация через GitHub."
 date: 2026-06-07T17:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Технологии", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -81,7 +81,7 @@ faq:
       answer: "Google указывает, что локализованные страницы считаются дубликатами только если основной контент не переведен. Варианты следует связывать через hreflang."
 ---
 
-> Обновление 17 ноября 2026 года: новые переводы используют OpenAI Responses Batch с `gpt-6.1-terra` и рассуждением `medium`. В [фактическом PR сбора #189](https://github.com/acecore-systems/acecore-systems/pull/189) семь языков использовали результат Batch, а пять дат в немецком были исправлены по оригиналу. Сбор, проверку, слияние и публикацию подтверждают отдельно.
+> Обновление 17 ноября 2026 года: новые переводы тогда использовали OpenAI Responses Batch с `gpt-6.1-terra` и рассуждением `medium`. В [фактическом PR сбора #189](https://github.com/acecore-systems/acecore-systems/pull/189) семь языков использовали результат Batch, а пять дат в немецком были исправлены по оригиналу. Сбор, проверку, слияние и публикацию подтверждают отдельно.
 
 Начните многоязычный блог с генерации HTML из переводов показательной статьи и проверки текста, title, description и внутренних ссылок. По [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions) связывайте только существующие языковые версии, отдельно принимая результат службы перевода и готовые публичные страницы.
 
@@ -89,13 +89,15 @@ faq:
 
 ## Текущий процесс: защита, проверка и PR
 
-На Systems после обновления японской статьи или UI в main ожидаются 15 минут, затем [workflow отправки](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) использует текущий main. [Сбор](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) запланирован на минуты 2, 17, 32 и 47 каждого часа, сверяет sourceHash и создает PR. [Merge-workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) проводит подходящий PR через CI и существующую публикацию GitHub. Плановое время, завершение Batch, merge и публикация различаются.
+После изменения японских статей или интерфейса в main Systems ждёт 15 минут и запускает [отправку](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) на последней версии main. [Сбор результатов](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) проходит на 2-й минуте каждого часа. На минутах 17, 32 и 47 сбор пропускают, если за последние 30 часов процесс отправки не запускался. Перед созданием PR сверяем результаты с `sourceHash` японского оригинала. [Процесс слияния](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) публикует через GitHub изменения, прошедшие CI и остальные проверки. Время по расписанию, завершение Batch, слияние и публикацию проверяем отдельно.
 
 Перед отправкой числа, URL, существующие placeholders, inline code и fenced code заменяются уникальными tokens. При сборе оригиналы восстанавливаются из совпадающего японского источника; отсутствующие, повторные, измененные и добавленные tokens отклоняются. Защита не дает модели менять эти детали, но проверка после восстановления и review содержания сохраняются.
 
 [Документация OpenAI Batch](https://developers.openai.com/api/docs/guides/batch) допускает другой порядок выхода; `custom_id` сопоставляет язык, source path и sourceHash. [Изменение защиты и сбора](https://github.com/acecore-systems/acecore-systems/pull/131) проверяет все результаты до начала записи. Поздний неверный, повторный или устаревший результат не оставляет ранние переводы частично примененными. Artifact хранит язык, source path, Batch ID и причину. Это не гарантия файловой транзакции от дискового сбоя при записи.
 
-Проверены 27 тестов и офлайн-цикл защиты и восстановления для 55 японских источников × 8 locale, 440 результатов. Это не новая полная трансляция через API модели. Существующие переводы меняются с японским в том же PR, затем обновляется hash форматированного источника; не только hash.
+Мы проверили 27 автоматических тестов и локально проверили защиту и восстановление для 55 японских оригиналов × 8 языков, всего 440 результатов. Полный перевод через API модели повторно не запускали.
+
+С декабря 2026 года для правок японских статей и переводов открываем отдельные PR. Сохраняйте связь перевода с исходной версией. Если оригинал изменился снова, проверьте, что именно перевели. Обновление одного лишь хеша скрывает устаревшие фрагменты.
 
 <figure class="article-diagram" data-layout="flow" data-tone="green" data-count="3" aria-labelledby="diagram-copilot-translation-pipeline">
   <figcaption>

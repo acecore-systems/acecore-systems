@@ -2,7 +2,7 @@
 title: "Mejoras prácticas de accesibilidad para un sitio Astro"
 description: "Prioriza la accesibilidad de Astro desde una tarea real, como un formulario de contacto."
 date: 2026-03-25T12:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Accesibilidad"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -154,6 +154,12 @@ shortcuts: {
 ```
 
 ---
+
+## ¿Adónde vuelve el foco al cerrar la búsqueda?
+
+Si se abre la búsqueda desde el menú desplegable, al cerrarla devolvemos el foco al menú. El botón original puede quedar oculto.
+
+Abra el menú y la búsqueda sin ratón. Cierre la búsqueda y pulse Tab. ¿Se ve el foco y se llega al siguiente elemento con facilidad? Pruebe a ambos lados del punto de cambio del menú y con etiquetas más largas en otro idioma.
 
 ## Accesibilidad de formularios
 

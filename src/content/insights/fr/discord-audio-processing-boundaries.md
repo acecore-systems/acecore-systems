@@ -2,6 +2,7 @@
 title: "Traiter l’audio des réunions Discord : enregistrement, transcription et vérifications à l’arrêt"
 description: "Comment concevoir séparément le traitement, de la réception audio à la transcription, et les vérifications du consentement, de la conservation et de l’achèvement à l’arrêt."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Exploitation"]
@@ -29,6 +30,14 @@ Sur le plan technique, la connexion, la réception audio, le découpage en segme
 Dans la version Rust de notre bot de réunion interne, l’audio est découpé environ toutes les 15 secondes ou lors d’un silence, et le nombre de transcriptions simultanées est limité. Conserver les tâches terminées jusqu’à l’arrêt faisait apparaître celles-ci parmi les traitements en attente ; nous avons donc modifié le suivi pour ne conserver que les tâches en cours d’exécution. À l’arrêt, l’audio déjà reçu est pris en charge, la réception de nouveaux segments est fermée, puis le système attend les segments en cours de traitement.
 
 Le test de régression a confirmé que le nombre de tâches suivies revenait à zéro après le traitement consécutif de 16 segments, et que le système enregistrait le dernier segment en cours de traitement avant de s’arrêter. Il s’agit d’un test du mécanisme de contrôle : il ne démontre ni l’évolution de la mémoire lors de longues réunions en production, ni la qualité audio de tous les participants.
+
+## Comparer la fin de la transcription et celle du compte rendu
+
+Pour une réunion d’environ 81 minutes examinée en décembre 2026, les traces allaient jusqu’à 8 secondes de la fin. L’extraction des décisions s’arrêtait à 774 éléments sur 1 490. La durée de connexion et la dernière sauvegarde ne révélaient pas cette lacune.
+
+Le texte dépassait la longueur admise. Nous avons condensé les répétitions et relié les décisions aux interventions. Lors du déploiement, il restait à vérifier la dernière décision d’une autre réunion longue.
+
+Simulez une discussion proposant mercredi puis retenant vendredi en fin de séance. Le compte rendu doit indiquer vendredi et citer cette dernière intervention.
 
 ## Commencer les tests avec de l’audio synthétique
 

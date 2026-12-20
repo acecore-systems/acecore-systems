@@ -2,6 +2,7 @@
 title: "GitHub Actions의 중복 실행과 Gradle 빌드 시간을 각각 줄이기"
 description: "push와 PR에서 중복되는 CI 실행 조건을 검토하고, Android의 Gradle 캐시를 동일한 커밋에서 비교합니다. 판단 조건과 실측의 한계를 정리합니다."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "운영"]
@@ -23,6 +24,14 @@ Android CI가 매번 같은 작업을 반복한다면 캐시 복원에 걸리는
 다른 회의록 시스템에서는 작업 브랜치에 대한 push와 PR 모두에서 일반 CI와 Rust parity가 실행되고 있었습니다. push에 의한 실행은 main으로 제한하고 PR 검증은 유지했으며, PR 생성 전에 확인하고 싶을 때는 수동으로 실행할 수 있도록 했습니다. 프로덕션 릴리스의 실행 조건은 변경하지 않았습니다.
 
 사내 조사에서는 11월에 PR 측에서도 성공한 push 실행이 97회였고, Linux 러너의 실행 시간 합계는 342분이었습니다. 이는 중복 여부를 조사할 대상의 실행 시간이지, 변경 후 실제로 절약한 시간이나 청구 금액이 아닙니다. PR이 없는 변경을 어떻게 검증할지, 필수 검사와 릴리스를 중단시키지 않을지 확인한 뒤 대상을 좁힙니다. [GitHub Actions 이벤트](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)에서 push와 pull_request의 조건을 확인할 수 있습니다.
+
+## 정기 실행과 변경 시 실행을 따로 집계하기
+
+사이트 3곳에서 글 변경 시 검색 동기화는 유지하고 누락 점검만 15분마다에서 매시간으로 바꿨습니다. [공식 사이트 변경 사례](https://github.com/acecore-systems/acecore-net/pull/372)에서 실행 조건을 비교할 수 있습니다.
+
+하루 예정 횟수는 4 × 24 × 3 = 288회에서 1 × 24 × 3 = 72회로 216회 줄었습니다. 시간이나 요금이 같은 비율로 줄지는 않을 수 있습니다.
+
+동기화가 빠져도 다음 점검까지 기다릴 수 있는지 판단합니다. 시험 페이지의 한 문장을 바꿔 새 문장이 검색되는 시각과 옛 문장이 사라지는 시각을 기록합니다.
 
 ## 작업 내 실측 결과와 조건
 

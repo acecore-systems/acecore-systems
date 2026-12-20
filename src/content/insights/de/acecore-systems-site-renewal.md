@@ -87,7 +87,7 @@ faq:
       answer: Sie können uns zu Geschäftssystemen, Webanwendungen, Administrationsoberflächen, Datenintegrationen und Integrationen mit externen Diensten sowie zur Verbesserung bestehender Systeme ansprechen. Die Website informiert außerdem über IT-Beratung, KI-Einführung, Begleitung bei Deployments und die Ergänzung von Websites um CMS-, Such- und Formularfunktionen.
     - question: Kann ich Sie auch kontaktieren, wenn noch nicht feststeht, was entwickelt werden soll?
       answer: Ja. Wir können mit Ihren aktuellen Arbeitsabläufen, Herausforderungen, Nutzern, Rahmenbedingungen und Prioritäten beginnen. Eine Beratung ist auch möglich, bevor Anforderungen oder Beschaffungsumfang feststehen.
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 ---
 
 > Aktualisierung November 2026: Stellen Sie aktuelle Konfiguration, Ziel und Grenzen zusammen und teilen Sie sie über den [Leitfaden](/guide/) oder [Kontakt](/contact/). Dies eröffnet ein Gespräch und garantiert nicht automatisch Termin oder Ergebnis.
@@ -137,6 +137,12 @@ Die [Serviceseite](/de/services/) stellt Unterstützung für Geschäftssysteme, 
 Auf der [Referenzseite](/de/works/) präsentieren wir öffentlich vorstellbare eigene und verbundene Projekte entlang von Problem, Vorschlag und Ergebnis. [Preisorientierung](/de/pricing/) und [Kontakt](/de/contact/) sind eigenständige Einstiege, sodass Besucher je nach Stand ihrer Überlegungen weitergehen können.
 
 Die Startseite bietet außerdem Einstiege für Situationen wie „manuelles Übertragen von Daten und andere manuelle Aufgaben nehmen zu“, „das aktuelle System passt nicht zum Arbeitsalltag“ oder „Daten und Werkzeuge sind voneinander getrennt“. Auch ohne den Namen einer Funktion zu kennen, gelangen Besucher von ihrem aktuellen Problem zur nächsten passenden Information.
+
+### Den passenden Eintrag in der Preisliste finden
+
+Seit Dezember 2026 hilft ein kurzer Fragebogen in der [Preisübersicht](/pricing/) bei der Auswahl. Geben Sie Vorhaben und Umfang an. Für eine kleine Korrektur gelten andere Positionen als für eine neue Website.
+
+Nennen Sie im Gespräch auch vorhandenes Material und wer die Seite nach dem Start pflegt. So lässt sich der Aufwand genauer eingrenzen.
 
 ## Auch die Verbindung zur Acecore-Hauptwebsite wurde geklärt
 

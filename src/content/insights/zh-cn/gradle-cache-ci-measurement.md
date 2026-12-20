@@ -2,6 +2,7 @@
 title: "分别减少GitHub Actions重复运行和Gradle构建时间"
 description: "重新审视push和PR中重复的CI触发条件，并在同一提交上比较Android的Gradle缓存。整理决策条件和实测结果的局限。"
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "运维"]
@@ -23,6 +24,14 @@ tags: ["GitHub Actions", "Android", "运维"]
 在另一个会议记录系统中，向工作分支push和创建PR都会触发常规CI和Rust parity。我们将push触发范围限定为main，保留PR验证，并允许在创建PR前需要确认时手动运行。生产发布的触发条件没有改变。
 
 内部调查显示，11月有97次push触发的运行对应的PR侧运行也成功，Linux运行器的总运行时间为342分钟。这是用于调查重复运行的执行时间，并非变更后实际节省的时间或费用。在缩小触发范围之前，需要确认如何验证没有PR的变更，以及是否会影响必需检查和发布。可以在[GitHub Actions事件](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)中查看push和pull_request的触发条件。
+
+## 单独统计定时任务
+
+3个站点都保留了文章更新时的搜索同步，只把查漏任务从每15分钟一次改成每小时一次。可在[官网的改动](https://github.com/acecore-systems/acecore-net/pull/372)中比较触发条件。
+
+每日计划次数从4 × 24 × 3 = 288降到1 × 24 × 3 = 72，减少216次。运行时间和费用未必同比例减少。
+
+如果漏掉一次同步，能等到下次核对吗？替换测试页的一句话，分别记录新句可搜到和旧句消失的时间。
 
 ## 作业内的实测结果和条件
 

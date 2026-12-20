@@ -2,6 +2,7 @@
 title: "Discord-Besprechungen verarbeiten: Aufzeichnung, Transkription und Abschluss"
 description: "So planen Sie den Ablauf vom Audioempfang bis zur Transkription sowie Einwilligung, Aufbewahrung und Abschlussprüfung."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Betrieb"]
@@ -29,6 +30,14 @@ Verbindungsaufbau, Audioempfang, Aufteilung, Transkription und Erstellung des Be
 Unser Discord-Bot in Rust teilt das Audio etwa alle 15 Sekunden oder bei Stille auf und begrenzt die Zahl der gleichzeitigen Transkriptionen. Die Anzeige ausstehender Arbeit enthielt zuvor auch bereits beendete Aufträge. Deshalb verfolgt der Bot nun nur laufende Aufträge. Beim Beenden verarbeitet er das bereits empfangene Audio, schließt die Annahme und wartet die laufenden Abschnitte ab.
 
 Im Regressionstest kehrte die Anzahl der verfolgten Aufträge nach 16 aufeinanderfolgenden Abschnitten auf null zurück. Beim Beenden speicherte der Bot zudem den letzten laufenden Abschnitt, bevor er den Vorgang abschloss. Der Test prüfte die Ablaufsteuerung. Speicherverbrauch bei langen Besprechungen und die Audioqualität aller Teilnehmenden stehen noch zur Prüfung aus.
+
+## Die letzten Zeilen von Transkript und Protokoll vergleichen
+
+Bei einer im Dezember 2026 geprüften Sitzung von rund 81 Minuten reichte die Aufzeichnung bis 8 Sekunden vor Schluss. Die Beschlusserkennung stoppte bei Eintrag 774 von 1.490. Verbindungsdauer und letzte Speicherung allein hätten die Lücke verdeckt.
+
+Die Eingabe überschritt das Längenlimit. Wir kürzten Wiederholungen und verknüpften Beschlüsse mit den Aussagen. Beim Rollout stand der Test bis zum letzten Beschluss einer weiteren langen Sitzung noch aus.
+
+Testen Sie ein Gespräch, in dem aus dem anfangs vorgeschlagenen Mittwoch zum Schluss Freitag wird. Das Protokoll soll Freitag nennen und die spätere Aussage belegen.
 
 ## Mit künstlichem Audio testen
 

@@ -2,6 +2,7 @@
 title: "Reduce duplicate GitHub Actions runs and Gradle build times separately"
 description: "Review CI triggers duplicated across pushes and PRs, and compare Android Gradle caching on the same commit. We cover decision criteria and the limits of the measurements."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Operations"]
@@ -23,6 +24,14 @@ If your Android CI repeats the same work on every run, a comparison that include
 In a separate meeting minutes system, both regular CI and Rust parity were triggered by pushes to working branches and by PRs. We restricted push triggers to main, kept PR checks, and enabled manual runs for cases where checks are needed before creating a PR. We did not change the production release triggers.
 
 An internal investigation found 97 push-triggered runs in month 11 whose corresponding PR runs also succeeded, totaling 342 minutes on Linux runners. This is the runtime of the runs examined for duplication, not the time or billing actually saved after the change. Before narrowing the triggers, check how changes without PRs will be validated and whether required checks or releases will be blocked. You can check the conditions for push and pull_request in [GitHub Actions events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows).
+
+## Count scheduled runs separately from updates
+
+Across 3 sites we kept search sync on article changes and moved only the fallback check from every 15 minutes to hourly. Compare the triggers in [this change](https://github.com/acecore-systems/acecore-net/pull/372).
+
+Daily scheduled runs fell from 4 × 24 × 3 = 288 to 1 × 24 × 3 = 72. That removes 216 planned runs. Runtime and costs may fall by different amounts.
+
+Can a missed update wait until the next check? Replace a sentence on a test page and record when the new text becomes searchable and the old text disappears.
 
 ## Measurements and conditions within the job
 

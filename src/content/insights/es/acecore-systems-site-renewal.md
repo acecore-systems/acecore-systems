@@ -87,7 +87,7 @@ faq:
       answer: Puede consultarnos sobre sistemas empresariales, aplicaciones web, paneles de administración, integraciones de datos y servicios externos, y mejoras de sistemas existentes. Actualmente también publicamos información sobre asesoría de TI, adopción de IA, acompañamiento en despliegues y la incorporación de CMS, buscadores y formularios a sitios web.
     - question: ¿Puedo consultar aunque todavía no sepa qué quiero crear?
       answer: Sí. Podemos empezar por ordenar la situación actual, los problemas, los usuarios, las restricciones y las prioridades. También puede consultarnos antes de que los requisitos o el alcance del encargo estén definidos.
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 ---
 
 > Actualización de noviembre de 2026: prepara la configuración actual, el objetivo y las restricciones para compartirlos mediante la [guía](/guide/) o [contacto](/contact/). Es el inicio de una conversación, no una promesa automática de plazo o resultado.
@@ -137,6 +137,12 @@ La [página de servicios](/es/services/) presenta sistemas empresariales, aplica
 La [página de proyectos](/es/works/) muestra iniciativas propias y relacionadas que podemos publicar, explicadas mediante el recorrido del problema a la propuesta y al resultado. También creamos entradas independientes para los [precios orientativos](/es/pricing/) y el [contacto](/es/contact/), de modo que cada persona pueda avanzar según su fase de evaluación.
 
 La página de inicio incluye además entradas basadas en situaciones concretas, como «aumentan la reintroducción manual de datos y otras tareas repetitivas», «el sistema actual ya no se adapta al equipo» o «los datos y las herramientas están separados». Así, aunque no conozca el nombre de una función, puede partir del problema actual para llegar a la información adecuada.
+
+### Cómo encontrar la partida adecuada
+
+En diciembre de 2026 añadimos un cuestionario a la [guía de precios](/pricing/). Indique qué quiere crear y su tamaño. Retocar una página y crear un sitio entero llevan a partidas distintas.
+
+Use esa referencia para consultar. Indique qué materiales tiene y quién actualizará el sitio para concretar el presupuesto.
 
 ## También reorganizamos la relación con el sitio oficial de Acecore
 

@@ -2,7 +2,7 @@
 title: "如何让 Astro 博客支持 9 种语言——翻译、URL 和 hreflang 实现记录"
 description: "以支持 9 种语言的 Astro 博客为例，介绍如何组织翻译文件、为不同语言设计 URL、只将已翻译的文章列入站点地图，并用 hreflang 关联各语言版本。"
 date: 2026-03-25T10:00
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["技术", "Astro", "i18n", "网站"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -66,11 +66,17 @@ faq:
       answer: "发布日语版不要求必须提供翻译。如需添加翻译，只需在对应语言目录中放置同名 Markdown 文件，该语言的文章 URL、sitemap 和 hreflang 就会被纳入生成范围。"
 ---
 
-> 2026年11月17日更新：本文8种语言的更新通过[翻译PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)回收：7种语言使用Batch输出，德语修正了5处日期。新的翻译使用 `gpt-6.1-terra`、`medium` 推理的Responses Batch。参见[翻译流程](/insights/copilot-translation-pipeline/)。
+> 2026年11月17日更新：本文8种语言的更新通过[翻译PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)回收：7种语言使用Batch输出，德语修正了5处日期。当时的新翻译使用 `gpt-6.1-terra`、`medium` 推理的Responses Batch。参见[翻译流程](/insights/copilot-translation-pipeline/)。
 
 这是一份实现记录，面向希望使用 Astro 将日语博客多语言化，并可靠地维护翻译文章 URL、语言切换、sitemap 和 hreflang 的读者。首先选取代表性文章，配齐正文、元信息和语言切换，并确认不会将用户引导至未翻译的页面。请以 [Astro: Internationalization Routing](https://docs.astro.build/en/guides/internationalization/) 为 URL 设计依据，将 UI 翻译与文章翻译分开，逐步扩展。下文的数量和旧 CMS 配置是引入时的实例。
 
 > **2026 年 9 月 26 日补充：**正文中的 Astro 7.1.3、文章数量和 Copilot 翻译是截至 2026 年 7 月的记录。[当前依赖声明](https://github.com/acecore-systems/acecore-net/blob/main/package.json)使用 Astro ^7.3.3 和 Tailwind CSS 4.3.3，翻译工作流程已整理在[更新至 OpenAI Batch 的文章](/insights/copilot-translation-pipeline/)中。在将以下实现示例或数值作为当前配置使用之前，请先确认当前源代码和公开页面。
+
+## 只修改日文时译文怎么办
+
+新文章每有一种译文就添加相应链接。已发布的文章先更新日文，其他语言保留上一版正文和更新日期，直到新译文就绪。
+
+例如日文简介中的数量有变，翻译后要核对正文和 HTML 的 `description`。正文即使正确，搜索结果中的旧数字仍可能让人困惑。可参考[本站修正数字的例子](https://github.com/acecore-systems/acecore-systems/pull/222)。
 
 ## 截至 2026 年 7 月的实现记录
 

@@ -2,6 +2,7 @@
 title: "Prüfen, ob KI Aufzeichnungen widerspricht: Nicht erwähnte Angaben und andere Ereignisse bei der Kanonprüfung unterscheiden"
 description: "Wie lassen sich bei der Prüfung generierter Texte anhand von Aufzeichnungen nicht erwähnte Angaben, Widersprüche und andere Szenen unterscheiden? Ein Überblick über die Bewertung und Grenzen anhand von Alphas festem Set aus 31 Fällen."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["KI", "Überprüfung", "Betrieb"]
@@ -23,6 +24,12 @@ Wenn KI Texte auf Grundlage bestehender Geschichten oder Geschäftsaufzeichnunge
 Steht in einer Aufzeichnung beispielsweise nur „Beim Spaziergang sah ich weiße Wolken“, ist die Farbe der bei diesem Spaziergang gesehenen Blumen nicht erwähnt. Aus dem Fehlen einer Angabe lässt sich nicht schließen, dass keine Blumen gesehen wurden. Steht dagegen ausdrücklich, dass es bei demselben Spaziergang nicht geregnet hat, widerspricht dies dem Kandidaten „Zu diesem Zeitpunkt regnete es“. Dieses fiktive Beispiel veranschaulicht den Unterschied zwischen den Urteilen.
 
 Auch bei ähnlichen Anhaltspunkten könnte es sich um einen Spaziergang an einem anderen Tag handeln. Daher werden die Belege dafür geprüft, dass Gegenstand, Ereignis und Zeitpunkt übereinstimmen. Zudem darf ein Bedingungssatz wie „Wenn es regnet, gehe ich nach Hause“ nicht als Aufzeichnung darüber gelten, dass es tatsächlich geregnet hat. Weist ein Kandidat einer Szene, deren Ausgang zum betreffenden Zeitpunkt ausdrücklich noch offen ist, ein gegenteiliges Ergebnis zu, wird dies getrennt von einem einfachen Widerspruch als Überschreitung des belegten Rahmens behandelt.
+
+## Von welchem Datum aus rechnen wir?
+
+In einem fiktiven Tagebuch von 2023 meint „vor drei Jahren im Sommer“ auch bei einer Übersetzung 2026 den Sommer 2020. Der genaue Tag bleibt offen.
+
+Wir verglichen 157 Beiträge in [Alphas Bildertagebuch](https://asv.acecore.net/de/alpha-diary/) in 9 Sprachen. Trennen Sie Datum, zeitlichen Abstand und offene Fragen. Bleibt der Zeitraum in jeder Sprache erkennbar, ohne spätere Auflösungen vorwegzunehmen?
 
 ## Verbesserungen anhand fester Fälle vergleichen
 

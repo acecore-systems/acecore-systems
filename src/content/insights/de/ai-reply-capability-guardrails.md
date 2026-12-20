@@ -2,7 +2,7 @@
 title: "KI-Antworten dürfen keine unerfüllbaren Versprechen machen"
 description: "Unbegründete KI-Versprechen verhindern: Gespräch, gemessene Teilnahme, Aktualität und Abruffehler, persona-konforme Meldungen, ähnliche Texte und Prüfungen vor dem Senden."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -33,6 +33,12 @@ Auch eine natürlich klingende Informationsantwort darf nicht ohne Beleg verspre
 ## Ähnliche Formulierungen und verschiedene Anfragen nicht verwechseln
 
 Unterscheide einen Beitrag, der Teilnehmende sucht, von der Aussage einer Person, dass sie teilnehmen möchte. Ähnliche Formulierungen machen Produkte, Editionen oder Nutzungsbedingungen nicht gleich; vermische keine Hinweise für unterschiedliche Umgebungen. Prüfe vor dem Versand auch unbegründete Dankesäußerungen und Antworten, die eine Person bereits als angenommen behandeln. Selbst wenn Antworten priorisiert werden, braucht es bei Rate Limits begrenzte Wartezeiten und Schutz vor Duplikaten. Eine Wartezeit oder ausgelassene Antwort darf nicht als erfolgreicher Versand protokolliert werden.
+
+## Die Antwort aus der Anleitung kopieren
+
+Auf Discord baten wir um „`承認`“ als Zustimmung zur Veröffentlichung. Wer die Anführungszeichen mitkopierte, wurde teils erneut gefragt. Jetzt akzeptieren wir auch diese Antwort und melden das Ergebnis zurück.
+
+Testen Sie `承認`, `「承認」` und `承認しません` (ich stimme nicht zu). Eine Teilstringsuche würde die Ablehnung übersehen. Prüfen Sie bei geändertem Text auch bei korrektem Absender und Bezug, welche Fassung vorlag.
 
 ## Alte Entwürfe erneut anhand der aktuellen Bedingungen prüfen
 

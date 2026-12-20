@@ -2,7 +2,7 @@
 title: "Praktische Verbesserungen der Barrierefreiheit für eine Astro-Website"
 description: "Priorisieren Sie Barrierefreiheit in Astro anhand einer konkreten Aufgabe, etwa eines Kontaktformulars."
 date: 2026-03-25T12:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Barrierefreiheit"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -154,6 +154,12 @@ shortcuts: {
 ```
 
 ---
+
+## Wohin springt der Fokus nach der Suche?
+
+Wer die Suche über das Klappmenü öffnet und wieder schließt, landet hier mit dem Tastaturfokus im Menü. Die ursprüngliche Schaltfläche kann dann verborgen sein.
+
+Öffnen Sie Menü und Suche ohne Maus. Schließen Sie die Suche und drücken Sie Tab. Ist der Fokus sichtbar und das nächste Element gut erreichbar? Testen Sie beide Seiten des Umbruchs und Sprachen mit längeren Beschriftungen.
 
 ## Formular-Barrierefreiheit
 

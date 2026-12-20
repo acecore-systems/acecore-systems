@@ -87,7 +87,7 @@ faq:
       answer: Vous pouvez nous consulter pour des systèmes métier, des applications web, des interfaces d’administration, des intégrations de données et de services externes ou l’amélioration de systèmes existants. Nous publions aussi des informations sur le conseil IT, l’adoption de l’IA, l’accompagnement au déploiement et l’ajout d’un CMS, d’une recherche ou de formulaires à un site web.
     - question: Puis-je vous consulter sans avoir encore décidé ce que je souhaite créer ?
       answer: Oui. Nous pouvons commencer par clarifier votre fonctionnement actuel, vos difficultés, vos utilisateurs, vos contraintes et vos priorités. Vous pouvez également nous solliciter avant que les besoins ou le périmètre de la commande soient arrêtés.
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 ---
 
 > Mise à jour de novembre 2026 : préparez configuration actuelle, objectif et contraintes, puis partagez-les via le [guide](/guide/) ou le [contact](/contact/). Cela ouvre une discussion sans garantir automatiquement délai ou résultat.
@@ -137,6 +137,12 @@ La [page Services](/fr/services/) présente les systèmes métier, les applicati
 La [page Réalisations](/fr/works/) présente les projets internes et associés que nous pouvons publier, en suivant le fil du problème, de la proposition et du résultat. Nous avons aussi créé des entrées distinctes pour les [tarifs indicatifs](/fr/pricing/) et le [contact](/fr/contact/), afin que chacun puisse avancer selon son stade de réflexion.
 
 La page d’accueil propose également des entrées par situation, telles que « les ressaisies et les tâches manuelles se multiplient », « le système actuel ne correspond plus au terrain » ou « les données et les outils sont dispersés ». Même sans connaître le nom d’une fonction, il est ainsi possible de partir de la difficulté rencontrée pour accéder à l’information suivante.
+
+### Trouver la bonne ligne du tarif
+
+En décembre 2026, nous avons ajouté un questionnaire au [guide des tarifs](/pricing/). Indiquez le projet et son ampleur. Retoucher une page et créer un site complet renvoient à des postes différents.
+
+Pour préciser le devis, partez de ce poste et indiquez les contenus disponibles et la personne qui assurera les mises à jour.
 
 ## Nous avons aussi clarifié le lien avec le site officiel d’Acecore
 

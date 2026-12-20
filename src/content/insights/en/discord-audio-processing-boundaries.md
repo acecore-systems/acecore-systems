@@ -2,6 +2,7 @@
 title: "Processing Discord Meeting Audio: Recording, Transcription, and Shutdown Checks"
 description: "How to design audio reception and transcription separately from consent, retention, and completion checks at shutdown."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-20T19:00:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Operations"]
@@ -29,6 +30,14 @@ Technically, connection, audio reception, segmentation, transcription, and minut
 Our internal Rust meeting bot splits audio approximately every 15 seconds or at silence and limits the number of concurrent transcription tasks. Keeping completed tasks until shutdown caused them to be included in the displayed count of pending work, so we changed the bot to track only running tasks. At shutdown, it takes in audio already received, closes intake for new audio, and then waits for segments being processed.
 
 In regression testing, we confirmed that the tracked count cleared after 16 segments were processed consecutively, and that shutdown saved the last segment being processed before exiting. This was a control test; it does not demonstrate memory usage over a long production meeting or audio quality for all participants.
+
+## Compare the ends of the transcript and minutes
+
+In a meeting of about 81 minutes reviewed in December 2026, the recording reached the last 8 seconds, but decision extraction stopped at item 774 of 1,490. Connection duration and the last save time alone would miss the gap.
+
+The input exceeded the processor’s length limit. We shortened repetitive details and linked decisions to their source remarks. At rollout, coverage of the final decision in another long meeting remained unverified.
+
+Test a fictional discussion that proposes Wednesday at first and switches to Friday near the end. Check that the minutes say Friday and cite the later remark.
 
 ## Start testing with synthetic audio
 
