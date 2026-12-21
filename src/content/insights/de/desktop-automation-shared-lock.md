@@ -2,9 +2,23 @@
 title: "Automatisierte Aktionen auf Anmeldeseiten sicher trennen: Gleichzeitige Eingaben auf einem gemeinsam genutzten Desktop verhindern"
 description: "So lassen sich der Geltungsbereich der exklusiven Sperre, der Abbruch bei Konflikten und die erneute Prüfung unmittelbar vor dem Absenden gestalten, wenn mehrere Automatisierungen denselben Bildschirm bedienen."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentifizierung", "Automatisierung", "Betrieb"]
+processFigure:
+  title: "Sperren"
+  steps:
+    - title: "Eingabe"
+      description: "owner"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Sperren"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "1 enter"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wenn mehrere Automatisierungen gleichzeitig denselben Desktop bedienen, kann eine davon Eingaben auf einer von der anderen geöffneten Seite vornehmen. Bei Anmeldeseiten ist es daher wichtig, Bildschirmaktionen nur nacheinander zuzulassen und das Ziel unmittelbar vor dem Absenden zu überprüfen. Dies wird anhand eines synthetischen Tests erläutert, der weder vertrauliche Informationen noch echte Verbindungsziele verwendet.
@@ -33,3 +47,35 @@ Ist unklar, ob eine Übermittlung bereits erfolgt ist, wird der Zustand auf der 
 ## Was Sie zuerst ausprobieren können
 
 Erstellen Sie ein fiktives Formular und starten Sie zwei Prozesse gleichzeitig. Prüfen Sie, ob nur einer den Bildschirm bedient und der andere vor der Eingabe stoppt, und ob der nächste Prozess auch nach einer Ausnahme während der Ausführung fortgesetzt werden kann. Ergänzen Sie außerdem einen Fall, in dem sich der Bildschirm währenddessen ändert, und stellen Sie sicher, dass bei einer fehlgeschlagenen erneuten Prüfung nichts abgesendet wird. Prüfdatum: 2026-11-17.
+
+## Sperren — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+let owner;
+function acquire(id) {
+  if (owner === undefined) owner = id;
+  console.log(id, owner === id ? "enter" : "wait");
+}
+function release(id) {
+  if (owner === id) owner = undefined;
+}
+acquire(1);
+acquire(2);
+release(1);
+acquire(2);
+release(1);
+console.log("owner", owner);
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+1 enter
+2 wait
+2 enter
+owner 2
+```
+
+Jeder Antrag erhält eine neue ID. Eine verspätete Freigabe darf den neuen Besitzer nicht verdrängen. Atomar vergleichen und ändern, vor Bedienung erneut prüfen.

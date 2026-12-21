@@ -82,7 +82,8 @@ faq:
       answer: A probabilidade de o servidor de recebimento classificar como spam aumenta. O Gmail em particular é rigoroso, e os casos em que é necessário PASS tanto em SPF quanto DKIM estão aumentando.
     - question: O que acontece com os dados ao cancelar o Zoho Workplace?
       answer: Quando o plano pago expira, há migração para o plano gratuito. O plano gratuito também tem limite de armazenamento, então é recomendável exportar os dados necessários antecipadamente. Se a conta for deletada, todos os dados são perdidos.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **Adicionado em 26 de setembro de 2026:** Preços, passos do painel e valores DNS registram a migração daquela época. Não os copie para outro domínio sem conferir as informações atuais de [KAGOYA MAIL](https://www.kagoya.jp/mail/) e [Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html), o seu contrato e os valores de autenticação do seu domínio.
@@ -259,6 +260,31 @@ Após completar o inventário de dados e confirmar que não há problemas de env
 5. Selecione o motivo e confirme **Migrar para plano gratuito**
 
 Se estiver marcado "downgrade automático ao final do período de faturamento atual", as funcionalidades do plano pago ficam disponíveis até o final do período e depois migram automaticamente para o plano gratuito. Como precaução para possível reversão, recomendamos manter o plano gratuito por um período de observação em vez de deletar imediatamente.
+
+## Pastas de correio — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+Mesmo com totais iguais, falta m2 na caixa de entrada. Confira data e pastas. Verifique mensagens e anexos por amostragem pois os identificadores podem faltar ou se repetir.
 
 ## Conclusão
 

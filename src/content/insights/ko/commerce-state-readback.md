@@ -2,9 +2,23 @@
 title: "전자상거래 연동 상태를 다시 읽어 대조하기: 상품·출하·광고 심사 구분하기"
 description: "스토어 DB, 제조사, Merchant Center의 상태를 각각 확인하고 전송 접수와 공개·출하·광고 게재를 혼동하지 않는 방법을 소개합니다."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["EC", "API", "운영"]
+processFigure:
+  title: "주문 확인"
+  steps:
+    - title: "입력"
+      description: "expected = 3"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "주문 확인"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "3 matched"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 전자상거래에서는 상품 등록, 제조사 주문, 배송, 상품 정보의 외부 전송이 각각 진행됩니다. 한 시스템에서 성공했다는 기록만으로는 다른 시스템의 현재 상태까지 확정할 수 없습니다. 읽기를 통한 대조 방법을 정리합니다.
@@ -37,3 +51,31 @@ tags: ["EC", "API", "운영"]
 ## 결과가 불명확한 쓰기를 반복하지 않기
 
 생성이나 전송에 대한 응답이 유실된 경우, 실패했다고 단정하고 다시 전송하면 중복될 수 있습니다. 먼저 대상 조회와 이력을 통해 상태를 대조하고, 확정할 수 없으면 보류합니다. 출하 대조에서도 개인정보가 포함된 실제 주문이나 추적 정보를 공개 로그에 남기지 않고, 필요한 담당자만 확인합니다. 먼저 가상 주문으로 정상·지연·미조회·불일치의 4가지 사례를 시험해 보세요. 확인일: 2026년 11월 17일.
+
+## 주문 확인 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const expected = 3;
+for (const quantity of [3, 0, null]) {
+  console.log(
+    quantity,
+    quantity == null
+      ? "unknown"
+      : quantity === expected
+        ? "matched"
+        : "reconcile",
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+3 matched
+0 reconcile
+null unknown
+```
+
+0은 수량 불일치이고 조회 실패는 수량을 모르는 상태입니다. 두 경우 모두 재전송 전에 주문 번호와 버전을 확인하세요.

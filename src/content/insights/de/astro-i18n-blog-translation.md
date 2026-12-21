@@ -2,7 +2,7 @@
 title: "So wird ein Astro-Blog in 9 Sprachen verfügbar – Implementierung von Übersetzung, URLs und hreflang"
 description: "Am Beispiel eines Astro-Blogs in 9 Sprachen zeigen wir, wo die Übersetzungsdateien liegen, wie die URLs je Sprache aufgebaut sind und wie nur übersetzte Beiträge in die Sitemap gelangen. hreflang verknüpft die Sprachversionen."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technik", "Astro", "i18n", "Website"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -64,6 +64,7 @@ faq:
       answer: "Für Locales ohne Übersetzungsdatei wird keine Artikel-URL erzeugt. Die japanische Version bleibt unter ihrer ursprünglichen URL veröffentlicht; beim Sprachwechsel gelangt man zur Blogübersicht der gewünschten Locale."
     - question: Müssen neue Artikel ebenfalls übersetzt werden?
       answer: "Für die Veröffentlichung der japanischen Version ist keine Übersetzung erforderlich. Wird eine Übersetzung hinzugefügt, erzeugt eine gleichnamige Markdown-Datei im entsprechenden Sprachverzeichnis die Grundlage für Artikel-URL, Sitemap und hreflang dieser Sprache."
+articleKind: implementation
 ---
 
 > Stand 2026-11-17: [Übersetzungs-PR #189](https://github.com/acecore-systems/acecore-systems/pull/189) enthält die Aktualisierungen für 8 Sprachen. Für 7 Sprachen haben wir die Batch-Ausgabe übernommen. In der deutschen Fassung haben wir 5 Datumsangaben korrigiert. Damals verwendeten wir für neue Übersetzungen Responses Batch mit `gpt-6.1-terra` und `medium`-Reasoning. Siehe die [Übersetzungspipeline](/insights/copilot-translation-pipeline/).
@@ -453,6 +454,31 @@ export const getStaticPaths = () =>
 ```
 
 Auch `<link rel="alternate" type="application/rss+xml">` von `BaseLayout.astro` setzt automatisch die zur Locale passende RSS-URL.
+
+## Sprachverweise — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+Beide Fassungen verweisen auf sich und die jeweils andere. Bei Lücken Gruppen-ID und head prüfen. Unveröffentlichtes fr auslassen.
 
 ## Zusammenfassung
 

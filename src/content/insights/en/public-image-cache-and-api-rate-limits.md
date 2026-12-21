@@ -2,7 +2,7 @@
 title: "Separate Edge Caching for Public Images from API Rate Limits"
 description: "A case where the content API and image requests shared one rate limit during repeated browsing. Covers reuse of public images, validation of successful responses, the WAF and application boundary, and production checks."
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Verify caching and rate limits separately"
   text: "This case confirms the implementation, CI, production delivery through the GitHub integration, and comparison of representative image content and cache state. It does not measure cache hit rates across all data centers or performance gains under high load."
+processFigure:
+  title: "Public image keys"
+  steps:
+    - title: "Input"
+      description: "id + version + width"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Public image keys"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "1 320 true"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 In image-heavy journals and catalogs, changing the date or page triggers requests for both the content API and images. We describe a case where images stopped loading during repeated browsing, without exposing operational URLs, internal routes, or limit values.
@@ -74,3 +87,29 @@ In production, we also fetched the content and several images consecutively and 
 A cache-state display alone does not prove that the correct image was returned. We verify content retrieval, image retrieval, WAF configuration, and the viewing result in the UI separately. This record confirms delivery of representative images; it does not demonstrate continuous browsing for every user and data center or performance gains under high load.
 
 For the division between static and dynamic site behavior, see [the overall Astro and Cloudflare design](/insights/astro-cloudflare-site-architecture/). For delivery optimization of images, CSS, and other assets, see [Astro performance tuning](/insights/astro-performance-tuning/).
+
+## Public image keys — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+Change the key when replacing a shared public image to avoid stale responses. Test private access controls separately.

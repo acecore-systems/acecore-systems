@@ -2,7 +2,7 @@
 title: "Sveltia CMS로 다국어 블로그를 운영하는 방법"
 description: "일본어 정본으로 8개 언어 정적 페이지를 운영하는 방법. OpenAI Batch의 숫자·URL·코드 보호, 전체 검증 후 쓰기, 번역 PR·CI·GitHub 연계 공개를 설명합니다."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -79,6 +79,7 @@ faq:
       answer: "AI 사용 자체가 문제가 아니라, 가치 없는 페이지를 대량으로 공개하는 것이 문제입니다. 용어, 사실, 링크, 자연스러움을 검토해야 합니다."
     - question: 번역 페이지는 중복 콘텐츠인가요?
       answer: "Google 문서에 따르면 본문이 번역되어 있다면 현지화 페이지가 단순 중복으로 취급되는 것은 아닙니다. hreflang으로 관계를 명확히 합니다."
+articleKind: implementation
 ---
 
 > 2026년 11월 17일 업데이트: 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 OpenAI Responses Batch를 사용했습니다. [실제 회수 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서는 7개 언어에 Batch 결과를 사용하고 독일어 날짜 5곳을 원문에 맞게 수정했습니다. 회수, 검증, PR 병합과 공개는 별도로 확인합니다.
@@ -229,6 +230,32 @@ Localize:
 - 번역 제목은 바꿔도 slug는 유지해야 합니다.
 - 내부 링크는 독자의 locale로 이어져야 합니다.
 - AI 번역은 빠르지만 공개 전 리뷰가 필요합니다.
+
+## 번역 링크 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+등장 횟수를 비교하면 순서 변경을 허용하면서 누락과 중복을 찾습니다. 먼저 언어별 URL을 글 ID에 연결하세요.
 
 ## 참고 링크
 

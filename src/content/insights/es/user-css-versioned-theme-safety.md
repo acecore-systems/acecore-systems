@@ -2,7 +2,7 @@
 title: "CSS de usuario y temas públicos seguros: fuente compartida, ámbito de renderizado y versiones fijas"
 description: "CSS compartido para edición visual y manual, renderizado seguro y aplicación inmediata de temas de versión fija. Distingue página y directorio, vista del titular, borrador y publicación."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/user-css-versioned-theme-safety-cover-v1.webp
 tags: ["CSS", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Comprobar la implementación no equivale a una aceptación integral de usuarios"
   text: "Edición CSS/GUI, tienda de versiones fijas, aplicación inmediata, objetivos independientes y vista del titular están integrados y desplegados, con visualización pública comprobada. Las interacciones autenticadas usaron perfiles sintéticos. Consentimiento, aplicación, guardado y publicación reales, y ventas, no están demostrados."
+processFigure:
+  title: "Versiones de tema"
+  steps:
+    - title: "Entrada"
+      description: "releases"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Versiones de tema"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "1 blue"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Actualización de noviembre de 2026: para evitar que los temas generados cambien las dimensiones de cabecera y pie comunes, reglas de presentación confiables conservan sus medidas y permiten decoración como colores. El diseño del perfil se trata aparte y no se reescriben CSS ni instantáneas públicas. Se comprobaron vistas públicas, edición, candidatos y tienda en distintos anchos.
@@ -85,3 +98,27 @@ Cuando un autor retira un tema, deja de aparecer para nuevos descubrimientos y a
 Comprobar selectores externos, peticiones, capacidad, conflictos, reintentos, retirada, suspensión y reversión. Se verificaron despliegue de versiones fijas, CSS/GUI, independencia y vistas, catálogos públicos y tarjetas reales. Las pruebas autenticadas son sintéticas; falta la aceptación real de consentimiento, aplicación, guardado y publicación. Las condiciones no impiden por completo copiar CSS distribuido. Comprobado el 14 de octubre de 2026.
 
 Para la entrada de edición, consulta [la importación de perfiles como borrador](/insights/profile-import-draft-boundaries/); para las operaciones del CMS, consulta [la guía de Sveltia CMS](/insights/cms-selection-and-turnstile/).
+
+## Versiones de tema — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const releases = new Map([
+  [1, "blue"],
+  [2, "green"],
+]);
+for (const pinned of [1, 2, 3]) {
+  console.log(pinned, releases.get(pinned) ?? "default");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+1 blue
+2 green
+3 default
+```
+
+La versión 1 sigue devolviendo blue tras publicar la 2. Evita cambios implícitos. Revisa CSS y bloqueos antes de cargar.

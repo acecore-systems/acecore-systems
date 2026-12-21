@@ -2,7 +2,7 @@
 title: "Eine Astro + Cloudflare Website Schritt für Schritt erweitern"
 description: "Wie wir Astro und Cloudflare Pages mit AI-Kontaktchat, Sveltia CMS, mehrsprachigem Blog, Service-CTA, sicherem Markdown-Rendering und Kommentaren ohne externen Dienst kombiniert haben."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Cloudflare", "Website", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -97,6 +97,7 @@ linkCards:
     title: Blog-Kommentare nur mit Cloudflare
     description: Kommentare ohne externen Dienst, mit Pages Functions, D1 und Turnstile.
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 Unterscheiden Sie vor CMS- oder Sucherweiterungen Redakteure, öffentliche Daten und nutzerabhängige Verarbeitung. Beginnen Sie mit statischen Artikeln und Functions für Eingaben oder externe APIs. Prüfen Sie nur erforderliche Verbindungen in [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/), um den Umfang zu begrenzen.
@@ -220,6 +221,30 @@ Für eine ähnliche Website ist diese Reihenfolge praktikabel:
 4. AI-Chat-Führung und Service-CTAs ergänzen.
 5. Markdown-Links, Formular-Prefill, Origin checks und rate limits absichern.
 6. Kommentare erst dann innerhalb von Cloudflare ergänzen, wenn sie wirklich gebraucht werden.
+
+## Veröffentlichungen — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+Bleiben Entwürfe auffindbar, den Abgleich auf Löschungen prüfen. Vor dem Löschen Umgebung und Vollständigkeit aller Seiten bestätigen.
 
 ## Fazit
 

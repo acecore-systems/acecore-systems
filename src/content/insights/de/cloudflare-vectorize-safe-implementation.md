@@ -2,7 +2,7 @@
 title: "Cloudflare-Vectorize-Implementierungsleitfaden: Öffentliches HTML sicher synchronisieren"
 description: "Ein ausführlicher Leitfaden, um einen Corpus aus öffentlichem HTML zu erstellen, Pagefind verfügbar zu halten und Vectorize sicher zu synchronisieren."
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Cloudflare", "Vectorize", "Workers AI", "Website-Suche"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -115,6 +115,7 @@ faq:
       answer: "Modell, dimensions und metric sind ein gemeinsamer Vertrag zwischen Corpus, Index, API und Synchronisierung. Vektoren mit unterschiedlichen dimensions dürfen nie in einem Index gemischt werden. Da die Index-Konfiguration nach der Erstellung nicht geändert werden kann, müssen vor dem Anlegen die aktuelle offizielle Spezifikation und die tatsächliche Ausgabeform geprüft werden."
     - question: Wann gilt die Einführung als abgeschlossen?
       answer: "Weder ein Merge noch lokale tests reichen aus. In Preview prüfen wir Pagefind und das UI-Fallback; in Production den Abgleich von veröffentlichtem Commit und Corpus, die Index-Synchronisierung, die Mutation-Konvergenz, die verwandte Suche, das rate limit und das Abschaltverfahren, bevor wir den Produktionsbetrieb dokumentieren."
+articleKind: implementation
 ---
 
 > Nachdem das Abrufen des Pages-Suchtexts im öffentlichen Chat fehlschlug, wurde Text aus dem öffentlichen Korpus in bestehenden Vectorize-Metadaten gespeichert; Quellen-, Sprach- und Mengenbegrenzungen bleiben erhalten. Der Umfang umfasst nur öffentliche Inhalte. JSON- und SSE-Antworten sowie Antwortqualität sind getrennt zu prüfen. [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -504,6 +505,38 @@ Pages Preview
 ```
 
 Eine LLM-Antwortgenerierung ist zu Beginn nicht nötig. Zuerst sollte eine Suche entstehen, die „verwandte Seiten sicher zurückgibt“ und bewertbar ist. Auch bei späterer Antwortgenerierung werden abgerufener Originaltext, zitierbare URL und Bedingungen für nicht beantwortbare Fragen als eigener Vertrag entworfen.
+
+## Suchantworten — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+Bei lookup veröffentlichten Text laden, bei empty die Anfrage und bei error den Abruf prüfen. Bei abgebrochener Seitennavigation den alten Index behalten.
 
 ## Zusammenfassung
 

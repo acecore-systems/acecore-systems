@@ -2,9 +2,23 @@
 title: "Restoring video and music editing assets with Git and DVC: Check playback and editing separately"
 description: "Learn how to align Git editing definitions with DVC assets and check hashes, playback, and resaving in the editing application in sequence."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Git", "DVC", "Production"]
+processFigure:
+  title: "Audio assets"
+  steps:
+    - title: "Input"
+      description: "voice.wav"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Audio assets"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "missing [ 'voice.wav' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Even if a finished video or music file plays, broken asset references or missing applications may prevent you from resuming editing. When managing editing definitions in Git and matching large asset versions with DVC, record separately how much of the project you were able to restore.
@@ -38,3 +52,35 @@ In a separate music production test, we restored 7 media files from an independe
 4. Open the project in the editing application, save it under a different name, and reopen it to check the editing state.
 
 Application versions, fonts, plugins, sound libraries, and rights also affect restoration. Even when automated comparisons match, a person must check whether the sound and visuals have the intended quality. First, try the full procedure with a short project using fictional assets, and record the verification date and any storage locations that have not been verified. Verification date: 2026-11-17.
+
+## Audio assets — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "media-test-"));
+try {
+  const files = ["mix.wav", "voice.wav"];
+  for (const name of files) {
+    writeFileSync(join(dir, name), "fixture");
+    console.log(
+      "missing",
+      files.filter((f) => !existsSync(join(dir, f))),
+    );
+  }
+} finally {
+  rmSync(dir, { recursive: true });
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+missing [ 'voice.wav' ]
+missing []
+```
+
+Restoring the mix still leaves the voice file missing. Compare editor paths with DVC output, then test playback and plugins separately.

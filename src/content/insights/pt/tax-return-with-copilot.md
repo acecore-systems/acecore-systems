@@ -51,7 +51,7 @@ faq:
       answer: O maior pré-requisito é acumular dados de lançamentos contábeis no dia a dia usando contabilidade em nuvem como o MoneyForward. O Copilot é responsável por organizar e verificar os dados acumulados, então sem dados ele não funciona.
     - question: Como as inconsistências nos lançamentos foram detectadas?
       answer: O Copilot confrontou o guia de políticas (regras de contas contábeis) com o livro-razão e detectou mecanicamente os lançamentos que não estavam de acordo com as regras. Foram encontradas 8 inconsistências em 837 lançamentos, que foram corrigidas.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
 > **Adicionado em 26 de setembro de 2026:** Este texto registra uma declaração pessoal realizada em março de 2026. A classificação e o preenchimento por IA não garantem a correção fiscal. A pessoa declarante deve conferir comprovantes, declaração e resultado do envio e verificar as regras do ano aplicável na [Agência Tributária do Japão](https://www.nta.go.jp/taxes/shiraberu/shinkoku/kakutei.htm).
@@ -87,7 +87,7 @@ Graças a essa integração, no momento do fechamento havia **837 lançamentos**
 
 - **[VS Code](https://code.visualstudio.com/)** — Editor, navegador, terminal e chat. Tudo se resolve aqui
 - **[GitHub Copilot](https://github.com/features/copilot) Agent Mode ([Claude Opus 4.6](https://www.anthropic.com/claude))** — O modelo principal desta vez. Combina autonomamente edição de arquivos (leitura e escrita de Markdown), execução de comandos no terminal e operação web via Simple Browser
-- **[Simple Browser](https://code.visualstudio.com/docs/editor/simple-browser) (navegador integrado do VS Code)** — Através de ferramentas [MCP (Model Context Protocol)](https://modelcontextprotocol.io/), o Copilot lê o DOM, clica em botões e links com `click_element`, preenche formulários com `type_in_page` e obtém o texto completo da página com `read_page`. São os "olhos e mãos" do Copilot
+- **Navegação** — Neste caso as ferramentas [MCP](https://modelcontextprotocol.io/) permitiram ler páginas, clicar e preencher formulários. As ações dependem da conexão e das permissões.
 
 ### Serviços web
 

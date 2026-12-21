@@ -2,10 +2,23 @@
 title: "Prüfen, ob KI Aufzeichnungen widerspricht: Nicht erwähnte Angaben und andere Ereignisse bei der Kanonprüfung unterscheiden"
 description: "Wie lassen sich bei der Prüfung generierter Texte anhand von Aufzeichnungen nicht erwähnte Angaben, Widersprüche und andere Szenen unterscheiden? Ein Überblick über die Bewertung und Grenzen anhand von Alphas festem Set aus 31 Fällen."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["KI", "Überprüfung", "Betrieb"]
+processFigure:
+  title: "Teilnehmerzahlen"
+  steps:
+    - title: "Eingabe"
+      description: "diary"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Teilnehmerzahlen"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "guests match"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wenn KI Texte auf Grundlage bestehender Geschichten oder Geschäftsaufzeichnungen erstellt, könnten auch neue Formulierungen abgelehnt werden, falls alle nicht dokumentierten Inhalte als Widerspruch gelten. Umgekehrt sollen Texte, die ausdrücklich dokumentierten Angaben zum selben Ereignis widersprechen, nicht übersehen werden. Am Beispiel der Prüfung von Kandidaten für Alphas Kanon betrachten wir die Urteilsgrundlagen und den Umfang der Bewertung.
@@ -38,3 +51,38 @@ Laut dem internen Änderungsprotokoll zur Prüfung wurden die bisherigen 29 fest
 Bei gleichbleibenden Erwartungen und Eingaben werden die alte und die neue Version verglichen. Fehlgeschlagene Beispiele werden hinzugefügt, um Regressionen zu erkennen. Wichtig ist dabei, dass ein Mensch Fälle mit unzureichender Beleglage prüfen kann, wenn sich Zitate aus den Aufzeichnungen nicht mit der Aussage des Kandidaten verknüpfen lassen. Für die Erstellung von KI-Evaluierungssets sind auch die [Best Practices für Evaluierungen von OpenAI](https://platform.openai.com/docs/guides/evaluation-best-practices) hilfreich.
 
 Stellen Sie zunächst einige tatsächlich veröffentlichbare Aufzeichnungen und fiktive Kontrollfälle zusammen. Lassen Sie dann Menschen die erwarteten Urteile „dieselbe Szene“, „andere Szene“, „nicht erwähnt“ und „ausdrücklicher Widerspruch“ festhalten. Prüfdatum: 2026-11-17.
+
+## Teilnehmerzahlen — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const diary = new Map([
+  ["weather", "rain"],
+  ["guests", 0],
+]);
+for (const [key, value] of [
+  ["guests", 0],
+  ["weather", "sun"],
+  ["food", "rice"],
+]) {
+  console.log(
+    key,
+    !diary.has(key)
+      ? "unknown"
+      : diary.get(key) === value
+        ? "match"
+        : "conflict",
+  );
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+guests match
+weather conflict
+food unknown
+```
+
+Null ist eine Angabe. Vor dem Vergleich sicherstellen, dass Ereignis, Ort und Datum übereinstimmen.

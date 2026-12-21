@@ -2,7 +2,7 @@
 title: "Importar datos del perfil como borrador: comparar, elegir y publicar con criterio"
 description: "Obtención de candidatos desde URL de perfiles públicos, medios limitados, conservación tras fallos y guardado y publicación por el titular."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Implementación verificada; falta la aceptación en una cuenta real"
   text: "La importación limitada de URL públicas, imágenes y audio está implementada y desplegada. Se comprobaron datos sintéticos y algunos medios públicos. La aceptación real de derechos, guardado y publicación sigue pendiente. El acceso oficial está fuera del alcance y no se eluden restricciones."
+processFigure:
+  title: "Borradores"
+  steps:
+    - title: "Entrada"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Borradores"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Al trasladar un perfil existente a otro editor, compara los valores actuales con los candidatos importados antes de sustituir nada. Este caso anonimizado explica los límites entre importar datos y publicar un perfil.
@@ -94,3 +107,35 @@ Los formularios relacionados también eliminan el campo de título innecesario e
 Se verificaron implementación, CI y despliegue de URL limitadas, GIF, imágenes y audio, así como edición y deshacer con datos sintéticos y algunos archivos públicos. El perfil de origen de POTOFU sigue devolviendo 429: descargar su CDN no demuestra obtener el perfil. Falta la aceptación con un titular real desde derechos hasta guardado y publicación. Comprobado el 14 de octubre de 2026.
 
 Para conocer los límites del CSS publicado, consulta [CSS de usuario seguro y temas públicos versionados](/insights/user-css-versioned-theme-safety/). Para los límites del inicio de sesión, consulta [Ciclo de vida de sesiones entre servicios](/insights/multi-service-session-lifecycle/).
+
+## Borradores — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+Omite campos vacíos o idénticos. Exige borrado explícito y verifica la versión antes de guardar.

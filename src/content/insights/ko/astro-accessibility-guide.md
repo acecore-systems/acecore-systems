@@ -2,7 +2,7 @@
 title: "Astro 사이트 접근성 개선 실전 가이드"
 description: "Astro 접근성 개선은 문의 폼처럼 이용자가 완료하려는 작업부터 시작하면 우선순위를 정하기 쉽습니다."
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Astro", "접근성"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: '아닙니다. HTML 시맨틱이 올바르면 aria는 필요 없습니다. aria 속성은 "HTML만으로는 전달할 수 없는 정보"를 보충하기 위한 것입니다. 과도하게 사용하면 스크린 리더 출력이 지나치게 장황해질 수 있습니다.'
     - question: PageSpeed 접근성 점수 100이면 WCAG 준수인가요?
       answer: "100점이라도 완전한 WCAG 준수를 보장하지는 않습니다. Lighthouse의 체크 항목은 제한적이며, 일부 기준은 수동으로만 확인할 수 있습니다 (논리적 읽기 순서, 적절한 alt 텍스트 등). 자동 테스트와 수동 테스트가 모두 필요합니다."
+articleKind: implementation
 ---
 
 Astro 접근성 개선은 문의 폼처럼 이용자가 완료하려는 작업부터 시작하면 우선순위를 정하기 쉽습니다. 키보드로 입력, 오류 수정, 완료까지 진행하고 레이블과 알림을 [W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/)에 맞춰 확인하세요. 자동 검사 점수와 작업 완료 여부는 따로 검증합니다.
@@ -263,6 +264,27 @@ CSS `list-style: none`이 적용되면 Safari의 스크린 리더(VoiceOver)가 
 클립보드 복사가 성공하면 `aria-label`을 "복사됨"으로 동적으로 업데이트하여 상태 변경을 스크린 리더에 알립니다.
 
 ---
+
+## 폼 레이블 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+레이블마다 대상이 하나여야 합니다. for와 id를 함께 수정한 뒤 클릭과 화면 낭독기로 확인하세요.
 
 ## 정리
 

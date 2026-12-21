@@ -2,7 +2,7 @@
 title: "Praktische Techniken zur Verbesserung von PageSpeed auf einer Astro-Website"
 description: "Ermitteln Sie für Astro-PageSpeed zuerst das LCP-Element und die Ladephasen der langsamen Seite."
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Leistung"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "Die Leistung von Cloudflare Images hängt von Quelle, Transformation und Cache-Zustand ab. Erste Transformationen und Cache-Misses laden das Quellbild; messen Sie daher den LCP-Kandidaten unter gleichen Bedingungen und erwägen Sie responsive preload nur bei Bedarf."
     - question: Beeinflusst die AdSense-Ladesteuerung die Einnahmen?
       answer: "Die Auswirkung hängt von Anzeigenposition und Besucherverhalten ab. Sichtbarkeit, Anzeigenanfragen und Einnahmen sollten vor und nach der Änderung verglichen und getrennt von den Leistungswerten bewertet werden."
+articleKind: implementation
 ---
 
 Ermitteln Sie für Astro-PageSpeed zuerst das LCP-Element und die Ladephasen der langsamen Seite. Bearbeiten Sie dann die größte Verzögerung bei Bildern, CSS oder Schriften. Vergleichen Sie mit [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) unter gleichen Bedingungen, um passende Maßnahmen statt kompletter Konfigurationskopien zu wählen.
@@ -273,6 +274,32 @@ Der folgende Block dokumentiert die aktuellen Einstellungen in der Cloudflare-Pa
 8. **Sind Cache-Header konfiguriert?**: Immutable-Cache auf gehashte Assets beschränken
 
 ---
+
+## Bildübertragung — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+Je drei Werte bei gleicher URL, Breite und gleichem Cachezustand messen. Bei negativen Einsparungen die Bildauswahl prüfen.
 
 ## Zusammenfassung
 

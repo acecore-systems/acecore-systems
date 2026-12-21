@@ -2,9 +2,23 @@
 title: "Integrationsstatus im Onlinehandel zurücklesen und abgleichen: Produkte, Versand und Anzeigenprüfung trennen"
 description: "So prüfen Sie den Status der Store-Datenbank, des Herstellers und des Merchant Center getrennt und verwechseln die Annahme einer Übermittlung nicht mit Veröffentlichung, Versand oder Anzeigenschaltung."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["E-Commerce", "API", "Betrieb"]
+processFigure:
+  title: "Bestellabgleich"
+  steps:
+    - title: "Eingabe"
+      description: "expected = 3"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Bestellabgleich"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "3 matched"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Im Onlinehandel laufen Produktregistrierung, Bestellungen beim Hersteller, Versand und die externe Übermittlung von Produktinformationen getrennt voneinander ab. Ein protokollierter Erfolg in einem System reicht nicht aus, um den aktuellen Status in anderen Systemen zu bestimmen. Dieser Artikel erläutert den Abgleich durch Auslesen der jeweiligen Zustände.
@@ -37,3 +51,31 @@ Die Annahme garantiert weder eine Übereinstimmung nach der Verarbeitung noch di
 ## Schreibvorgänge mit unbekanntem Ergebnis nicht wiederholen
 
 Geht die Antwort auf eine Erstellung oder Übermittlung verloren, kann eine erneute Übermittlung zu Duplikaten führen, wenn man vorschnell von einem Fehler ausgeht. Gleichen Sie zunächst den Status durch Auslesen des Objekts und anhand des Verlaufs ab. Lässt sich das Ergebnis nicht eindeutig bestimmen, stellen Sie den Vorgang zurück. Auch beim Versandabgleich dürfen echte Bestellungen oder Trackinginformationen mit personenbezogenen Daten nicht in öffentlichen Protokollen erscheinen; nur die zuständigen Personen sollten sie einsehen. Testen Sie zunächst mit fiktiven Bestellungen die 4 Fälle normaler Ablauf, Verzögerung, fehlender Abruf und Abweichung. Geprüft am: 2026-11-17.
+
+## Bestellabgleich — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const expected = 3;
+for (const quantity of [3, 0, null]) {
+  console.log(
+    quantity,
+    quantity == null
+      ? "unknown"
+      : quantity === expected
+        ? "matched"
+        : "reconcile",
+  );
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+3 matched
+0 reconcile
+null unknown
+```
+
+Null ist eine abweichende Menge. Bei Lesefehlern bleibt sie unbekannt. In beiden Fällen vor erneutem Senden Nummer und Version prüfen.

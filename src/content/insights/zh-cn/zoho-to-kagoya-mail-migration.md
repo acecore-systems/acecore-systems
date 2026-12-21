@@ -82,7 +82,8 @@ faq:
       answer: 收件方邮件服务器将邮件判定为垃圾邮件的概率会增加。特别是 Gmail 越来越严格，越来越多的情况要求 SPF 和 DKIM 都 PASS。
     - question: 取消 Zoho Workplace 后数据会怎样？
       answer: 付费计划到期后会降级为免费计划。免费计划也有存储限制，因此应提前导出必要的数据。如果删除账号本身，所有数据将丢失。
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **2026年9月26日补充：** 下方价格、控制台步骤和DNS值是迁移当时的记录。不要直接复制到其他域名；请核对[KAGOYA MAIL](https://www.kagoya.jp/mail/)和[Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html)的现行说明、自己的合同及域名显示的认证值。
@@ -259,6 +260,31 @@ Zoho Workplace 除邮件外还捆绑了 WorkDrive、Cliq、Calendar、Contacts �
 5. 选择原因后确认**变更为免费计划**
 
 如果勾选了"在当前计费周期结束时自动降级"，则在当前周期结束前仍可使用付费计划功能，之后自动转为免费计划。为应对万一的回退需求，建议不要立即删除，而是在免费计划下设置一个观察期。
+
+## 邮件文件夹 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+总数相同也可能缺少收件箱中的 m2。检查迁移时间和文件夹映射。编号可能缺失或重复，还需抽查正文及附件。
 
 ## 总结
 

@@ -2,10 +2,23 @@
 title: "Réduire séparément les exécutions GitHub Actions en double et la durée des builds Gradle"
 description: "Revoir les conditions de déclenchement de la CI en double sur les push et les PR, et comparer le cache Gradle Android sur un même commit. Critères de décision et limites des mesures."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Exploitation"]
+processFigure:
+  title: "Coût du cache"
+  steps:
+    - title: "Entrée"
+      description: "cold = 120"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Coût du cache"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "saved 40"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Si la CI Android répète les mêmes opérations à chaque exécution, une comparaison incluant le temps de restauration du cache aide à décider de son adoption. À partir d’un test effectué sur le même commit dans le job Android de DaysChat, nous présentons comment vérifier la rapidité et la reproductibilité.
@@ -51,3 +64,28 @@ Le [cache de build Gradle](https://docs.gradle.org/current/userguide/build_cache
 Limitez les acteurs autorisés à sauvegarder le cache et configurez le système pour que les modifications non fiables ne puissent pas mettre à jour le cache partagé. Le [cache des dépendances GitHub Actions](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching) est soumis à des restrictions d’accès et à des précautions d’utilisation. Ne stockez pas de secrets dans le cache et observez ensemble sa taille, les temps de sauvegarde et de restauration, ainsi que la durée totale du job.
 
 Commencez par limiter le test à 1 job et consignez les artefacts et les temps de la première exécution et de la réexécution du même commit. Même si un gain de temps est visible, vérifiez séparément que le build fonctionne normalement avec d’autres modifications ou en l’absence de cache. Date de vérification : 2026-11-17.
+
+## Coût du cache — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+Pour une compilation de 70 secondes, restaurer en plus de 50 secondes annule le gain. Incluez la sauvegarde et comparez à conditions égales.

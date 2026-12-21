@@ -2,7 +2,7 @@
 title: "提升Astro网站PageSpeed的实用技巧"
 description: "改善Astro的PageSpeed时，先找出慢页面的LCP元素与加载耗时构成，再处理图片、CSS或字体中占主导的等待时间。"
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Astro", "性能"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "Cloudflare Images的性能取决于源图、转换和缓存状态。首次转换或缓存未命中仍会抓取源图，因此应在相同条件下测量LCP候选，仅在需要时使用responsive preload。"
     - question: AdSense加载控制会影响收入吗？
       answer: "影响会随广告位置和访问行为而变化。请比较更改前后的可见率、广告请求和收入，并与性能指标分开评估。"
+articleKind: implementation
 ---
 
 改善Astro的PageSpeed时，先找出慢页面的LCP元素与加载耗时构成，再处理图片、CSS或字体中占主导的等待时间。参考[web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)保持前后测量条件一致，选择适合自己网站的措施，而非复制全部配置。
@@ -273,6 +274,32 @@ Google Analytics 4会在 `pointerdown`、`keydown`、`touchstart` 或 `scroll` �
 8. **缓存头部是否已设置**：仅对带哈希的资源使用immutable
 
 ---
+
+## 图片传输量 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+固定 URL、视口宽度和缓存状态，每组测三次。节省量为负时检查图片选择逻辑。
 
 ## 总结
 

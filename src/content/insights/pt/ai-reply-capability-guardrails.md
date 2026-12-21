@@ -2,7 +2,7 @@
 title: "Impeça que respostas de IA façam promessas que não podem cumprir"
 description: "Evitar promessas de ações que a IA não executa: contexto, presença medida, frescor e falhas, anúncios com personalidade, supressão de textos similares e barreiras de envio."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Caso generalizado; nenhuma conversa específica é publicada"
   text: "O caso cobre alterações de política e classificação, verificações antes do envio, testes, entrega e observação operacional limitada. Não inclui publicações nem contas de outras pessoas e não demonstra que toda formulação de promessa incorreta pode ser evitada."
+processFigure:
+  title: "Comprovantes"
+  steps:
+    - title: "Entrada"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Comprovantes"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Atualização de novembro de 2026: o pedido explícito do autor e a aprovação do texto proposto são etapas distintas. Confira estado e duplicações antes do envio; se o resultado for incerto, concilie sem reenviar automaticamente. Aprovação não prova publicação.
@@ -85,3 +98,28 @@ Texto aprovado não basta. Confira conta, sessão, restrições, exclusão mútu
 A classificação e as verificações antes do envio foram revisadas, testes de regressão foram executados, rascunhos gerados foram analisados e houve observação operacional limitada após a entrega. Isso não demonstra segurança para todas as conversas, paráfrases ou mudanças de modelo. O envio externo também exige autorização e aprovação operacionais, além das verificações de conteúdo. A condição de interrupção de recuperação descrita acima foi revisada no código e em um PR; seu funcionamento em produção continua sem verificação.
 
 Para os limites da entrada de busca, consulte [Sincronização segura de HTML público com Vectorize](/pt/insights/cloudflare-vectorize-safe-implementation/); para a renderização, consulte [Renderização segura de links Markdown em respostas de chat com IA](/pt/insights/ai-chat-markdown-link-safety/).
+
+## Comprovantes — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+Obtenha o recibo do serviço executor. Sem permissão, mantenha a ação bloqueada. review exige análise humana antes do envio.

@@ -2,7 +2,7 @@
 title: "安全处理用户 CSS 与公开主题：共享正本、限定渲染和版本固定"
 description: "说明GUI与手写CSS的共同正本、安全渲染和固定版商店主题的即时应用，以及页面与目录卡片独立、本人预览、草稿保存与发布操作。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/user-css-versioned-theme-safety-cover-v1.webp
 tags: ["CSS", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "实现检查不等于真实用户的端到端验收"
   text: "CSS/GUI编辑、固定版商店、即时应用、页面与卡片独立及本人预览已集成、部署，并检查公开显示。认证操作使用合成资料测试；本人同意、应用、编辑保存、发布的完整验收及付费销售尚未实证。"
+processFigure:
+  title: "主题版本"
+  steps:
+    - title: "输入"
+      description: "releases"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "主题版本"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "1 blue"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026年11月更新：为防止生成主题改变站点共用页眉页脚尺寸，可信渲染规则保留共用尺寸，同时允许颜色等装饰。个人资料正文布局单独处理，不改写已保存CSS或公开快照。已在不同屏宽检查公开、编辑、生成候选和商店预览。
@@ -85,3 +98,27 @@ CSS/GUI编辑与本人预览扩展已集成，并确认CI和生产部署。认�
 检查越界选择器、外部请求、容量、保存冲突、重试、下架、停用及回退。固定版、CSS/GUI编辑、用途独立和本人预览已生产部署，并检查公开目录与实际列表卡片。认证测试使用合成资料，本人同意、应用、保存、发布仍未验收。使用条件不能保证完全防止复制已分发CSS。确认日期：2026年10月14日。
 
 关于编辑输入侧，请参阅[个人资料信息的草稿导入](/insights/profile-import-draft-boundaries/)；关于 CMS 运维，请参阅[Sveltia CMS 指南](/insights/cms-selection-and-turnstile/)。
+
+## 主题版本 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const releases = new Map([
+  [1, "blue"],
+  [2, "green"],
+]);
+for (const pinned of [1, 2, 3]) {
+  console.log(pinned, releases.get(pinned) ?? "default");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+1 blue
+2 green
+3 default
+```
+
+发布版本 2 后，版本 1 仍应返回 blue。避免自动切到最新版。加载前检查 CSS 和停用状态。

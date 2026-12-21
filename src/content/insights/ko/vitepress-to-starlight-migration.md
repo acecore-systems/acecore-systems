@@ -45,7 +45,8 @@ faq:
       answer: "jsdelivr에서 Mermaid를 로드하여 대상 요소에 도표 정의를 전달했습니다. Mermaid npm 의존성을 제거할 수 있지만 CDN 가용성과 버전 호환성은 별도 확인이 필요합니다."
     - question: 마이그레이션에 얼마나 걸리나요?
       answer: 주요 작업은 디렉토리 구조 변환(docs/ → src/content/docs/)과 프론트매터 조정입니다. 콘텐츠 자체가 Markdown이므로 그대로 재사용할 수 있어 비교적 빠르게 완료됩니다.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 VitePress 문서 사이트를 Astro + Starlight로 마이그레이션하는 과정을 소개합니다. 메인 사이트가 Astro라면 Starlight로 문서를 통합하면 운용이 간소화됩니다. Mermaid 다이어그램의 CDN 이전도 함께 다룹니다.
@@ -128,6 +129,29 @@ export default defineConfig({
 
 VitePress 환경에서는 커스텀 스타일링에 UnoCSS를 사용했지만, Starlight는 충분한 내장 기본 스타일을 갖추고 있습니다. `uno.config.ts`와 관련 패키지를 제거하여 의존성을 슬림화했습니다.
 
+## 기존 북마크 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const output = new Set(["/guide/", "/intro/"]);
+const redirects = new Map([["/start", "/intro/"]]);
+for (const old of ["/guide/", "/start", "/faq"]) {
+  const path = redirects.get(old) ?? old;
+  console.log(old, output.has(path) ? path : "missing");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+/guide/ /guide/
+/start /intro/
+/faq missing
+```
+
+faq의 본문과 이동 규칙을 확인합니다. 목록을 다시 만들고 도표와 링크가 있는 페이지를 두 URL로 연 뒤 그림 없이도 읽히는지 확인하세요. 플러그인에 따라 기간이 달라집니다.
+
 ## Mermaid 다이어그램 CDN 이전
 
 문서에서는 `vitepress-plugin-mermaid`를 사용했습니다. 의존성 관리를 통일하려 이번 Starlight 이전에서는 CDN 로드를 선택했습니다. [공식 플러그인 목록](https://starlight.astro.build/resources/plugins/)에서 확장도 확인할 수 있으며 CDN만 가능한 것은 아닙니다.
@@ -182,7 +206,3 @@ graph TD
 | 배포       | Cloudflare Pages         | Cloudflare Pages (변경 없음) |
 
 프레임워크 통합으로 `astro.config.mjs` 설정 패턴과 배포 설정을 여러 프로젝트에서 공유할 수 있게 되었습니다.
-
-## 결론
-
-프레임워크 통합은 "긴급"하지 않을 수 있지만, 운용 기간이 길어질수록 효과가 커집니다. VitePress에서 Starlight로의 마이그레이션 자체는 몇 시간이면 완료할 수 있으며, Mermaid의 CDN 방식은 오히려 플러그인 관리에서의 해방입니다. 여러 프로젝트를 운용하고 있다면 기술 스택 통합을 검토해 보세요.

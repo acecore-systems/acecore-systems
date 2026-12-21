@@ -7,7 +7,20 @@ date: 2026-03-15T00:00
 author: gui
 tags: ["Technology", "Cloudflare", "Security"]
 image: "/images/insights/covers/cloudflare-pages-security-cover-v2.webp"
-lastUpdated: "2026-10-20T09:59:18Z"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+processFigure:
+  title: "Response headers"
+  steps:
+    - title: "Input"
+      description: "Headers"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Response headers"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "default-src 'self'"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 If CSP or cache settings on Cloudflare Pages do not appear to take effect, first check whether the response is for a static asset or a Pages Function. This article explains where `_headers` and a Function's `Response` apply, where to find the current configuration, and what to verify after deployment. Check the headers of error responses as well as successful responses to help identify missing configuration after adding an API.
@@ -50,3 +63,26 @@ Check the [Pages Functions code](https://github.com/acecore-systems/acecore-net/
 The corporate site publishes `main` through GitHub-connected Cloudflare Pages. The [current Node version](https://github.com/acecore-systems/acecore-net/blob/main/.node-version) is recorded in `.node-version`, the build steps are in `package.json`, and CI checks the build with `npm run build`. The March 2026 table stating “Node.js 22 / npx astro build” is not the current publishing procedure.
 
 When checking a deployment, review the PR preview, the `main` build, the Pages production deployment, and the headers and body at the public URL separately. [Cloudflare Pages' Headers documentation](https://developers.cloudflare.com/pages/configuration/headers/) describes the `_headers` configuration.
+
+## Response headers — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+for (const raw of [
+  { "Content-Security-Policy": "default-src 'self'" },
+  { "Content-Security-Policy-Report-Only": "default-src 'self'" },
+]) {
+  const headers = new Headers(raw);
+  console.log(headers.get("content-security-policy") ?? "missing");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+default-src 'self'
+missing
+```
+
+A report-only header still yields missing. Check which route served the response. Presence alone cannot prove policy effectiveness.

@@ -2,7 +2,7 @@
 title: "Anmeldefristen über Dienste hinweg abstimmen: Erneuerung und erneute Authentifizierung"
 description: "Allgemeiner Entwurf konsistenter Anmeldefristen mit getrennten Regeln für Anmeldung, Server, Cookies und Identitätsanbieter."
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Verallgemeinerter interner Fall"
   text: "Grundlage sind Richtlinienänderungen und Produktivbereitstellungen. Konkrete Fristen und interne Einstellungen bleiben unveröffentlicht; langfristiges Verhalten aller Nutzer und umfassende Sicherheit sind nicht belegt."
+processFigure:
+  title: "Sitzungsende"
+  steps:
+    - title: "Eingabe"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Sitzungsende"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Aktualisierung November 2026: Eine normale Anmeldung kann gültige Identitätssitzung und Zustimmung wiederverwenden. Ein neu ausgestelltes Token ist keine neue Authentifizierung: Nach Prüfung von Signatur und weiteren Claims sind ursprüngliches `auth_time` und Ablauf zu prüfen. Aufrufe oder Tokenneuausstellung verlängern die ursprüngliche Frist nicht; zusätzliche Authentifizierung für sensible Aktionen wird getrennt gestaltet.
@@ -88,3 +101,29 @@ Derselbe Vertrag wird bei Anmeldung und Registrierung, beim Hinzufügen und Entf
 Die Aktivierung eines zweiten Faktors, die Anmeldung bei der Identitätsplattform, das Passieren des Zugriffstors und ein geschützter Schreibvorgang in der Anwendung werden ebenfalls getrennt geprüft. Ein begrenzter Schreibtest ersetzt weder die Prüfung aller regulären OIDC-Abläufe noch den Nachweis, dass ein deaktiviertes Konto abgewiesen wird. Registrierung, Ersteinrichtung, Änderungsansichten und API greifen auf dieselben Eingaberegeln zurück; die Tests prüfen gemeinsam, welche Grenzwerte abgewiesen und welche zugelassen werden. Eine bestimmte Zeichenlänge wird nicht als allgemeiner Standard dargestellt.
 
 Auch Anmelde- und Registrierungshinweise auf den Bildschirmen und im Callback werden getrennt behandelt. Eine Anzeige oder eine Zustandsprüfung belegt nicht die tatsächliche Einrichtung eines externen Kontos oder die Zustimmung. Beim Entfernen eines Anbieters werden Schaltfläche, Callback, Konfiguration, Hinweise und Tests gemeinsam überprüft; anschließend wird nach verbleibenden Zugangswegen gesucht.
+
+## Sitzungsende — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+Aktivität in Minute 55 verschiebt die Grenze bei 60 nicht. Einheit und Gleichheitsfall prüfen.

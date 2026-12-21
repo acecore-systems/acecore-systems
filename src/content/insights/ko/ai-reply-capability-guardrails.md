@@ -2,7 +2,7 @@
 title: "AI 답변이 지킬 수 없는 약속을 하지 않게 하기"
 description: "AI가 실행 불가능한 행동을 약속하지 않는 답변 설계. 대화·실측 인원·신선도·수집 실패, 인격 기반 공지·유사문 억제·전송 전 게이트를 설명합니다."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "특정 대화를 공개하지 않는 일반화된 사례"
   text: "정책과 분류의 변경, 전송 전 검사, 테스트, 배포, 제한적인 운영 확인을 다룹니다. 다른 사람의 게시물이나 계정은 포함하지 않으며, 모든 표현에서 잘못된 약속을 방지할 수 있음을 입증하지 않습니다."
+processFigure:
+  title: "작업 접수증"
+  steps:
+    - title: "입력"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "작업 접수증"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026년 11월 업데이트: 원 작성자의 명시적 요청과 제안 문안 승인은 별도 단계입니다. 발송 전 상태와 중복을 확인하고 결과가 불확실하면 자동 재전송하지 말고 대조합니다. 승인과 실제 게시 성공도 다릅니다.
@@ -85,3 +98,28 @@ Discord에서 게시에 동의하면 ‘`承認`’이라고 답해 달라고 �
 분류와 전송 전 검사를 수정하고 회귀 테스트를 실행했으며 생성된 초안을 검토하고 배포 후 제한적으로 운영을 관찰했습니다. 모든 대화, 바꿔 쓴 표현, 모델 변경에서 안전하다는 뜻은 아닙니다. 외부 전송에는 콘텐츠 검사 외에도 운영 권한과 승인이 필요합니다. 위에서 설명한 검색 중지 조건은 코드와 PR에서 검토했으며, 프로덕션 운영 여부는 아직 검증되지 않았습니다.
 
 검색 입력 경계는 [공개 HTML을 Vectorize와 안전하게 동기화하기](/ko/insights/cloudflare-vectorize-safe-implementation/), 표시 경계는 [AI 채팅 답변의 Markdown 링크를 안전하게 렌더링하기](/ko/insights/ai-chat-markdown-link-safety/)를 참고하세요.
+
+## 작업 접수증 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+실행 서비스에서 접수 번호를 받습니다. 번호가 있어도 권한 밖의 작업은 보류합니다. review 단계에서는 전송 전에 사람이 확인해야 합니다.

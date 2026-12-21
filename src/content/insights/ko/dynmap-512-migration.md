@@ -2,7 +2,7 @@
 title: "Dynmap 512px 타일 이전: 공개 검증과 R2 이전 이미지 정리"
 description: "512px 타일 이전에서 렌더링 범위, 일반·줌 이미지, R2 저장 경로를 검증하는 방법을 설명합니다. 8개 서버·89개 맵 사례로 삭제 전 확인과 비용 비교 조건을 정리합니다."
 date: "2026-09-27T22:40:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/dynmap-512-migration.webp
 tags: ["기술", "Cloudflare"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "검증한 범위"
   text: "2026년 9월 11일 운영 환경 감사에서 전환과 이전 이미지 삭제를 확인했습니다. 실제 청구액과 평상시 비용 절감률은 확인하지 못했습니다."
+processFigure:
+  title: "지도 타일"
+  steps:
+    - title: "입력"
+      description: "511 / 512 / 513 / 1024 px"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "지도 타일"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "511 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Cloudflare R2에서 지도 이미지를 제공하는 Dynmap 구성의 이미지 형식을 바꾸고 이전 데이터를 정리했습니다. 대상은 8개 서버의 89개 지도였습니다. 핵심은 새 이미지가 공개 화면에 표시되는지 확인한 뒤 이전 이미지를 지우는 순서였습니다.
@@ -76,3 +89,24 @@ R2 통신 실패 후 재시도, 쓰기 실패 시 대기 중인 업데이트 보
 전환 작업이 포함된 연속 24시간 두 구간에서 성공한 PutObject는 240,835회에서 90,423회로 줄었습니다. 두 구간 모두 전환 작업을 포함하므로 평상시 감소율이나 월간 비용을 뜻하지 않습니다. 청구액도 아직 확인하지 못했습니다.
 
 비슷한 전환에서는 [R2 작업량과 저장 용량 지표](https://developers.cloudflare.com/r2/platform/metrics-analytics/)를 따로 살펴보고 공개 표시, 현재 이미지, 이전 데이터 순서로 확인해야 합니다. 삭제 대상과 복구 방법을 먼저 정한 뒤 데이터를 지우는 것이 중요합니다.
+
+## 지도 타일 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+for (const width of [511, 512, 513, 1024]) {
+  console.log(width, Math.ceil(width / 512));
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+511 1
+512 1
+513 2
+1024 2
+```
+
+513px에서는 마지막 일부 열도 포함합니다. 왼쪽 오프셋을 더한 뒤 올림하세요. 저장 공간과 확대 단계는 별도 계산이 필요합니다.

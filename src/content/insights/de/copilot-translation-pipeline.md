@@ -2,7 +2,7 @@
 title: "Mehrsprachige Blogs mit Sveltia CMS betreiben"
 description: "Acht statische Übersetzungen aus japanischer Quelle: Schutz von Zahlen, URLs und Code in OpenAI Batch, vollständige Prüfung vor dem Schreiben, PR, CI und GitHub-Veröffentlichung."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -79,6 +79,7 @@ faq:
       answer: "Nicht die KI ist das Problem, sondern viele wertlose Seiten ohne Prüfung. Terminologie, Fakten, Links und Natürlichkeit müssen geprüft werden."
     - question: Sind übersetzte Seiten Duplicate Content?
       answer: "Google betrachtet lokalisierte Seiten nur dann als Duplikate, wenn der Hauptinhalt nicht übersetzt ist. Varianten sollten mit hreflang verbunden werden."
+articleKind: implementation
 ---
 
 > Aktualisierung vom 17. November 2026: Damals verwendeten wir für neue Übersetzungen OpenAI Responses Batch mit `gpt-6.1-terra` und `medium`-Reasoning. Im [tatsächlichen Abhol-PR #189](https://github.com/acecore-systems/acecore-systems/pull/189) nutzten sieben Sprachen Batch-Ausgaben; fünf deutsche Datumsangaben wurden anhand der Vorlage korrigiert. Abholung, Prüfung, Merge und Veröffentlichung werden getrennt bestätigt.
@@ -229,6 +230,32 @@ Localize:
 - Slugs müssen über Sprachen hinweg stabil bleiben.
 - Interne Links sollten zur Locale des Lesers führen.
 - KI-Übersetzung spart Zeit, braucht aber Review.
+
+## Übersetzte Links — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+Häufigkeiten vergleichen, damit Umstellungen erlaubt bleiben und fehlende oder doppelte Links auffallen. Sprachvarianten vorher Artikel-IDs zuordnen.
 
 ## Quellen
 

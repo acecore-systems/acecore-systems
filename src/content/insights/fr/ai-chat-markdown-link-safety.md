@@ -2,7 +2,7 @@
 title: "Conception technique pour afficher en toute sécurité les liens Markdown dans les réponses d'un chat IA"
 description: "Note de mise en œuvre pour convertir en toute sécurité en HTML les liens Markdown présents dans les réponses d'un chat IA. En tolérant les espaces autour des URL et en séparant trim, liste d'autorisation, création du DOM, solution de repli et cas de test, on obtient un moteur de rendu facile à réutiliser sur d'autres sites."
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technique", "Site web", "IA", "Sécurité", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: Ce n’est pas le fait d’autoriser les espaces en soi qui pose problème ; l’important est de déterminer ce qui est autorisé après trim. En vérifiant le href après trim à l’aide d’une liste d’autorisation, on résiste mieux aux variations de format produites par le modèle tout en préservant la sécurité.
     - question: Faut-il supprimer les URL qui ne sont pas autorisées ?
       answer: Dans de nombreux cas, afficher le lien sous forme de texte plutôt que le supprimer facilite le débogage et préserve le contexte de la réponse pour l’utilisateur. Cependant, si l’objectif est de masquer complètement les chaînes suspectes, on peut décider de supprimer le lien dans son ensemble.
+articleKind: implementation
 ---
 
 Si les liens des réponses de l’IA restent de simples chaînes de caractères, faites d’abord passer la même entrée successivement par l’analyse syntaxique, la validation de l’URL et le rendu dans le DOM afin d’identifier l’étape qui échoue. Utilisez une API destinée au texte pour la chaîne affichée, comme [MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent), et séparez la possibilité de créer un lien de l’interprétation du HTML : c’est le point de départ pour adapter cette approche à un chat existant.
@@ -240,6 +241,34 @@ Les syntaxes Markdown utilisées dans un chat peuvent être limitées.
 Prendre aussi en charge les tableaux, les images, le HTML, les notes de bas de page et les niveaux de titre imbriqués rend rapidement le rôle du moteur de rendu beaucoup plus complexe. Dans une interface de chat, il suffit de pouvoir présenter les informations de manière lisible.
 
 Si le besoin s’en fait sentir, on peut aussi choisir une bibliothèque Markdown éprouvée. Mais même dans ce cas, il faut décider séparément si le HTML est autorisé, comment restreindre les URL et quels attributs ajouter aux liens externes.
+
+## Destination des liens — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+Avec skip, affichez du texte brut. Deux barres initiales peuvent changer de domaine. Si les liens relatifs échouent, vérifiez la base.
 
 ## Conclusion
 

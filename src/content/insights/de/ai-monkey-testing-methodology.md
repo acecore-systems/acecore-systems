@@ -4,7 +4,7 @@ description: "Legen Sie für explorative Tests mit KI und Playwright zulässige 
 date: 2026-03-25T14:00
 author: gui
 tags: ["Technologie", "GitHub Copilot", "VS Code", "Astro", "Website"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "Ja. Der gleiche Ansatz funktioniert für SPAs und SSR-Websites. Bei Seiten, die eine Anmelde-Authentifizierung erfordern, wird jedoch ein Mechanismus zur sicheren Verwaltung von Testanmeldedaten benötigt."
     - question: Kann die KI entdeckte Fehler auch selbst beheben?
       answer: "Im Agent Mode ist das Lesen und Schreiben von Dateien möglich, sodass der gesamte Ablauf von der Fehlererkennung über die Behebung bis zur Build-Überprüfung in einer einzigen Sitzung abgeschlossen werden kann. In diesem Artikel haben wir 2 Fehler entdeckt und sofort behoben."
+articleKind: implementation
 ---
 
 Legen Sie für explorative Tests mit KI und Playwright zulässige Navigation und Formulareingaben fest und dokumentieren Sie Reproduktion und Soll-Ergebnis. Überführen Sie Befunde mithilfe von [Playwright: Best Practices](https://playwright.dev/docs/best-practices) in wiederholbare Regressionstests. Die folgenden Routen- und Verstoßzahlen sind historische Beobachtungen und belegen keine vollständige Abdeckung.
@@ -339,6 +340,32 @@ KI-Monkey-Testing unterliegt einigen Einschränkungen.
 Für das responsive CSS wurde ersatzweise das CSS im Build-Ergebnis direkt analysiert und geprüft, ob die Media Queries `@media(min-width:768px)` korrekt erzeugt wurden.
 
 ---
+
+## Seitenabdeckung — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+Fehlende Besuche von HTTP-Fehlern trennen. Vor dem Abgleich abschließende Schrägstriche vereinheitlichen.
 
 ## Zusammenfassung
 

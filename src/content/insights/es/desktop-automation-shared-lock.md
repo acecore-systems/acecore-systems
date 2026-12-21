@@ -2,9 +2,23 @@
 title: "Separar de forma segura la automatización de las pantallas de autenticación: evitar entradas simultáneas en un escritorio compartido"
 description: "Cómo diseñar el alcance de la exclusión mutua, la detención ante conflictos y la comprobación final antes del envío cuando varias automatizaciones utilizan la misma pantalla."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Autenticación", "Automatización", "Operaciones"]
+processFigure:
+  title: "Bloqueos"
+  steps:
+    - title: "Entrada"
+      description: "owner"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Bloqueos"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "1 enter"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Cuando varias automatizaciones utilizan el mismo escritorio al mismo tiempo, una puede introducir datos en una pantalla abierta por otra. Al trabajar con pantallas de autenticación, es importante limitar las operaciones de pantalla a una a la vez y comprobar el destino justo antes del envío. Lo explicamos con un ejemplo de pruebas sintéticas que no utilizan información secreta ni destinos de conexión reales.
@@ -33,3 +47,35 @@ Si no se sabe con certeza si ya se realizó un envío, compruebe el estado en el
 ## Qué probar primero
 
 Prepare un formulario ficticio e inicie dos procesos al mismo tiempo. Compruebe que solo uno opere la pantalla, que el otro se detenga antes de introducir datos y que el siguiente proceso pueda reanudarse incluso si se produce una excepción durante la operación. Añada también un caso en el que la pantalla cambie durante el proceso y asegúrese de que no se envíen datos si falla la nueva comprobación. Fecha de comprobación: 2026-11-17.
+
+## Bloqueos — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+let owner;
+function acquire(id) {
+  if (owner === undefined) owner = id;
+  console.log(id, owner === id ? "enter" : "wait");
+}
+function release(id) {
+  if (owner === id) owner = undefined;
+}
+acquire(1);
+acquire(2);
+release(1);
+acquire(2);
+release(1);
+console.log("owner", owner);
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+1 enter
+2 wait
+2 enter
+owner 2
+```
+
+Asigna un identificador por solicitud. Una liberación tardía debe respetar al nuevo titular. Compara y actualiza de forma atómica y verifica antes de actuar.

@@ -2,10 +2,23 @@
 title: "Comprobar si la IA contradice los registros: revisión del canon que distingue entre lo no registrado y otros acontecimientos"
 description: "Cómo distinguir lo no registrado, las contradicciones y las escenas diferentes al cotejar textos generados con los registros. Presentamos la evaluación y los límites del conjunto fijo de 31 casos de Alpha-kun."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["IA", "Verificación", "Operaciones"]
+processFigure:
+  title: "Participantes"
+  steps:
+    - title: "Entrada"
+      description: "diary"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Participantes"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "guests match"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Cuando la IA genera textos basados en historias existentes o registros de trabajo, considerar contradictorio todo lo que no aparece en los registros podría llevar a rechazar incluso expresiones nuevas. En cambio, no queremos pasar por alto textos que contradicen lo que se ha indicado explícitamente sobre un mismo acontecimiento. A partir de la revisión de candidatos al canon de Alpha-kun, organizamos los fundamentos de las decisiones y el alcance de la evaluación.
@@ -38,3 +51,38 @@ Según el registro interno de cambios en la revisión, se evaluaron los 29 casos
 Se comparan la versión anterior y la nueva manteniendo fijos los valores esperados y las entradas, y se añaden los ejemplos fallidos para detectar regresiones. En ese proceso, si no se puede vincular una cita del registro con la afirmación del candidato, es importante señalar la falta de pruebas para que una persona pueda revisarla. Las [prácticas recomendadas de OpenAI para las evaluaciones](https://platform.openai.com/docs/guides/evaluation-best-practices) también pueden servir de referencia para crear conjuntos de evaluación de IA.
 
 Para empezar, prepare unos pocos registros reales que puedan publicarse y controles ficticios, y pida a una persona que anote las decisiones esperadas para «misma escena», «otra escena», «no registrado» y «contradicción explícita». Fecha de comprobación: 17/11/2026.
+
+## Participantes — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const diary = new Map([
+  ["weather", "rain"],
+  ["guests", 0],
+]);
+for (const [key, value] of [
+  ["guests", 0],
+  ["weather", "sun"],
+  ["food", "rice"],
+]) {
+  console.log(
+    key,
+    !diary.has(key)
+      ? "unknown"
+      : diary.get(key) === value
+        ? "match"
+        : "conflict",
+  );
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+guests match
+weather conflict
+food unknown
+```
+
+Cero es un dato válido. Compara solo registros del mismo evento, lugar y fecha.

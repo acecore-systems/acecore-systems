@@ -2,7 +2,7 @@
 title: "Edge-Caching öffentlicher Bilder von API-Ratenbegrenzungen trennen"
 description: "Ein Fall, in dem Inhalts-API und Bildanfragen beim wiederholten Aufrufen dasselbe Limit teilten. Behandelt werden die Wiederverwendung öffentlicher Bilder, die Prüfung erfolgreicher Antworten, die Grenzen zwischen WAF und Anwendung sowie Produktionsprüfungen."
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Cache und Ratenbegrenzung getrennt prüfen"
   text: "Dieser Fall bestätigt die Implementierung, CI, die Produktionsauslieferung über die GitHub-Integration und den Abgleich repräsentativer Bildinhalte mit dem Cache-Status. Er misst weder die Cache-Trefferrate an allen Rechenzentrumsstandorten noch Leistungsgewinne unter hoher Last."
+processFigure:
+  title: "Öffentliche Bilder"
+  steps:
+    - title: "Eingabe"
+      description: "id + version + width"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Öffentliche Bilder"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "1 320 true"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Bei Tagebüchern und Katalogen mit Bildern löst jeder Wechsel von Datum oder Seite Anfragen an die Inhalts-API und an die Bilder aus. Wir beschreiben einen Fall, in dem Bilder beim wiederholten Aufrufen nicht mehr geladen wurden, ohne Betriebs-URLs, interne Routen oder Grenzwerte offenzulegen.
@@ -74,3 +87,29 @@ In der Produktion riefen wir außerdem den Inhalt und mehrere Bilder nacheinande
 Eine Anzeige des Cache-Status allein beweist nicht, dass das richtige Bild zurückgegeben wurde. Wir prüfen das Abrufen des Inhalts, der Bilder, die WAF-Konfiguration und das Anzeigeergebnis in der UI getrennt. Dieser Bericht bestätigt die Auslieferung repräsentativer Bilder; er belegt weder kontinuierliches Aufrufen durch alle Benutzer und an allen Standorten noch Leistungsgewinne unter hoher Last.
 
 Zur Aufteilung statischer und dynamischer Bereiche der Website siehe [das Gesamtdesign von Astro und Cloudflare](/insights/astro-cloudflare-site-architecture/). Zur Optimierung der Auslieferung von Bildern, CSS und anderen Ressourcen siehe [Astro-Performance-Tuning](/insights/astro-performance-tuning/).
+
+## Öffentliche Bilder — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+Beim Austausch den Schlüssel ändern, um alte Bilder zu vermeiden. Private Zugriffsrechte getrennt testen.

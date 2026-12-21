@@ -2,7 +2,7 @@
 title: "R2与restic备份监控：从保存成功到恢复验证"
 description: "使用R2和restic分别验证snapshot新鲜度、完整性和恢复，介绍OS升级后的PostgreSQL版本选择、Samba隔离runtime及DB/LDAP检查和完整灾备的剩余条件。"
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "完整恢复需单独验证"
   text: "已进行定期备份、监控、保留处理及选定数据的提取与完整性检查。尚未证明所有应用启动，以及包含独立保管凭据的完整灾难恢复。"
+processFigure:
+  title: "恢复检查"
+  steps:
+    - title: "输入"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "恢复检查"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026年11月更新：另一次恢复测试从加密快照向隔离环境恢复Web数据和数据库并检查完整性。外部存储的独立保护需要另行核对。获取和数据库加载成功不能证明所有应用启动或完整灾难恢复。
@@ -85,3 +98,33 @@ OS升级后，恢复测试因引用固定的旧PostgreSQL major路径而失败�
 以 `restore --verify` 恢复到隔离的临时目录，检查目标所需文件与一致性后，记录验证snapshot及对应配置。先确认恢复，再检查保留目标并prune。备份新鲜度依据实际成功的snapshot，而不是启动或重试。
 
 目标数据取出与包含所有应用启动、凭据恢复的完整恢复仍是不同范围。维护窗口及获取失败的处理见[监控与故障调查](/insights/openclaw-monitoring-investigation/)。
+
+## 恢复检查 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+同时检查缺失和旧版内容。核对快照时间和目标位置，再验证权限与数据库启动。

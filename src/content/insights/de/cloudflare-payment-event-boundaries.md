@@ -2,7 +2,7 @@
 title: "Zahlungs- und Erstattungs-Webhooks sicher verarbeiten: Statusabgleich in Workers"
 description: "Ein Implementierungsbeispiel, das Signaturprüfung, doppelte und verspätete Ereignisse, Erstattungsstatus und Antworten externer APIs trennt. Außerdem wird gezeigt, wie Berechtigungen vor Verwaltungsaktionen erneut geprüft werden."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["Cloudflare Workers", "Stripe", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Implementierungsnachweise von echten Transaktionen trennen"
   text: "In diesem anonymisierten Fall wurden Implementierung, Tests, Produktivbereitstellung und der schreibgeschützte Abgleich mit externen APIs bestätigt. Für Tests wurden keine Kundenerstattungen, Stornierungen oder Punkteanpassungen ausgeführt. Eine vollständige Ende-zu-Ende-Prüfung aller Zahlungswege wird nicht behauptet."
+processFigure:
+  title: "Webhook-Eingang"
+  steps:
+    - title: "Eingabe"
+      description: "evt1 × 2"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Webhook-Eingang"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "evt1 pending"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Testen Sie Zahlungs-Webhooks auf Workers mit doppelter Zustellung und vertauschter Reihenfolge in einer Testumgebung, ohne doppelte Zustandsänderungen. Prüfen Sie externe API-Weiterleitungen anhand von [Cloudflare Workers: Request](https://developers.cloudflare.com/workers/runtime-apis/request/) und Runtime. Erfassen Sie Empfang, externe Zustandsbestätigung und Folgeaktionen getrennt.
@@ -65,3 +78,25 @@ Ein externer Fetch, der nur in Node getestet wird, kann Unterschiede in Workers 
 Datenbankänderungen, abhängige Verarbeitung und Verwaltungsoberfläche wurden nacheinander bereitgestellt. Tests, CI, schreibgeschützte Produktivansichten und der Abgleich mit Anbieter-API-Abfragen wurden geprüft. Für Tests wurde keine Geldtransaktion eines Kunden ausgeführt. Beim CSV-Export werden Zellen, die als Formeln interpretiert werden könnten, als Text behandelt; unbekannte Gebühren werden nicht durch null ersetzt.
 
 Zum Anmeldebereich der Verwaltung siehe [Sitzungsdesign für mehrere Dienste](/insights/multi-service-session-lifecycle/).
+
+## Webhook-Eingang — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const ledger = new Map();
+for (const id of ["evt1", "evt1", "evt2"]) {
+  if (!ledger.has(id)) ledger.set(id, "pending");
+}
+ledger.set("evt2", "done");
+for (const [id, state] of ledger) console.log(id, state);
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+evt1 pending
+evt2 done
+```
+
+Zwei Zustellungen von evt1 ergeben einen offenen Auftrag. Nach Signaturprüfung eindeutige ID und Abschluss getrennt speichern.

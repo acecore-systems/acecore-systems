@@ -82,7 +82,8 @@ faq:
       answer: "Para comentários por post_slug, ordenação por data, soft delete, rate limit e duplicados, D1 funciona bem."
     - question: Turnstile só no cliente basta?
       answer: "Não. A Pages Function precisa validar o token no Siteverify antes de gravar no D1."
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Decida criar comentários próprios pela capacidade de aprovar e excluir, além do armazenamento. Um serviço externo permite delegar moderação; D1 permite UI e políticas próprias. No primeiro teste, siga [Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) e confirme que validação falha não grava no banco.
@@ -153,6 +154,35 @@ Também há rate limit em memória e rate limit persistente em D1 com `client_ha
 Comentários são carregados no cliente e a área usa `data-pagefind-ignore`. Eles não entram no índice como conteúdo principal.
 
 Para um blog corporativo, isso separa conteúdo editorial revisado de interação dos visitantes.
+
+## Comentários — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+Somente 2 pertence ao artigo a e está aprovado. Para 1 confira a aprovação e para 3 o filtro de artigo. Filtre no servidor.
 
 ## Resumo
 

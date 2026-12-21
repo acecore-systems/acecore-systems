@@ -2,7 +2,7 @@
 title: "Technical Design for Adding an AI Contact Chat to an Astro Site"
 description: "A reference design as of 2026-6. A practical design guide for adding an AI contact chat to a static Astro + Cloudflare Pages site with the OpenAI Responses API. It covers API boundaries, site context, prompt controls, locale-aware URLs, Origin checks, rate limiting, and safe Markdown link rendering."
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Cloudflare", "Website", "AI", "Services"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: No. The browser only sends the question to /api/ai-contact. The Cloudflare Pages Function calls the OpenAI Responses API and manages the API key.
     - question: Can the AI output any link it wants?
       answer: No. Links are restricted to internal paths, the current origin, acecore.net, the official LINE URL, and specific mailto or tel links when needed. Markdown URLs are trimmed before safety checks.
+articleKind: implementation
 ---
 
 For a first AI chat on a static site, limit answers to public FAQs and send formal quotes or requests to a form. Check server connections against [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/). The URL check below is a historical simplified example; use the linked article’s URL parsing and allowlist rather than prefix matching alone.
@@ -357,6 +358,32 @@ This article focuses only on the technical design of the AI contact chat. Passin
 - Service CTA: pass the service context a visitor is reading into the form
 
 The former concerns AI, API boundaries, prompts, and safe rendering; the latter concerns form UX and navigation design. Keeping them separate makes both articles easier to read and easier to cross-link later.
+
+## Input limits — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**Observed output (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+The test counts eight Unicode code points, independent of bytes or tokens. Ask for shorter input to avoid silently dropping conditions.
 
 ## Summary
 

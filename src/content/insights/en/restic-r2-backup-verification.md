@@ -2,7 +2,7 @@
 title: "Monitoring restic backups on R2: from successful storage to verified restoration"
 description: "Separate snapshot freshness, integrity and restoration with R2 and restic. Covers PostgreSQL version selection after OS upgrades, Samba isolated runtime and DB/LDAP checks, and remaining disaster-recovery conditions."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Full recovery requires separate verification"
   text: "Scheduled backups, monitoring, retention and extraction/integrity checks of selected data were performed. Startup of every application and disaster recovery including separately managed credentials were not demonstrated."
+processFigure:
+  title: "Restore checks"
+  steps:
+    - title: "Input"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Restore checks"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > November 2026 update: Another restore test recovered web data and a database from an encrypted snapshot into an isolated environment and checked integrity. Independent protection of external storage requires separate reconciliation. Retrieval and database loading alone do not prove all applications start or complete disaster recovery.
@@ -85,3 +98,33 @@ Further changes use ordinary `restic unlock` after obtaining exclusive operation
 Restore with `restore --verify` into an isolated temporary directory, check required target files and consistency, then record the verified snapshot and configuration together. Verify restoration before reviewing retained snapshots and pruning. Judge backup freshness from a successfully created snapshot, not job startup or retries.
 
 Target-data extraction remains distinct from full recovery including application startup and credentials. See [monitoring and investigation](/insights/openclaw-monitoring-investigation/) for maintenance windows and acquisition failures.
+
+## Restore checks — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+Look for missing and stale content. Check snapshot time and target, then verify permissions and database startup independently.

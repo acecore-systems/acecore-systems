@@ -2,7 +2,7 @@
 title: "Técnicas práticas para melhorar o PageSpeed em sites Astro"
 description: "Para melhorar PageSpeed no Astro, identifique o elemento LCP e os tempos de carregamento da página lenta; trate primeiro a espera dominante em imagens, CSS ou fontes."
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Desempenho"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "O desempenho do Cloudflare Images varia conforme origem, transformação e estado do cache. A primeira transformação e os cache misses ainda buscam a imagem original; meça o candidato a LCP nas mesmas condições e considere responsive preload apenas quando necessário."
     - question: O controle de carga do AdSense afeta a receita?
       answer: "O efeito varia conforme a posição do anúncio e o comportamento dos visitantes. Compare visibilidade, solicitações de anúncio e receita antes e depois, separadamente das métricas de desempenho."
+articleKind: implementation
 ---
 
 Para melhorar PageSpeed no Astro, identifique o elemento LCP e os tempos de carregamento da página lenta; trate primeiro a espera dominante em imagens, CSS ou fontes. Use [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) para comparar condições equivalentes e escolher melhorias adequadas ao seu site.
@@ -273,6 +274,32 @@ O bloco a seguir registra as configurações atuais de `_headers` no Cloudflare 
 8. **Os cabeçalhos de cache estão configurados?**: Limitar immutable a assets com hash
 
 ---
+
+## Transferência de imagens — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+Meça três vezes por variante com URL, largura e cache constantes. Se a economia for negativa, revise a seleção das imagens.
 
 ## Conclusão
 

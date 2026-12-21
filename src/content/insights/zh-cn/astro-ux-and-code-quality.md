@@ -2,7 +2,7 @@
 title: "Astro View Transitions的坑与解决方案 ― UX与代码质量改善指南"
 description: "介绍Astro View Transitions中脚本失效问题的解决方案、Pagefind全文搜索的引入、TypeScript类型安全性的提升、常量统一管理等改善UX和代码质量的实践指南。"
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Astro", "网站"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefind专为静态网站设计，即使数千页规模也能快速运行。搜索索引在构建时生成，在浏览器端执行，因此没有服务器负担。"
     - question: TypeScript的类型错误可以忽略吗？
       answer: "虽然程序可以运行，但类型错误是Bug的先兆。尤其是将Astro的内容Schema做到类型安全后，模板中的属性访问可以获得IDE的自动补全，大幅提高开发效率。"
+articleKind: implementation
 ---
 
 菜单或搜索仅在页面跳转后失效时，对比直接加载与ClientRouter跳转，检查初始化时机。按照[Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/)的生命周期组织事件注册，同时检查重复执行以及前进、后退操作。
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## 重复点击 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+clicks 1
+```
+
+初始化两次后，点击一次应只触发一次回调。去掉 abort 可观察到两次。页面切换后重新获取被替换的元素。
 
 ## 总结
 

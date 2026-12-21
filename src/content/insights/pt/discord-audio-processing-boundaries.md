@@ -2,10 +2,23 @@
 title: "Processamento de áudio de reuniões no Discord: gravação, transcrição e verificações ao parar"
 description: "Como projetar separadamente o processamento, da receção do áudio à transcrição, e o consentimento, a retenção e a confirmação da conclusão ao parar."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Áudio", "Operações"]
+processFigure:
+  title: "Decisões"
+  steps:
+    - title: "Entrada"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Decisões"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Num sistema que cria atas a partir do áudio de reuniões, não basta conseguir receber o áudio: é necessário planear a comunicação aos participantes, o destino do áudio e o processamento que permanece pendente ao parar. Apresentamos os limites de processamento verificados, sem divulgar conversas ou áudio reais.
@@ -42,3 +55,33 @@ Simule uma conversa que proponha quarta-feira e mude para sexta-feira no fim. A 
 ## Começar os testes com áudio sintético
 
 Use áudio fictício curto para testar silêncios, fala contínua, situações em que toda a capacidade de processamento está ocupada e segmentos imediatamente anteriores à paragem. Verifique separadamente até onde chegaram a receção, conversão, transmissão e conservação, e defina como voltar a tentar ou eliminar dados em caso de falha. Introduza o sistema em reuniões reais apenas após informar os participantes, obter o seu consentimento e verificar as permissões e o prazo de conservação. Data de verificação: 17 de 11 de 2026.
+
+## Decisões — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+Mesmo com o dia correto, rejeite a proposta inicial como prova. Peça a uma pessoa que marque a decisão final.

@@ -2,7 +2,7 @@
 title: "将个人资料导入草稿：比较、选择与审慎发布"
 description: "从公开资料URL获取草稿候选，说明有限的媒体获取、重读失败时的保留，以及本人保存和发布的边界。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "实现已确认，真实账户验收仍待完成"
   text: "限定的公开URL、图片和音频导入已实现并部署，已检查合成操作和部分公开媒体。本人权利确认、保存和发布尚未验收；官方登录不在提供范围内，也不绕过来源限制。"
+processFigure:
+  title: "草稿变更"
+  steps:
+    - title: "输入"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "草稿变更"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 将已有个人资料迁移到另一个编辑器时，应先比较当前值与导入候选，再决定是否替换。本文以匿名化实现为例，说明资料导入与发布之间的边界。
@@ -94,3 +107,35 @@ URL获取仅支持Profcard、lit.link、POTOFU、HTML Meishi和foriio已知的�
 已确认限定URL、GIF、作品图片和音频的实现、CI与生产部署，以及合成数据编辑、撤销和部分公开文件获取。POTOFU来源资料仍返回429；CDN文件获取成功不等于资料获取成功。本人从权利确认到保存、发布的完整验收尚未完成。确认日期：2026年10月14日。
 
 关于公开 CSS 的边界，请参阅[安全处理用户 CSS 与版本固定的公开主题](/insights/user-css-versioned-theme-safety/)。关于登录边界，请参阅[跨服务的会话生命周期](/insights/multi-service-session-lifecycle/)。
+
+## 草稿变更 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+跳过空白和相同字段。删除需要明确操作，保存前核对草稿版本。

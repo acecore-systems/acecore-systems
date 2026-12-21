@@ -9,16 +9,20 @@ callout:
   type: note
   title: "What was verified"
   text: "Public code, automated checks and isolated installation were examined. One actual request from a direct Sol child to Temporary Chat Pro, response collection and semantic acceptance were verified through a Windows Browser plugin. This does not establish all hosts, backend identity, real authentication or measured quality and usage gains."
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
-> Updated 17 November 2026: The 0.14.0 conditions and experiment below are historical. Check the current 0.34.0 [public policy](https://github.com/acecore-systems/codex-task-routing) and host permissions. [PR #78](https://github.com/acecore-systems/codex-task-routing/pull/78) requires checking GitHub operation availability, authorization and results in the Pro temporary chat for each repository. A GitHub write from a real Pro chat after that change remains unverified.
+> 2026-11-17 — The 0.14.0 experiment and 0.34.0 [policy](https://github.com/acecore-systems/codex-task-routing) are historical. Check installed permissions per repository under [PR #78](https://github.com/acecore-systems/codex-task-routing/pull/78). Writes in a real Pro temporary chat remain unverified.
 
 Trial Codex delegation with research or reviews that can be accepted independently, clarifying what the parent must integrate. Include files, references, returned evidence and unknowns in the handoff; use the least-privilege approach in [OWASP: Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) for tools. Delegation alone does not demonstrate quality or cost improvement.
 
 When several jobs run through Codex, choosing a model is only part of the decision. We also need to decide which step can stand alone, what context travels with it, and how its result will be checked. Acecore published [Codex Task Routing](https://github.com/acecore-systems/codex-task-routing) to make those decisions explicit.
 
 ![Four stages of verification: policy version, handoff criteria, run evidence, and measured outcome](/images/insights/codex-task-routing-evidence.webp)
+
+## Task handoff
+
+Ask Sol to sort equal scores newest first, changing only the comparator and tests. Reproduce the original failure and verify unequal scores remain unchanged. Consult Pro for review. Exclude deployment.
 
 ## The parent makes decisions; the owner continues the complete unit
 

@@ -2,7 +2,7 @@
 title: "Armadilhas e soluções do Astro View Transitions — Guia de melhoria de UX e qualidade de código"
 description: "Guia prático sobre soluções para scripts que param de funcionar com View Transitions do Astro, introdução de busca full-text com Pagefind, melhoria de segurança de tipos com TypeScript e gerenciamento centralizado de constantes, melhorando UX e qualidade de código."
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Site"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "O Pagefind foi projetado para sites estáticos e funciona rapidamente mesmo com milhares de páginas. O índice de busca é gerado no build e executado no lado do navegador, então não há carga no servidor."
     - question: Erros de tipo TypeScript podem ser ignorados e o código funciona?
       answer: "Funciona, mas erros de tipo são indícios de bugs. Especialmente os schemas de conteúdo do Astro, ao serem type-safe, permitem autocompletar do IDE no acesso a propriedades dentro dos templates, melhorando significativamente a eficiência de desenvolvimento."
+articleKind: implementation
 ---
 
 Se menu ou busca falharem apenas após navegar, compare carga direta e navegação pelo ClientRouter e examine a inicialização. Siga o ciclo de vida em [Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/) para organizar eventos e verificar execução duplicada, voltar e avançar.
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## Cliques duplicados — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+clicks 1
+```
+
+Duas inicializações devem gerar uma chamada por clique. Remova abort para ver duas. Selecione novamente os elementos substituídos.
 
 ## Conclusão
 

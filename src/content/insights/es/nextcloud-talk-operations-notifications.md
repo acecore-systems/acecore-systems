@@ -2,7 +2,7 @@
 title: "Conectar alertas operativas a Nextcloud Talk: separar detección, entrega y resolución"
 description: "Un diseño general para enviar excepciones del procesamiento de pedidos y contenido pendiente de revisión a salas privadas de Talk y a una consola administrativa, con alertas mínimas, gestión de secretos, pruebas de conexión y límites de aceptación claros."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Nextcloud", "Monitoring", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Recibir una alerta no equivale a resolver el problema"
   text: "Se confirmaron la implementación, el despliegue en producción, la activación y la recepción real de una notificación de prueba. No se demostró el ciclo completo de atención de un incidente real en la consola administrativa ni la entrega de notificaciones push al teléfono."
+processFigure:
+  title: "Alertas"
+  steps:
+    - title: "Entrada"
+      description: 'previous = "ok"'
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Alertas"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "ok -> failed"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Un problema en el procesamiento de un pedido o una publicación que requiere revisión puede pasar desapercibido si la persona responsable no lo ve. Este caso generalizado conecta alertas operativas internas con Nextcloud Talk sin revelar información de clientes, URL de salas ni la topología interna.
@@ -63,3 +76,25 @@ Después de las pruebas de implementación y CI, el cambio de base de datos y el
 Este caso confirma la recepción de un mensaje de prueba. No confirma el ciclo completo de atención de un problema operativo real ni la entrega de notificaciones push al teléfono. Una respuesta satisfactoria de la API de notificaciones no demuestra que alguien haya leído el mensaje o completado el trabajo.
 
 Para conocer cómo organizar las alertas del monitoreo programado, consulta [Monitoreo e investigación de incidentes con OpenClaw](/insights/openclaw-monitoring-investigation/).
+
+## Alertas — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+let previous = "ok";
+for (const state of ["failed", "failed", "ok", "failed"]) {
+  if (state !== previous) console.log(previous, "->", state);
+  previous = state;
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+ok -> failed
+failed -> ok
+ok -> failed
+```
+
+Agrupa fallos consecutivos por destino y conserva las recaídas. Guarda avisos pendientes para reintentar entregas fallidas.

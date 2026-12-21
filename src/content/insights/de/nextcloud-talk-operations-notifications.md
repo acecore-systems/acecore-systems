@@ -2,7 +2,7 @@
 title: "Betriebsalarme an Nextcloud Talk anbinden: Erkennung, Zustellung und Behebung trennen"
 description: "Ein verallgemeinertes Konzept, um Ausnahmen bei der Bestellverarbeitung und prüfpflichtige Inhalte an private Talk-Räume und eine Administrationsoberfläche weiterzuleiten. Behandelt werden minimale Benachrichtigungen, Geheimnisverwaltung, Verbindungstests und klare Abnahmegrenzen."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Nextcloud", "Monitoring", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Der Empfang eines Alarms ist noch keine Behebung"
   text: "Implementierung, Produktivsetzung, Aktivierung und der tatsächliche Empfang einer Testbenachrichtigung wurden bestätigt. Die vollständige Bearbeitung eines realen Vorfalls in der Administrationsoberfläche und die Zustellung von Smartphone-Push-Nachrichten wurden nicht nachgewiesen."
+processFigure:
+  title: "Zustandswechsel"
+  steps:
+    - title: "Eingabe"
+      description: 'previous = "ok"'
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Zustandswechsel"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "ok -> failed"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Ein Problem bei der Bestellverarbeitung oder ein prüfpflichtiger Beitrag kann unbemerkt bleiben, wenn die zuständige Person ihn nicht sieht. Dieser verallgemeinerte Fall verbindet interne Betriebsalarme mit Nextcloud Talk, ohne Kundendaten, Raum-URLs oder die interne Topologie offenzulegen.
@@ -63,3 +76,25 @@ Nach Implementierungstests und CI, der Datenbankänderung und der Produktivsetzu
 Dieser Fall bestätigt den Empfang einer Testnachricht. Er bestätigt weder die vollständige Bearbeitung eines realen betrieblichen Problems noch die Zustellung von Push-Nachrichten auf ein Smartphone. Eine erfolgreiche Antwort der Benachrichtigungs-API beweist nicht, dass jemand die Nachricht gelesen oder die Arbeit abgeschlossen hat.
 
 Zur Organisation von Benachrichtigungen bei geplanter Überwachung siehe auch [Überwachung und Vorfallanalyse mit OpenClaw](/insights/openclaw-monitoring-investigation/).
+
+## Zustandswechsel — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+let previous = "ok";
+for (const state of ["failed", "failed", "ok", "failed"]) {
+  if (state !== previous) console.log(previous, "->", state);
+  previous = state;
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+ok -> failed
+failed -> ok
+ok -> failed
+```
+
+Gleiche Fehler pro Ziel zusammenfassen, Rückfälle nach Erholung melden. Offene Meldungen für erneute Zustellung speichern.

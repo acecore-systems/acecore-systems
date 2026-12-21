@@ -2,7 +2,7 @@
 title: "CSS utilisateur et thèmes publics sûrs : source partagée, rendu cloisonné et versions figées"
 description: "CSS commun à l’édition visuelle et manuelle, rendu sûr et application immédiate de versions fixes du magasin. Pages et cartes indépendantes, aperçu du titulaire, brouillon et publication."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/user-css-versioned-theme-safety-cover-v1.webp
 tags: ["CSS", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "La vérification de l’implémentation ne vaut pas une recette de bout en bout par les utilisateurs"
   text: "CSS/GUI, magasin versionné, application immédiate, cibles indépendantes et aperçus du titulaire sont intégrés et déployés, avec affichage public contrôlé. Les tests authentifiés utilisent des profils synthétiques. Consentement, application, enregistrement et publication réels, et ventes payantes, ne sont pas démontrés."
+processFigure:
+  title: "Versions du thème"
+  steps:
+    - title: "Entrée"
+      description: "releases"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Versions du thème"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "1 blue"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Mise à jour de novembre 2026 : pour empêcher les thèmes générés de modifier les dimensions des en-têtes et pieds communs, des règles de rendu fiables conservent leurs dimensions et les décorations comme les couleurs. La disposition du profil reste distincte ; CSS enregistré et snapshot public ne sont pas réécrits. Les vues publique, édition, candidat et boutique ont été contrôlées à plusieurs largeurs.
@@ -85,3 +98,27 @@ Le retrait d’un thème par son auteur empêche de nouvelles découvertes et ap
 Contrôler sélecteurs hors périmètre, requêtes externes, capacité, conflits, réessais, retrait, suspension et retour arrière. Déploiement des versions fixes, CSS/GUI, cibles indépendantes et aperçus, catalogues et cartes réelles ont été vérifiés. Les tests authentifiés sont synthétiques ; consentement, application, enregistrement et publication réels restent à accepter. Les conditions ne garantissent pas d’empêcher toute copie du CSS distribué. Vérifié le 14 octobre 2026.
 
 Pour l’entrée de modification, consultez [l’importation de profils en brouillon](/insights/profile-import-draft-boundaries/) ; pour l’exploitation du CMS, consultez [le guide Sveltia CMS](/insights/cms-selection-and-turnstile/).
+
+## Versions du thème — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const releases = new Map([
+  [1, "blue"],
+  [2, "green"],
+]);
+for (const pinned of [1, 2, 3]) {
+  console.log(pinned, releases.get(pinned) ?? "default");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+1 blue
+2 green
+3 default
+```
+
+La version 1 doit conserver blue après la sortie de la 2. Évitez tout basculement implicite. Vérifiez CSS et suspensions avant chargement.

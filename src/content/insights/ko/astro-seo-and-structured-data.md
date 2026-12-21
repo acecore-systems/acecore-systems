@@ -4,7 +4,7 @@ description: "Astro + Cloudflare Pages 사이트에서 JSON-LD 구조화 데이�
 date: 2026-03-25T11:00
 author: gui
 tags: ["기술", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px가 권장됩니다. 이 비율은 summary_large_image 사용 시 X(Twitter)에 최적입니다."
     - question: 사이트맵의 priority가 SEO에 영향을 미치나요?
       answer: "Google은 `priority`와 `changefreq`를 무시하므로 SEO 효과를 위해 값을 만들어 넣을 필요가 없습니다."
+articleKind: implementation
 ---
 
 Astro SEO 구현은 대표 글의 생성 HTML에서 title, description, canonical과 화면 내용에 맞는 JSON-LD를 확인하는 것부터 시작하세요. [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)에 따라 필수 필드를 검증하고 공개 후 Search Console을 확인하세요. 문법이 올바르더라도 리치 결과나 검색 순위는 보장되지 않습니다.
@@ -197,6 +198,28 @@ items: posts.map((post) => ({
 이 설정은 공개 콘텐츠를 검색 엔진에 올바르게 전달하는 기반입니다. 순위는 콘텐츠 품질과 업데이트 빈도만으로 결정되지 않으며 설정 완료가 유입 증가의 증거도 아닙니다. 공개 후 검색어, 노출, 클릭률을 확인해 독자의 문제에 답하는 내용을 개선하세요.
 
 ---
+
+## 대표 URL — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+상대 경로를 해석한 뒤 mainEntityOfPage와 대표 URL을 비교합니다. 최종 이동 주소에서 끝 슬래시를 확인하세요.
 
 ## 시리즈 소개
 

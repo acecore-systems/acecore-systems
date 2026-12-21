@@ -2,7 +2,7 @@
 title: "Как добавить Sveltia CMS в Astro: редактирование, изображения и авторизация"
 description: "При добавлении Sveltia CMS к Astro начните с часто обновляемых статей, проверьте хранение изображений, публичные URL и перезагрузку при конфликте."
 date: 2026-06-07T16:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Технологии", "CMS", "Astro", "Cloudflare", "Безопасность"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -68,6 +68,7 @@ faq:
       answer: Для локального теста можно, но не следует передавать общий PAT редакторам в рабочей среде. Сейчас Acecore проверяет вход через AcecoreID / Cloudflare Access и связанную учётную запись GitHub, а перед сохранением — право записи в репозиторий. Операции с файлами выполняет отдельное GitHub App сайта. Инструкция по OAuth Worker ниже описывает прежнюю конфигурацию.
     - question: Нужно ли редактировать все языки в CMS?
       answer: Для небольшой команды безопаснее редактировать в CMS только японский source, а переводы обновлять через PR.
+articleKind: implementation
 ---
 
 При добавлении Sveltia CMS к Astro начните с часто обновляемых статей, проверьте хранение изображений, публичные URL и перезагрузку при конфликте. Разделите основу из [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) и собственную авторизацию и прокси сохранения. Исторические инструкции OAuth отличаются от текущего входа.
@@ -325,6 +326,34 @@ public/admin/runtime-config.js
 ```
 
 Затем добавляйте relation для авторов и тегов, изображения, source JSON, синхронную проверку direct publish и задачи перевода.
+
+## Область CMS — Локальная проверка
+
+В пустой папке сохраните код как `check.mjs` и выполните `node check.mjs`. Достаточно встроенных средств Node.js 24.24.0.
+
+```js
+const paths = [
+  "src/content/blog/news.md",
+  "src/content/blog/en/news.md",
+  "src/pages/home.astro",
+];
+for (const path of paths) {
+  console.log(
+    path,
+    /^src\/content\/blog\/[a-z0-9-]+\.md$/.test(path) ? "article" : "review",
+  );
+}
+```
+
+**Результат запуска (2026-12-21)**
+
+```text
+src/content/blog/news.md article
+src/content/blog/en/news.md review
+src/pages/home.astro review
+```
+
+Проверьте нормализованные пути Git. При появлении переводов или шаблонов сузьте коллекцию и отдельно проверьте права.
 
 ## Ссылки
 

@@ -2,10 +2,23 @@
 title: "Processing Discord Meeting Audio: Recording, Transcription, and Shutdown Checks"
 description: "How to design audio reception and transcription separately from consent, retention, and completion checks at shutdown."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Operations"]
+processFigure:
+  title: "Meeting decisions"
+  steps:
+    - title: "Input"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Meeting decisions"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 A system that creates meeting minutes from audio needs more than the ability to receive it. It also needs a plan for informing participants, where audio is sent, and what processing remains at shutdown. This article describes the processing boundaries we tested without including actual conversations or audio.
@@ -42,3 +55,33 @@ Test a fictional discussion that proposes Wednesday at first and switches to Fri
 ## Start testing with synthetic audio
 
 Use short, fictional audio samples to test silence, continuous speech, a full set of processing slots, and segments received just before shutdown. Check how far each stage—reception, conversion, transmission, and storage—has progressed, and decide how to retry or delete data after a failure. Introduce the system to real meetings only after explaining it to participants, obtaining consent, and confirming permissions and retention periods. Verified on: 2026-11-17.
+
+## Meeting decisions — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+Reject the correct weekday if the evidence cites the opening suggestion. For real meetings have a reviewer identify the final decision.

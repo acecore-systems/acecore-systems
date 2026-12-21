@@ -2,7 +2,7 @@
 title: "Cloudflare Pages와 D1로 만드는 인증된 운영 대시보드"
 description: "Cloudflare Access로 진입을 보호하고 Pages Functions를 통해 D1의 운영 집계를 읽는 구성을 익명화해 소개합니다. 확인된 프로덕션 배포, 인증된 화면, DB 인덱스 사용과 미검증 항목을 구분합니다."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Cloudflare Pages", "Cloudflare D1", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "구현·프로덕션 UI·인덱스 확인을 구분합니다"
   text: "익명화한 이 사례는 Access로 보호되는 Pages 화면과 D1 읽기 전용 집계를 구현했습니다. GitHub 연동 프로덕션 배포, 인증 후 UI, 프로덕션 쿼리의 인덱스 사용을 확인했습니다. 대규모 부하와 여러 조직 간 성능은 시험하지 않았습니다."
+processFigure:
+  title: "레코드 소유권"
+  steps:
+    - title: "입력"
+      description: "rows"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "레코드 소유권"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "a 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 운영 정보가 로그와 데이터베이스에 흩어져 있으면 담당자가 현재 상태를 안전하게 확인하기 어려울 수 있습니다. 이 익명 사례는 대시보드의 접근 경계, 집계, 배포를 확인하는 방법을 설명합니다. 도메인, 계정, 게시물 내용, 실제 운영 수치는 공개하지 않습니다.
@@ -56,3 +69,30 @@ Pages Functions의 GET 엔드포인트가 D1을 조회해 시간별 건수, 최�
 GitHub 연동으로 Pages를 프로덕션에 배포한 뒤 대상 커밋의 배포 성공과 사용자 지정 도메인의 활성 상태를 확인합니다. 이어서 인증 전에는 화면이 보호되는지, 로그인 뒤에는 대시보드 데이터가 표시되는지 확인합니다. CI나 배포 성공만으로 인증된 운영자가 프로덕션 UI를 볼 수 있다고 증명되지는 않습니다.
 
 이 익명 사례는 단일 운영 환경에서 접근 경계, 프로덕션 화면, D1 집계 쿼리의 인덱스 사용을 확인했습니다. 여러 조직 간 권한 분리, 사용자가 늘어날 때의 부하, 모든 인증 설정에 대한 침투 시험은 하지 않았습니다. Pages 사이트 전체 구조는 [Cloudflare Pages 사이트 아키텍처](/insights/astro-cloudflare-site-architecture/)를 참고하세요.
+
+## 레코드 소유권 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const rows = [
+  { owner: "a", open: true },
+  { owner: "b", open: true },
+  { owner: "a", open: false },
+];
+function count(owner) {
+  if (!owner) return "denied";
+  return rows.filter((r) => r.owner === owner && r.open).length;
+}
+for (const id of ["a", "c", null]) console.log(id, count(id));
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+a 1
+c 0
+null denied
+```
+
+미인증과 결과 0건을 구분합니다. 서버에서 사용자를 확인하고 a에게 두 건이 보이면 소유자와 상태를 확인하세요.

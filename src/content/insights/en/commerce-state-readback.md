@@ -2,9 +2,23 @@
 title: "Reading Back and Reconciling Commerce Integration States: Separating Products, Shipments, and Ad Review"
 description: "Learn how to check the store DB, manufacturer, and Merchant Center separately, without confusing submission acceptance with publication, shipment, or ad placement."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["E-commerce", "API", "Operations"]
+processFigure:
+  title: "Order verification"
+  steps:
+    - title: "Input"
+      description: "expected = 3"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Order verification"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "3 matched"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 In e-commerce, product registration, orders to manufacturers, delivery, and external product data submissions proceed separately. A record of success in one system alone cannot establish the current state of another. This article outlines how to reconcile these states through readback.
@@ -37,3 +51,31 @@ Acceptance does not guarantee a match after processing or ad placement. The [Goo
 ## Do not repeat writes when the result is unknown
 
 If a response to a creation or submission request is lost, assuming it failed and resending it may cause duplicates. First, reconcile the state by reading the item and checking its history; if the result cannot be determined, hold off. When reconciling shipments, do not expose real orders or tracking information containing personal data in public logs; only the relevant personnel should check them. First, test 4 cases with fictitious orders: normal, delayed, not retrieved, and mismatched. Checked on: 2026-11-17.
+
+## Order verification — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const expected = 3;
+for (const quantity of [3, 0, null]) {
+  console.log(
+    quantity,
+    quantity == null
+      ? "unknown"
+      : quantity === expected
+        ? "matched"
+        : "reconcile",
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+3 matched
+0 reconcile
+null unknown
+```
+
+Zero is a quantity mismatch. A failed read leaves the result unknown. In either case verify the order ID and revision before considering a resend.

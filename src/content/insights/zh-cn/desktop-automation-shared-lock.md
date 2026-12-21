@@ -2,9 +2,23 @@
 title: "安全隔离认证界面的自动操作：防止共享桌面上的同时输入"
 description: "介绍多个自动化流程操作同一界面时，如何设计互斥范围、冲突时的停止机制以及提交前的再次确认。"
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["认证", "自动化", "运维"]
+processFigure:
+  title: "锁的归属"
+  steps:
+    - title: "输入"
+      description: "owner"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "锁的归属"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "1 enter"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 当多个自动化流程同时操作同一桌面时，一个流程可能会在另一个流程打开的界面中输入内容。处理认证界面时，重要的是将界面操作限制为每次一个流程，并在提交前立即确认目标。下面以不使用敏感信息或实际连接目标的模拟测试为例进行说明。
@@ -33,3 +47,35 @@ tags: ["认证", "自动化", "运维"]
 ## 首先尝试的事项
 
 准备一个虚构表单，同时启动两个流程。确认只有一个流程进行操作，另一个流程在输入前停止；即使中途发生异常，后续流程也能够恢复执行。还应增加界面中途发生变化的情况，确保再次确认失败时不提交。确认日期：2026年11月17日。
+
+## 锁的归属 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+let owner;
+function acquire(id) {
+  if (owner === undefined) owner = id;
+  console.log(id, owner === id ? "enter" : "wait");
+}
+function release(id) {
+  if (owner === id) owner = undefined;
+}
+acquire(1);
+acquire(2);
+release(1);
+acquire(2);
+release(1);
+console.log("owner", owner);
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+1 enter
+2 wait
+2 enter
+owner 2
+```
+
+每次申请使用新编号。迟到的释放请求不能影响新持有者。在共享存储中原子地比较并更新，操作前再次确认。

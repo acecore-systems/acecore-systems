@@ -2,7 +2,7 @@
 title: "使用 Cloudflare Pages 和 D1 构建受保护的运维仪表盘"
 description: "匿名介绍如何通过 Cloudflare Access 保护入口，并由 Pages Functions 读取 D1 运维汇总。区分已验证的生产发布、认证后界面、数据库索引使用，以及尚未测试的项目。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Cloudflare Pages", "Cloudflare D1", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "区分实现、本番界面与索引验证"
   text: "本匿名案例实现了受 Access 保护的 Pages 界面和 D1 只读汇总，并确认了 GitHub 连接的生产发布、认证后 UI 和生产查询对索引的使用。尚未验证大规模负载或多组织性能。"
+processFigure:
+  title: "记录归属"
+  steps:
+    - title: "输入"
+      description: "rows"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "记录归属"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "a 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 运维信息分散在日志和数据库中时，工作人员可能难以安全地确认当前状态。本文匿名介绍一个运维仪表盘案例，说明如何验证访问边界、数据汇总和发布过程。文中不包含域名、账号、帖子内容或实时运营数值。
@@ -56,3 +69,30 @@ Pages Functions 的 GET 端点查询 D1，并将逐小时数量、近期处理�
 通过 GitHub 集成将 Pages 发布到生产环境，确认目标提交对应的部署成功且自定义域名有效。随后检查认证前页面是否受保护，以及登录后仪表盘数据是否正常显示。CI 或部署成功本身不能证明认证后的工作人员能看到生产界面。
 
 本匿名案例在一个运维环境中验证了访问边界、生产页面和 D1 汇总查询对索引的使用。尚未测试多组织间的权限隔离、用户数量增加后的负载，以及所有认证设置下的渗透场景。更广泛的 Pages 网站架构见[Cloudflare Pages 网站架构](/insights/astro-cloudflare-site-architecture/)。
+
+## 记录归属 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const rows = [
+  { owner: "a", open: true },
+  { owner: "b", open: true },
+  { owner: "a", open: false },
+];
+function count(owner) {
+  if (!owner) return "denied";
+  return rows.filter((r) => r.owner === owner && r.open).length;
+}
+for (const id of ["a", "c", null]) console.log(id, count(id));
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+a 1
+c 0
+null denied
+```
+
+区分未登录和零条记录。在服务端确定身份。如果 a 看到两条记录，检查所有者和状态。

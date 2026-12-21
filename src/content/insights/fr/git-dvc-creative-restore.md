@@ -2,9 +2,23 @@
 title: "Restaurer les ressources de montage vidéo et audio avec Git et DVC : vérifier séparément la lecture et l’édition"
 description: "Comment associer les définitions de montage dans Git aux ressources dans DVC, puis vérifier successivement les hachages, la lecture et le réenregistrement dans l’application de montage."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Git", "DVC", "Production"]
+processFigure:
+  title: "Fichiers audio"
+  steps:
+    - title: "Entrée"
+      description: "voice.wav"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Fichiers audio"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "missing [ 'voice.wav' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Même si un fichier vidéo ou audio final peut être lu, il n’est pas forcément possible de reprendre le montage : des références aux ressources peuvent être rompues ou des applications peuvent manquer. Lorsque Git gère les définitions de montage et que DVC leur associe les versions des ressources volumineuses, consignez séparément ce qui a pu être restauré.
@@ -38,3 +52,35 @@ Dans un autre test de production musicale, nous avons restauré 7 médias depuis
 4. Ouvrir le projet dans l’application de montage, l’enregistrer sous un autre nom, puis le rouvrir pour vérifier l’état du montage.
 
 La version de l’application, les polices, les plug-ins, les sources sonores et les droits influent également sur la restauration. Même si la comparaison automatique confirme une correspondance, une vérification humaine reste nécessaire pour déterminer si le son et l’image ont la qualité voulue. Essayez d’abord toute la procédure sur un court projet utilisant des ressources fictives, puis consignez la date de vérification et les stockages non vérifiés. Date de vérification : 17/11/2026.
+
+## Fichiers audio — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "media-test-"));
+try {
+  const files = ["mix.wav", "voice.wav"];
+  for (const name of files) {
+    writeFileSync(join(dir, name), "fixture");
+    console.log(
+      "missing",
+      files.filter((f) => !existsSync(join(dir, f))),
+    );
+  }
+} finally {
+  rmSync(dir, { recursive: true });
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+missing [ 'voice.wav' ]
+missing []
+```
+
+Après restauration du mixage, la voix manque encore. Comparez les chemins de l’éditeur à ceux de DVC, puis testez lecture et extensions.

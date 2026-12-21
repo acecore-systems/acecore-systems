@@ -7,7 +7,20 @@ date: 2026-03-15T00:00
 author: gui
 tags: ["Technologie", "Cloudflare", "Sicherheit"]
 image: "/images/insights/covers/cloudflare-pages-security-cover-v2.webp"
-lastUpdated: "2026-10-20T09:59:18Z"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+processFigure:
+  title: "Antwortheader"
+  steps:
+    - title: "Eingabe"
+      description: "Headers"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Antwortheader"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "default-src 'self'"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wenn CSP- oder Cache-Einstellungen in Cloudflare Pages nicht greifen, prüfen Sie zuerst, ob die Antwort von einem statischen Asset oder einer Pages Function stammt. Dieser Artikel erklärt, wo `_headers` und die `Response` einer Function gelten, wo Sie die aktuelle Konfiguration finden und was nach der Veröffentlichung zu prüfen ist. Prüfen Sie die Header sowohl erfolgreicher Antworten als auch von Fehlerantworten, um fehlende Konfigurationen nach dem Hinzufügen einer API leichter zu erkennen.
@@ -50,3 +63,26 @@ Dynamische Routen finden Sie im [Code der Pages Functions](https://github.com/ac
 Die offizielle Website wird über mit GitHub verbundene Cloudflare Pages aus dem Branch `main` veröffentlicht. Die [aktuelle Node-Version](https://github.com/acecore-systems/acecore-net/blob/main/.node-version) steht in `.node-version`; die Build-Schritte sind in `package.json` festgelegt. CI prüft mit `npm run build`. Die Tabelle aus März 2026 mit „Node.js 22 / npx astro build“ beschreibt nicht den aktuellen Veröffentlichungsablauf.
 
 Prüfen Sie die PR-Vorschau, den Build von `main`, das Pages-Produktionsdeployment sowie Header und Inhalt der veröffentlichten URL jeweils getrennt. Die [offizielle Cloudflare-Dokumentation zu Pages-Headers](https://developers.cloudflare.com/pages/configuration/headers/) beschreibt die Konfiguration mit `_headers`.
+
+## Antwortheader — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+for (const raw of [
+  { "Content-Security-Policy": "default-src 'self'" },
+  { "Content-Security-Policy-Report-Only": "default-src 'self'" },
+]) {
+  const headers = new Headers(raw);
+  console.log(headers.get("content-security-policy") ?? "missing");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+default-src 'self'
+missing
+```
+
+Ein reiner Berichtsheader ergibt missing. Die ausliefernde Route prüfen. Das Vorhandensein belegt keine Wirksamkeit.

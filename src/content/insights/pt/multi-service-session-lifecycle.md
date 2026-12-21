@@ -2,7 +2,7 @@
 title: "Alinhar a validade do login entre serviços: renovação e reautenticação"
 description: "Desenho geral de validade de login, separando acesso explícito, servidor, cookies e provedor de identidade."
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Caso interno generalizado"
   text: "Baseado em mudanças de política e publicação em produção. Prazos e configurações internas são omitidos; não comprova comportamento prolongado de todos os usuários nem segurança integral."
+processFigure:
+  title: "Expiração"
+  steps:
+    - title: "Entrada"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Expiração"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Atualização de novembro de 2026: o login normal pode reutilizar sessão e consentimento válidos. Um token novo não significa nova autenticação: após verificar assinatura e outras alegações, confira o `auth_time` original e o prazo. Navegação ou reemissão não estende o prazo; autenticação adicional para ações sensíveis é definida separadamente.
@@ -88,3 +101,29 @@ O mesmo contrato é verificado no login e no cadastro, ao adicionar ou remover p
 A ativação de um segundo fator, o login na plataforma de identidade, a passagem pelo controle de acesso e uma gravação protegida no aplicativo também são verificados separadamente. Um teste limitado de gravação não substitui a verificação de todos os fluxos formais de OIDC nem comprova a rejeição de uma conta desativada. O cadastro, a configuração inicial, as telas de alteração e a API consultam as mesmas regras de entrada; os testes verificam juntos os valores de limite que devem ser rejeitados ou aceitos. Nenhum comprimento específico é apresentado como padrão universal.
 
 As telas e instruções de callback para login e cadastro também são separadas. Exibir uma tela ou confirmar o estado de saúde não equivale à aceitação da criação real de uma conta externa ou da concessão de consentimento. Ao remover um provedor, são revisados em conjunto o botão, o callback, a configuração, as instruções e os testes, e depois se verifica se restou algum caminho.
+
+## Expiração — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+Uma ação no minuto 55 mantém o limite de 60. Confira unidades e igualdade no limite.

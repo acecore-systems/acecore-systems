@@ -2,7 +2,7 @@
 title: "Technisches Design zur Übergabe des Kontexts eines Service-CTA an das Kontaktformular"
 description: "Implementierungsdesign, das den auf einer Serviceseite gelesenen Kontext an das Kontaktformular übergibt. Behandelt werden Mini-CTAs in Astro, der URL-Parameter-Vertrag, die anfängliche Kategorieauswahl, Subject-Prefill, mehrsprachige URLs, GA-Messung und Prüfung des generierten HTML."
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Website", "Services", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: Ein unbekannter service key fällt auf allgemeine Serviceanfragen zurück. Der gesendete Wert wird aus den option des Formulars gewählt; der URL-Wert selbst wird daher nicht direkt gesendet.
     - question: Wie funktioniert das auf einer mehrsprachigen Website?
       answer: CTA-Ziele werden pro locale erzeugt und sichtbare Formularlabels übersetzt. Stabile japanische Klassifikationswerte als gesendete Werte halten den Empfangsbetrieb konsistent.
+articleKind: implementation
 ---
 
 > **Aktualisierung vom September 2026:** Die Beispiele `ServiceSectionActions` und `service=web` dokumentieren das Unternehmenssite-Design vom Juni 2026. Heute übergeben [Acecore-Systems-Service-CTAs](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro) `category`, `service`, `from` und `entry`; das [Kontaktformular](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro) prüft kurze Service-Keys und belegt Kategorie und Betreff vor. Es nutzt auch versteckte Felder für Messung und Integration. Übernehmen Sie die damalige Entscheidung ohne versteckte Felder nicht als aktuellen Vertrag. URL-Werte müssen weiterhin erlaubten Formularoptionen zugeordnet werden.
@@ -437,6 +438,37 @@ Der Weg passt zum [technischen Design des Anfrage-KI-Chats](/blog/astro-ai-conta
 Der KI-Chat hilft, solange der Nutzer noch unsicher ist. Hat er die Serviceseite gelesen und sich entschieden, ist die direkte Weiterleitung ohne zusätzlichen Dialog natürlicher.
 
 Mehr Wege sollten nicht alle dieselbe Rolle erhalten. Dialog, CTA und Formular werden je nach Zustand des Nutzers eingesetzt.
+
+## Kontaktformular — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+Bei unbekannten oder mehrfachen Werten frei wählen lassen. Linkschlüssel mit den Formularoptionen vergleichen.
 
 ## Zusammenfassung
 

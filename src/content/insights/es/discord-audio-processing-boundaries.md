@@ -2,10 +2,23 @@
 title: "Procesamiento del audio de reuniones en Discord: grabación, transcripción y comprobaciones al detenerse"
 description: "Cómo diseñar por separado el procesamiento desde la recepción del audio hasta la transcripción, y las comprobaciones de consentimiento, retención y finalización al detenerse."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Operaciones"]
+processFigure:
+  title: "Decisiones"
+  steps:
+    - title: "Entrada"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Decisiones"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 En un sistema que genera actas a partir del audio de reuniones, no basta con poder recibir el audio: también hay que diseñar cómo se informa a los participantes, adónde se envía el audio y qué procesamiento queda pendiente al detenerse. Presentamos los límites de procesamiento que se verificaron, sin publicar conversaciones ni audios reales.
@@ -42,3 +55,33 @@ Simule una conversación que proponga el miércoles y al final lo cambie al vier
 ## Empezar las pruebas con audio sintético
 
 Utilice audios breves ficticios para probar el silencio, el habla continua, la situación en la que todas las plazas de procesamiento están ocupadas y los segmentos recibidos justo antes de detenerse. Compruebe por separado hasta dónde se completaron la recepción, la conversión, el envío y el almacenamiento, y decida cómo reintentar o eliminar los datos en caso de fallo. Introduzca el sistema en reuniones reales solo después de informar a los participantes, obtener su consentimiento y comprobar los permisos y los períodos de retención. Fecha de comprobación: 2026-11-17.
+
+## Decisiones — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+Aunque el día coincida, rechaza la propuesta inicial como prueba. Pide a una persona que marque la decisión final.

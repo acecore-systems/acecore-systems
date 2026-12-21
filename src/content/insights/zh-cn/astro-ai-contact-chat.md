@@ -2,7 +2,7 @@
 title: "在 Astro 网站中集成咨询 AI 聊天机器人的技术设计"
 description: "这是截至2026年6月的参考设计。本文介绍如何在 Astro + Cloudflare Pages 架构的静态网站中集成使用 OpenAI Responses API 的咨询 AI 聊天机器人。我们将 API 边界、站内上下文、提示词控制、按 locale 区分的 URL、Origin 检查、速率限制以及安全的 Markdown 链接渲染等内容，整理成便于移植到其他网站的形式。"
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Cloudflare", "网站", "AI", "服务"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: 不会。浏览器只会将问题发送到 /api/ai-contact，OpenAI Responses API 的调用和 API 密钥管理都在 Cloudflare Pages Function 端进行。
     - question: AI 回答中的链接可以随意显示吗？
       answer: 不会随意显示。只允许内部路径、同一 origin、acecore.net、官方 LINE，以及必要时使用的 mailto 和 tel；即使 Markdown 链接的 URL 前后有空格，也会先执行 trim 再进行安全判定。
+articleKind: implementation
 ---
 
 如果要在静态网站上尝试 AI 聊天，首先只让它为访客指引已公开的 FAQ，并将正式报价和业务受理交给表单。服务器端连接配置请参阅 [Cloudflare Pages：绑定](https://developers.cloudflare.com/pages/functions/bindings/)。正文中的 URL 判定属于当时的简化示例，因此在实际实现时，请使用相关文章中介绍的 URL 解析和允许列表，不要仅凭字符串前缀匹配就放行。
@@ -373,6 +374,32 @@ AI 集成并不是只要提问1次并收到回复就算完成。还要分别检�
 - 按服务区分的 CTA：将访客正在阅读的服务上下文传递到表单
 
 前者涉及 AI、API 边界、提示词和安全渲染；后者涉及表单 UX 和入口设计。分开整理更易阅读，也便于之后添加内部链接。
+
+## 输入长度 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+示例限制为八个 Unicode 码点，与字节数和词元数不同。请用户缩短后重发，避免截断条件。
 
 ## 总结
 

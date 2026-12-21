@@ -2,10 +2,23 @@
 title: "Using public registers for CRM candidates: preserve sources and differences for human review"
 description: "A design that separates original public data from acquisition observations and prevents duplicate, disappeared, or changed candidates from being automatically reflected in existing company records."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Data", "CRM", "Operations"]
+processFigure:
+  title: "Register imports"
+  steps:
+    - title: "Input"
+      description: "seen"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Register imports"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: '["A",1] new'
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 When creating CRM candidates from a public register, facilities with the same name do not necessarily belong to the same operator. Rather than directly treating updates or missing rows in the source data as updates to existing company records or evidence of closure, make sources and differences available for human review.
@@ -40,3 +53,32 @@ A renamed column can also yield 0 by preventing any reads. Count rows read, excl
 ## Steps to try first
 
 Prepare 2 versions of a small fictional CSV, including unchanged rows, changed rows, missing rows, and 2 rows with the same name. Save the originals and observation times, display only candidates, and confirm that existing data remains unchanged. Stop if acquisition fails or the terms of use change, and resume only after a person checks the source data. Decide on the retention period and deletion method before starting operations. Checked on: 2026-11-17.
+
+## Register imports — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+Combine the source with a stable ID. Row numbers can move after sorting. Verify company identity before merging records.

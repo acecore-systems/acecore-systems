@@ -2,7 +2,7 @@
 title: "Conception technique de l'intégration d'un chat IA de contact dans un site Astro"
 description: "Conception de référence établie en 2026/6. Ce document présente la conception technique d'un chat IA de contact utilisant l'API OpenAI Responses dans un site statique construit avec Astro + Cloudflare Pages. Il organise, sous une forme facilement réutilisable sur d'autres sites, la frontière de l'API, le contexte du site, le contrôle des prompts, les URL par locale, la vérification de l'origine, la limitation du débit et le rendu sécurisé des liens Markdown."
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Cloudflare", "Site web", "IA", "Services"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: Non. Le navigateur se contente d'envoyer la question à /api/ai-contact. L'appel à l'API OpenAI Responses et la gestion de la clé API sont effectués côté Cloudflare Pages Function.
     - question: Peut-on afficher librement des liens dans les réponses de l'IA ?
       answer: Non. Seuls les chemins internes, la même origine, acecore.net, la ligne officielle et, si nécessaire, mailto et tel sont autorisés. Même si l'URL d'un lien Markdown comporte des espaces avant ou après, ceux-ci sont supprimés avec trim avant la vérification de sécurité.
+articleKind: implementation
 ---
 
 Si vous testez un chat IA sur un site statique, commencez par le limiter à l'orientation vers la FAQ publiée et confiez au formulaire les demandes officielles de devis ou de prise en charge. Vérifiez la liaison côté serveur dans [Bindings de Cloudflare Pages](https://developers.cloudflare.com/pages/functions/bindings/). La vérification des URL décrite dans le corps de cet article est un exemple simplifié de l'époque. Lors de l'implémentation, utilisez l'analyse syntaxique des URL et une liste d'autorisation, comme expliqué dans l'article associé, et ne vous fiez pas à une simple correspondance au début de la chaîne.
@@ -373,6 +374,32 @@ Les sujets sont différents.
 - CTA par service : transmettre au formulaire le contexte du service consulté
 
 Le premier sujet concerne l'IA, la frontière API, le prompt et le rendu sécurisé. Le second porte sur l'expérience du formulaire et la conception des parcours. Les traiter séparément facilite la lecture et l'ajout de liens internes par la suite.
+
+## Taille du texte — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+La limite porte sur huit points de code Unicode. Demandez un texte plus court pour préserver les conditions sans troncature.
 
 ## Conclusion
 

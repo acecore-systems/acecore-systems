@@ -51,7 +51,7 @@ faq:
       answer: The biggest prerequisite is having journal data accumulated daily through cloud accounting software like MoneyForward. Copilot handles the organization and verification of accumulated data, so it cannot function without data.
     - question: How were journal inconsistencies detected?
       answer: Copilot was given the policy document (account category rules) and the journal ledger to cross-check, mechanically detecting entries that didn't match the rules. Out of 837 entries, 8 inconsistencies were found and corrected.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
 > **Added September 26, 2026:** This records one person’s filing work in March 2026. AI classification and form entry do not guarantee correct tax treatment. The filer must review source documents, the return, and the submission result; check the rules and procedure for the relevant year with [Japan’s National Tax Agency](https://www.nta.go.jp/taxes/shiraberu/shinkoku/kakutei.htm).
@@ -87,7 +87,7 @@ Thanks to this syncing, **837 journal entries** were already sitting in the clou
 
 - **[VS Code](https://code.visualstudio.com/)** — Editor, browser, terminal, and chat interface. Everything happened here
 - **[GitHub Copilot](https://github.com/features/copilot) Agent Mode ([Claude Opus 4.6](https://www.anthropic.com/claude))** — The main model for this project. It autonomously combined file editing (reading and writing Markdown), terminal command execution, and web operations via Simple Browser
-- **[Simple Browser](https://code.visualstudio.com/docs/editor/simple-browser) (VS Code's built-in browser)** — Copilot reads the DOM via [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) tools, clicks buttons and links with `click_element`, fills forms with `type_in_page`, and gets full page text with `read_page`. It serves as Copilot's "eyes and hands"
+- **Browser actions** — In this case [MCP](https://modelcontextprotocol.io/) tools read pages, selected buttons and filled forms. Available actions depend on the connection and permissions.
 
 ### Web Services
 

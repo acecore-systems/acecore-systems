@@ -2,7 +2,7 @@
 title: "Migrate Dynmap to 512px tiles: public checks and old R2 cleanup"
 description: "How to check render areas, normal and zoom images, and R2 storage during a 512px tile migration. An eight-server, 89-map example explains pre-deletion checks and conditions for cost comparisons."
 date: "2026-09-27T22:40:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/dynmap-512-migration.webp
 tags: ["Technology", "Cloudflare"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Scope of verification"
   text: "A production audit on September 11, 2026 confirmed the migration and removal of old images. We have not verified the billed amount or a cost reduction rate during normal operation."
+processFigure:
+  title: "Map tiles"
+  steps:
+    - title: "Input"
+      description: "511 / 512 / 513 / 1024 px"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Map tiles"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "511 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 We changed the map image format in a Dynmap setup that serves tiles from Cloudflare R2, then cleared the old data. The scope was eight servers and 89 maps. The critical part was the order: verify the new images in public before deleting the old ones.
@@ -76,3 +89,24 @@ Only then did we remove 11,707,356 old image and hash objects, about 51.71 GB. T
 Across two consecutive 24-hour windows that included the migration, successful PutObject calls fell from 240,835 to 90,423. Both windows included migration work, so the comparison is not a normal-operation reduction rate or a monthly cost estimate. The billed amount remains unverified.
 
 For similar migrations, inspect [R2 operation and storage metrics](https://developers.cloudflare.com/r2/platform/metrics-analytics/) separately, then verify public display, current images, and old data in that order. Decide the deletion scope and recovery method before removing anything.
+
+## Map tiles — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+for (const width of [511, 512, 513, 1024]) {
+  console.log(width, Math.ceil(width / 512));
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+511 1
+512 1
+513 2
+1024 2
+```
+
+At 513px include the last partial column. Add any left offset before rounding up. This estimates visible tiles only, excluding storage and zoom levels.

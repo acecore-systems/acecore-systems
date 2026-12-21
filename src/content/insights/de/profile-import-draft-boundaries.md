@@ -2,7 +2,7 @@
 title: "Profildaten als Entwurf importieren: vergleichen, auswählen, gezielt veröffentlichen"
 description: "Kandidaten aus einer öffentlichen Profil-URL in einen Entwurf übernehmen: begrenzte Medien, Erhalt bei Lesefehlern sowie Speichern und Veröffentlichen durch Eigentümer."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Umsetzung bestätigt; Abnahme mit echtem Konto steht aus"
   text: "Begrenzte öffentliche URL-, Bild- und Audioimporte sind implementiert und produktiv ausgeliefert. Synthetische Abläufe und ausgewählte öffentliche Medien wurden geprüft. Die Abnahme von Rechteprüfung, Speichern und Veröffentlichung durch echte Eigentümer steht aus. Offizieller Login liegt außerhalb des Umfangs; Quellenbeschränkungen werden nicht umgangen."
+processFigure:
+  title: "Entwürfe"
+  steps:
+    - title: "Eingabe"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Entwürfe"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wer ein vorhandenes Profil in einen anderen Editor überträgt, sollte die aktuellen Werte zuerst mit den Importvorschlägen vergleichen. Dieses anonymisierte Beispiel beschreibt die Grenzen zwischen Datenimport und Veröffentlichung eines Profils.
@@ -94,3 +107,35 @@ In den zugehörigen Formularen wurden außerdem das unnötige Titelfeld bei Verf
 Implementierung, CI und produktive Auslieferung begrenzter URLs, GIFs, Werkbilder und Audio sowie synthetische Bearbeitung, Rücknahme und ausgewählte öffentliche Dateien wurden geprüft. Das POTOFU-Quellprofil liefert weiterhin 429; ein CDN-Abruf belegt keinen Profilabruf. Die echte Abnahme von Rechteprüfung bis Speichern und Veröffentlichung ist offen. Geprüft am 14. Oktober 2026.
 
 Zu den Grenzen veröffentlichten CSS siehe [Sicheres Benutzer-CSS und versionierte öffentliche Designs](/insights/user-css-versioned-theme-safety/). Zu Login-Grenzen siehe [Sitzungslebenszyklen über mehrere Dienste hinweg](/insights/multi-service-session-lifecycle/).
+
+## Entwürfe — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+Leere und unveränderte Felder auslassen. Löschen ausdrücklich anfordern und vor dem Speichern die Version prüfen.

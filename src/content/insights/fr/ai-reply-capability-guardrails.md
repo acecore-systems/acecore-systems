@@ -2,7 +2,7 @@
 title: "Empêcher l’IA de promettre ce qu’elle ne peut pas tenir"
 description: "Éviter les promesses d’actions impossibles : contexte, fréquentation mesurée, fraîcheur et échecs, annonces cohérentes avec la personnalité, textes similaires et contrôles avant envoi."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Cas généralisé ; aucune conversation précise n’est publiée"
   text: "Ce cas couvre des changements de politique et de classification, des contrôles avant envoi, des tests, une mise en production et une observation opérationnelle limitée. Il ne contient ni publications ni comptes d’autres personnes et ne démontre pas qu’on peut empêcher toute formulation de promesse erronée."
+processFigure:
+  title: "Justificatifs"
+  steps:
+    - title: "Entrée"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Justificatifs"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Mise à jour de novembre 2026 : la demande explicite de l’auteur et l’approbation du texte proposé sont distinctes. Vérifiez état et doublons avant l’envoi ; en cas de résultat incertain, rapprochez les faits sans renvoi automatique. L’approbation ne prouve pas la publication.
@@ -85,3 +98,28 @@ Un texte validé ne suffit pas. Revérifier compte, session, restrictions, exclu
 La classification et les contrôles avant envoi ont été révisés, des tests de régression ont été exécutés, les brouillons générés ont été examinés et une observation opérationnelle limitée a suivi la mise en production. Cela ne démontre pas la sécurité pour toutes les conversations, reformulations ou évolutions du modèle. Un envoi externe exige aussi une autorisation et une approbation opérationnelles, en plus des contrôles de contenu. La condition d’arrêt de récupération décrite plus haut a été revue dans le code et dans un PR ; son fonctionnement en production reste à vérifier.
 
 Pour les limites des entrées de recherche, consultez [Synchroniser en sécurité le HTML public avec Vectorize](/fr/insights/cloudflare-vectorize-safe-implementation/) ; pour le rendu, consultez [Afficher en sécurité les liens Markdown des réponses de chat IA](/fr/insights/ai-chat-markdown-link-safety/).
+
+## Justificatifs — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+Exigez un reçu du service exécutant. Sans autorisation, bloquez même avec reçu. review impose une vérification humaine avant envoi.

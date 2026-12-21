@@ -2,7 +2,7 @@
 title: "Améliorations pratiques de l’accessibilité d’un site Astro"
 description: "Priorisez l’accessibilité Astro à partir d’une tâche réelle, comme un formulaire de contact."
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Accessibilité"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: "Non. Si la sémantique HTML est correcte, aria n'est pas nécessaire. Les attributs aria servent à compléter les informations que le HTML seul ne peut pas transmettre. Un usage excessif rend la lecture par les lecteurs d'écran trop verbeuse."
     - question: Un score de 100 en accessibilité PageSpeed signifie-t-il une conformité WCAG ?
       answer: "Un score de 100 ne garantit pas une conformité WCAG complète. Lighthouse a un nombre limité de critères vérifiés, et certains critères ne peuvent être vérifiés que manuellement (ordre logique de lecture, pertinence du texte alternatif, etc.). Les tests automatisés et manuels sont tous deux nécessaires."
+articleKind: implementation
 ---
 
 Priorisez l’accessibilité Astro à partir d’une tâche réelle, comme un formulaire de contact. Au clavier, saisissez, corrigez les erreurs et terminez, en confrontant libellés et notifications à [W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/). Vérifiez l’achèvement de la tâche séparément des scores automatiques.
@@ -263,6 +264,27 @@ Définissez `aria-current="page"` sur le numéro de page actuel pour indiquer au
 Lors de la copie réussie dans le presse-papiers, mettez dynamiquement à jour l'`aria-label` en « Copié » pour notifier le changement d'état aux lecteurs d'écran.
 
 ---
+
+## Étiquettes — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+Chaque étiquette doit avoir une cible. Corrigez ensemble for et id, puis testez le clic et le lecteur d’écran.
 
 ## Conclusion
 

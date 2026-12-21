@@ -2,7 +2,7 @@
 title: "为Astro引入Sveltia CMS：编辑、图片与认证设计"
 description: "为Astro引入Sveltia CMS时，先将经常更新的文章设为collection，检查图片存储、公开URL和冲突后的重新加载。"
 date: 2026-06-07T16:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "CMS", "Astro", "Cloudflare", "安全"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -68,6 +68,7 @@ faq:
       answer: PAT 可用于本地测试，但生产编辑时不应多人共用。Acecore 当前会核对通过 AcecoreID / Cloudflare Access 登录的用户及关联的 GitHub 身份，并在保存前检查仓库写入权限。文件操作由站点专用 GitHub App 执行。下文的 OAuth Worker 步骤记录的是早期配置。
     - question: 多语言网站应该让所有语言都能在 CMS 中编辑吗？
       answer: 小团队更适合只在 CMS 中编辑日语 source，再通过 PR 更新翻译。把所有语言都暴露给 CMS，会让审核和旧翻译检测变难。
+articleKind: implementation
 ---
 
 为Astro引入Sveltia CMS时，先将经常更新的文章设为collection，检查图片存储、公开URL和冲突后的重新加载。把[Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start)的基础配置与网站特定的认证、保存proxy分开设计。下文旧OAuth步骤不同于当前登录方式。
@@ -349,6 +350,34 @@ public/admin/runtime-config.js
 ```
 
 然后按顺序加入作者 relation、标签 relation、上传图片、source JSON、同步 direct publish 验证和翻译 PR task。
+
+## 编辑范围 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const paths = [
+  "src/content/blog/news.md",
+  "src/content/blog/en/news.md",
+  "src/pages/home.astro",
+];
+for (const path of paths) {
+  console.log(
+    path,
+    /^src\/content\/blog\/[a-z0-9-]+\.md$/.test(path) ? "article" : "review",
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+src/content/blog/news.md article
+src/content/blog/en/news.md review
+src/pages/home.astro review
+```
+
+检查规范化后的 Git 路径。如果包含译文或模板，请缩小 CMS 集合范围，并单独检查授权。
 
 ## 参考链接
 

@@ -2,7 +2,7 @@
 title: "운영 알림을 Nextcloud Talk에 연결하기: 감지, 전달, 해결을 구분하기"
 description: "주문 처리 예외와 검토가 필요한 콘텐츠를 비공개 Talk 방과 관리 화면으로 전달하는 일반화된 설계를 소개합니다. 최소 알림, 비밀정보 관리, 연결 테스트와 수락 범위를 다룹니다."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Nextcloud", "Monitoring", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "알림을 받았다고 문제가 해결된 것은 아닙니다"
   text: "구현, 프로덕션 배포, 활성화, 테스트 알림의 실제 수신을 확인했습니다. 실제 장애가 발생한 뒤 관리 화면에서 처리 완료까지 이어지는 전체 흐름과 스마트폰 푸시 수신은 검증하지 않았습니다."
+processFigure:
+  title: "알림 변화"
+  steps:
+    - title: "입력"
+      description: 'previous = "ok"'
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "알림 변화"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "ok -> failed"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 주문 처리 문제나 검토가 필요한 게시물을 발견해도 담당자가 알아차리지 못하면 대응이 진행되지 않습니다. 이 일반화된 사례는 고객 정보, 대화방 URL, 내부 구성을 드러내지 않고 내부 운영 알림을 Nextcloud Talk에 연결합니다.
@@ -63,3 +76,25 @@ Talk에는 [Bot이 메시지를 보내는 공식 API](https://nextcloud-talk.rea
 이 사례에서 테스트 메시지의 수신은 확인했습니다. 실제 운영 문제가 발생한 뒤 처리 완료까지 이어지는 전체 과정이나 스마트폰 푸시 수신은 확인하지 않았습니다. 알림 API의 성공 응답은 담당자가 메시지를 읽었거나 업무를 끝냈다는 증거가 아닙니다.
 
 정기 모니터링 알림을 정리하는 방법은 [OpenClaw 모니터링 및 장애 조사](/insights/openclaw-monitoring-investigation/)도 참고하세요.
+
+## 알림 변화 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+let previous = "ok";
+for (const state of ["failed", "failed", "ok", "failed"]) {
+  if (state !== previous) console.log(previous, "->", state);
+  previous = state;
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+ok -> failed
+failed -> ok
+ok -> failed
+```
+
+대상별 연속 오류를 묶고 복구 후 재발은 남깁니다. 실패 시 재시도하도록 대기 알림을 저장하세요.

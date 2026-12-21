@@ -2,7 +2,7 @@
 title: "Astro 블로그를 9개 언어로 지원하는 방법 ― 번역·URL·hreflang 구현 기록"
 description: "9개 언어를 지원하는 Astro 블로그를 예로 들어 번역 파일 배치와 언어별 URL 설계를 설명합니다. 번역된 글만 사이트맵에 넣고 hreflang으로 언어별 페이지를 연결하는 방법도 소개합니다."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Astro", "i18n", "웹사이트"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -64,6 +64,7 @@ faq:
       answer: "번역 파일이 없는 로케일의 글 URL은 생성하지 않습니다. 일본어 버전은 원래 URL에서 계속 공개하며, 언어를 전환하면 해당 로케일의 블로그 목록으로 이동합니다."
     - question: 새 글을 추가하면 번역도 필요한가요?
       answer: "일본어 버전을 공개할 때 번역은 필수가 아닙니다. 번역을 추가하려면 해당 언어 디렉터리에 같은 이름의 Markdown 파일을 배치하면 됩니다. 그러면 해당 언어의 글 URL·sitemap·hreflang이 생성 대상이 됩니다."
+articleKind: implementation
 ---
 
 > 2026년 11월 17일 업데이트: 이 글의 8개 언어 갱신은 [번역 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서 회수했습니다. 7개 언어는 Batch 결과이며 독일어 날짜 5곳을 수정했습니다. 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 Responses Batch를 사용했습니다. [번역 파이프라인](/insights/copilot-translation-pipeline/)을 참고하세요.
@@ -453,6 +454,31 @@ export const getStaticPaths = () =>
 ```
 
 `BaseLayout.astro`의 `<link rel="alternate" type="application/rss+xml">`도 로케일에 맞는 RSS URL을 자동 설정합니다.
+
+## 언어별 링크 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+공개된 두 버전은 각각 자신과 상대를 가리켜야 합니다. 그룹 ID와 생성된 head를 확인하고 미공개 fr은 제외하세요.
 
 ## 정리
 

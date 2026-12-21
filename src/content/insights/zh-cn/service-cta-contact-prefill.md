@@ -2,7 +2,7 @@
 title: "将服务CTA上下文传递到咨询表单的技术设计"
 description: "这是将用户在服务页面中阅读的上下文传递到咨询表单的实现设计。内容涵盖Astro网站中的迷你CTA、URL参数契约、表单类别的初始选择、主题prefill、多语言URL、GA计量和生成HTML检查，可复用于其他网站。"
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "网站", "服务", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: 未知service key会回退到服务综合咨询。发送值从表单侧的option中选择，因此不会把URL值直接当作接收值。
     - question: 多语言网站应如何处理？
       answer: 按locale生成CTA链接，并翻译表单显示标签。另一方面，将接收值统一为稳定的日语分类名称，可减少接收方运营上的偏差。
+articleKind: implementation
 ---
 
 > **2026年9月更新:** 下面的 `ServiceSectionActions` 和 `service=web` 示例记录了2026年6月企业网站的方案。现在[Acecore Systems的服务CTA](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro)传递 `category`、`service`、`from` 和 `entry`；[联系表单](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro)验证简短的服务键，并预选类别与主题。当前还使用hidden字段进行统计和集成，因此不要把旧文“不使用hidden字段”的选择当作现行约定。URL参数仍须映射到允许的表单选项。
@@ -437,6 +438,37 @@ rg -n "相談対象サービス" dist\contact\index.html
 AI聊天适合仍在犹豫的用户。相反，对于读完服务页面并决定“咨询这项服务”的用户，不经对话直接送到表单更自然。
 
 增加导流时，不要让所有导流承担相同角色。应根据用户状态分别使用对话、CTA和表单。
+
+## 联系表单 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+值重复或未知时允许手动选择。预选失败时对照链接参数与表单选项。
 
 ## 总结
 

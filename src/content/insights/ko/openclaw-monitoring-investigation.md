@@ -2,7 +2,7 @@
 title: "OpenClaw로 모니터링과 장애 조사를 연결하기: 탐지·증거·판단의 경계"
 description: "정기 점검과 권한을 제한한 OpenClaw 조사를 연결하고, 검증한 운영 범위와 미검증 복구 범위를 설명합니다."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "검증 범위"
   text: "내부 운영 사례를 일반화했습니다. 정기 실행, 통제된 조사, 시간 초과 시 일부 증거 보존을 확인했습니다. 실제 장애 진단 정확도와 자동 복구는 입증하지 않았습니다."
+processFigure:
+  title: "관측 누락"
+  steps:
+    - title: "입력"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "관측 누락"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026년 11월 업데이트: 감시 호스트를 옮길 때 실행 호스트를 구분하고 이전 대상에서 알림 없는 dry-run과 정기 감시 성공을 확인했습니다. 다른 응답 경로는 합성 응답으로 시험했으며 실제 Discord 메시지 수용 성공은 확인되지 않았습니다.
@@ -84,3 +97,25 @@ callout:
 queue 투입·전송 시도·API 결과·실제 수신도 나눕니다. 연결 시험 수신은[Talk 알림](/insights/nextcloud-talk-operations-notifications/), 대상 데이터 복원은[restic](/insights/restic-r2-backup-verification/), 저장 대기 분석은[Minecraft 지연 조사](/insights/minecraft-latency-investigation/)를 참조하세요.
 
 기록에는 알림 시험, 일별 실패 경향, 정기 검토, 격리 데이터 복구 시험도 있습니다. 각각 대상과 결과를 남기며 장애 티켓 종료·제품 전체 수용·자동 복구까지 입증한 것으로 보지 않습니다.
+
+## 관측 누락 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+관측이 빠지면 마지막으로 확인한 장애 상태를 유지합니다. 시각을 표시하고 오래된 값은 조치 전에 다시 확인하세요.

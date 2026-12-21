@@ -2,9 +2,23 @@
 title: "使用Git和DVC恢复视频与音乐编辑素材：分别验证播放和编辑"
 description: "介绍如何关联Git中的编辑定义与DVC中的素材，并依次验证哈希、播放及在编辑应用中重新保存。"
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Git", "DVC", "制作"]
+processFigure:
+  title: "音频素材"
+  steps:
+    - title: "输入"
+      description: "voice.wav"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "音频素材"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "missing [ 'voice.wav' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 即使视频或音乐的成品文件可以播放，也不一定能恢复编辑，素材引用失效或缺少应用程序都可能造成障碍。使用Git管理编辑定义、通过DVC关联大型素材的版本时，应分别记录已恢复到什么程度。
@@ -38,3 +52,35 @@ tags: ["Git", "DVC", "制作"]
 4. 在编辑应用中打开，另存为后再次打开，检查编辑状态。
 
 应用版本、字体、插件、音源和权利也会影响恢复。即使自动比较结果一致，声音和画面的质量是否符合预期仍需人工确认。请先使用虚构素材制作的短项目测试整套步骤，并记录验证日期和尚未验证的存储位置。验证日期：2026年11月17日。
+
+## 音频素材 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "media-test-"));
+try {
+  const files = ["mix.wav", "voice.wav"];
+  for (const name of files) {
+    writeFileSync(join(dir, name), "fixture");
+    console.log(
+      "missing",
+      files.filter((f) => !existsSync(join(dir, f))),
+    );
+  }
+} finally {
+  rmSync(dir, { recursive: true });
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+missing [ 'voice.wav' ]
+missing []
+```
+
+仅恢复混音文件仍缺少人声。比较编辑器引用路径与 DVC 恢复路径，另行测试播放和插件。

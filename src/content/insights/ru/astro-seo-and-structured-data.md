@@ -4,7 +4,7 @@ description: "Пошаговое руководство по правильно�
 date: 2026-03-25T11:00
 author: gui
 tags: ["Технологии", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px рекомендуется. Это соотношение оптимально для X (Twitter) при использовании summary_large_image."
     - question: Влияет ли приоритет в карте сайта на SEO?
       answer: "Google игнорирует `priority` и `changefreq`; выдуманные значения не дают преимуществ в SEO."
+articleKind: implementation
 ---
 
 Начните SEO в Astro с проверки title, description, canonical и JSON-LD в сгенерированном HTML показательной статьи на соответствие видимому содержимому. Проверьте обязательные поля по [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data), после публикации — Search Console. Корректный синтаксис не гарантирует расширенные результаты или позиции.
@@ -197,6 +198,28 @@ items: posts.map((post) => ({
 Эти настройки помогают передать публичное содержимое поисковым системам. Позиции зависят не только от качества и частоты обновлений, а завершённая настройка не доказывает рост трафика. Анализируйте запросы, показы и кликабельность после публикации, улучшая ответы на задачи читателя.
 
 ---
+
+## Канонический адрес — Локальная проверка
+
+В пустой папке сохраните код как `check.mjs` и выполните `node check.mjs`. Достаточно встроенных средств Node.js 24.24.0.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**Результат запуска (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+Разрешите относительные пути и сравните mainEntityOfPage с каноническим адресом. Проверьте последнюю косую черту после перенаправления.
 
 ## Серия статей
 

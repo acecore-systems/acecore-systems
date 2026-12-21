@@ -2,7 +2,7 @@
 title: "Conception technique pour transmettre le contexte d’un CTA de service au formulaire de contact"
 description: "Conception d’implémentation permettant de transmettre au formulaire le contexte lu sur une page de service. Elle couvre les mini-CTA dans Astro, le contrat de paramètres URL, la sélection initiale de catégorie, le prefill de l’objet, les URL multilingues, la mesure GA et la vérification du HTML généré."
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Site web", "Services", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: Un service key inconnu revient aux demandes générales. La valeur envoyée est choisie parmi les option du formulaire, de sorte que la valeur URL n’est jamais utilisée directement.
     - question: Comment procéder sur un site multilingue ?
       answer: Générez la destination du CTA pour chaque locale et traduisez les libellés affichés dans le formulaire. Conserver des valeurs envoyées alignées sur des classifications japonaises stables rend l’exploitation destinataire plus cohérente.
+articleKind: implementation
 ---
 
 > **Mise à jour de septembre 2026:** Les exemples `ServiceSectionActions` et `service=web` décrivent le site corporate de juin 2026. Aujourd’hui, les [CTA de services Acecore Systems](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro) transmettent `category`, `service`, `from` et `entry` ; le [formulaire](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro) valide une clé courte et présélectionne catégorie et objet. Il utilise aussi des champs masqués pour la mesure et l’intégration : ne reprenez pas l’ancien choix « sans champs masqués » comme contrat actuel. Les valeurs d’URL doivent toujours être associées à des options autorisées.
@@ -437,6 +438,37 @@ Ce parcours fonctionne avec la [conception technique du chat de contact avec IA]
 Le chat est utile lorsque l’utilisateur hésite encore. S’il a terminé la page et décidé de consulter sur ce service, l’envoyer directement au formulaire sans conversation est plus naturel.
 
 Lorsqu’on multiplie les parcours, il ne faut pas leur donner le même rôle. Conversation, CTA et formulaire s’emploient selon l’état de l’utilisateur.
+
+## Formulaire de contact — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+En cas de valeur inconnue ou répétée, laissez le choix libre. Comparez la clé du lien aux options.
 
 ## Résumé
 

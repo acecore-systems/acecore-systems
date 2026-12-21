@@ -2,7 +2,7 @@
 title: "Dynmap迁移到512px瓦片：公开验证与R2旧图像清理"
 description: "介绍512px瓦片迁移中渲染范围、普通与缩放图像、R2保存位置的验证方法。通过8台服务器、89张地图的实例说明删除前检查及费用比较条件。"
 date: "2026-09-27T22:40:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/dynmap-512-migration.webp
 tags: ["技术", "Cloudflare"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "已验证的范围"
   text: "2026 年 9 月 11 日的生产审计确认迁移及旧图片清理完成。账单金额和正常运行时的费用降幅尚未核实。"
+processFigure:
+  title: "地图瓦片"
+  steps:
+    - title: "输入"
+      description: "511 / 512 / 513 / 1024 px"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "地图瓦片"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "511 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 我们对从 Cloudflare R2 分发地图图片的 Dynmap 配置进行了格式切换，并清理旧数据。范围是八台服务器、89 张地图。关键在于顺序：先确认新图片已公开显示，再删除旧图片。
@@ -76,3 +89,24 @@ callout:
 在两个包含迁移工作的连续 24 小时区间中，成功的 PutObject 从 240,835 次降至 90,423 次。两个区间都包含迁移操作，因此不能据此推算正常运行时的降幅或月费。实际账单金额尚未核实。
 
 类似迁移应分别查看 [R2 操作量与存储量指标](https://developers.cloudflare.com/r2/platform/metrics-analytics/)，再依次检查公开显示、现行图片和旧数据。删除之前，应先确定目标范围与恢复方法。
+
+## 地图瓦片 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+for (const width of [511, 512, 513, 1024]) {
+  console.log(width, Math.ceil(width / 512));
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+511 1
+512 1
+513 2
+1024 2
+```
+
+宽度为 513px 时要计入最后不满一列的部分。先加左侧偏移再向上取整。存储量和缩放级别需另算。

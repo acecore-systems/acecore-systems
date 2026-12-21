@@ -7,7 +7,20 @@ date: 2026-03-15T00:00
 author: gui
 tags: ["技术", "Cloudflare", "安全"]
 image: "/images/insights/covers/cloudflare-pages-security-cover-v2.webp"
-lastUpdated: "2026-10-20T09:59:18Z"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+processFigure:
+  title: "响应头"
+  steps:
+    - title: "输入"
+      description: "Headers"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "响应头"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "default-src 'self'"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Cloudflare Pages 的 CSP 或缓存设置未生效时，首先检查响应来自静态资源还是 Pages Functions。本文整理 `_headers` 与 Function 的 `Response` 各自适用的范围、当前配置的查看位置，以及发布后的核查事项。 除了成功响应，还应检查错误响应的响应头，这有助于发现新增 API 后遗漏的配置。
@@ -50,3 +63,26 @@ Cloudflare Pages 的 CSP 或缓存设置未生效时，首先检查响应来自�
 官网通过连接到 GitHub 的 Cloudflare Pages 发布 `main`。[当前 Node.js 版本](https://github.com/acecore-systems/acecore-net/blob/main/.node-version)记录在 `.node-version` 中，构建步骤写在 `package.json` 中，CI 通过 `npm run build` 进行验证。2026年3月的“Node.js 22 / npx astro build”表格并非当前的发布步骤。
 
 核验发布情况时，应分别检查 PR 预览、main 构建、Pages 生产部署，以及公开 URL 的响应头和正文。[Cloudflare Pages Headers 官方文档](https://developers.cloudflare.com/pages/configuration/headers/)可用于查看 `_headers` 设置。
+
+## 响应头 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+for (const raw of [
+  { "Content-Security-Policy": "default-src 'self'" },
+  { "Content-Security-Policy-Report-Only": "default-src 'self'" },
+]) {
+  const headers = new Headers(raw);
+  console.log(headers.get("content-security-policy") ?? "missing");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+default-src 'self'
+missing
+```
+
+仅有报告模式的响应头时结果为 missing。检查实际响应的路由，另行测试策略效果。

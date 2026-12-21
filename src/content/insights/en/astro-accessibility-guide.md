@@ -2,7 +2,7 @@
 title: "Practical Accessibility Improvements for an Astro Site"
 description: "Prioritize Astro accessibility work around a task users need to complete, such as a contact form."
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Accessibility"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: 'No. If HTML semantics are correct, aria is unnecessary. Aria attributes are meant to supplement "information that HTML alone cannot convey." Overusing them can make screen reader output overly verbose.'
     - question: Does a PageSpeed Accessibility score of 100 mean WCAG compliance?
       answer: "Even a score of 100 doesn't guarantee full WCAG compliance. Lighthouse has limited check items, and some criteria can only be verified manually (logical reading order, appropriate alt text, etc.). Both automated and manual testing are necessary."
+articleKind: implementation
 ---
 
 Prioritize Astro accessibility work around a task users need to complete, such as a contact form. Use the keyboard to enter data, correct errors and finish, checking labels and notifications against [W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/). Verify task completion separately from the automated scores reported below.
@@ -263,6 +264,27 @@ Set `aria-current="page"` on the current page number to notify screen readers th
 When clipboard copy succeeds, dynamically update `aria-label` to "Copied" to notify screen readers of the state change.
 
 ---
+
+## Form labels — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+Expect one match per label. For zero or multiple matches, fix both for and id, then click the label and check the screen reader.
 
 ## Summary
 

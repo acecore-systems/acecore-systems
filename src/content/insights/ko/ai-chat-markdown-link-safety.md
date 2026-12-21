@@ -2,7 +2,7 @@
 title: "AI 채팅 응답의 Markdown 링크를 안전하게 렌더링하는 구현 설계"
 description: "AI 채팅 응답에 포함된 Markdown 링크를 HTML로 안전하게 변환하기 위한 구현 메모입니다. URL 앞뒤의 공백을 허용하되 trim, 허용 목록, DOM 생성, fallback, 테스트 사례를 각각 분리해 생각하면 다른 사이트에도 재사용하기 쉬운 렌더러가 됩니다."
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "웹사이트", "AI", "보안", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: 공백 자체를 허용하는 것이 위험한 게 아니라, trim한 뒤 무엇을 허용할지가 중요합니다. trim한 href를 허용 목록으로 검사하면 모델의 표기 차이에 더 잘 대응하면서 안전성을 유지할 수 있습니다.
     - question: 허용할 수 없는 URL은 삭제해야 하나요?
       answer: 대부분의 경우 삭제하는 것보다 텍스트로 표시하는 편이 디버깅하기 쉽고 사용자에게도 답변의 맥락이 남습니다. 다만 의심스러운 문자열을 완전히 숨기려는 운영 방식이라면 링크 전체를 제거할 수도 있습니다.
+articleKind: implementation
 ---
 
 AI 응답 링크가 문자열 그대로 남는다면, 먼저 같은 입력을 분석, URL 검증, DOM 렌더링 순으로 처리해 어느 단계에서 실패하는지 파악합니다. 표시 문자열에는 [MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent)와 같은 텍스트용 API를 사용하고, 링크를 만들 수 있는지 여부와 HTML 해석을 뒤섞지 않는 것이 기존 채팅에 적용하는 출발점입니다.
@@ -240,6 +241,34 @@ AI 채팅에서 사용하는 Markdown은 제한할 수 있습니다.
 표, 이미지, HTML, 각주, 여러 단계의 깊은 제목까지 지원하면 렌더러의 책임이 갑자기 커집니다. 채팅 UI에서는 읽기 쉽게 안내할 수 있으면 충분합니다.
 
 필요해지면 검증된 Markdown 라이브러리를 사용하는 방법도 있습니다. 다만 이 경우에도 “HTML을 허용할지”, “URL을 어떻게 제한할지”, “외부 링크에 무엇을 추가할지”는 별도로 결정해야 합니다.
+
+## 링크 목적지 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+skip이면 일반 텍스트로 표시합니다. 슬래시 두 개로 시작하면 호스트가 바뀔 수 있습니다. 상대 링크도 막히면 기준 URL을 확인하세요.
 
 ## 요약
 

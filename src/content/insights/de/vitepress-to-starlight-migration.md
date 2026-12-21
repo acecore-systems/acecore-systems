@@ -45,7 +45,8 @@ faq:
       answer: "Wir luden Mermaid von jsdelivr und übergaben Definitionen an Zielelemente. Das entfernt die npm-Abhängigkeit; CDN-Verfügbarkeit und Versionskompatibilität bleiben zu prüfen."
     - question: Wie viel Aufwand erfordert die Migration?
       answer: Die Hauptaufgaben sind die Konvertierung der Verzeichnisstruktur (docs/ → src/content/docs/) und die Anpassung des Frontmatters. Da der Inhalt selbst Markdown ist, kann er unverändert wiederverwendet werden, was die Migration relativ schnell macht.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Hier ist eine Anleitung zur Migration einer VitePress-Dokumentationssite zu Astro + Starlight. Wenn Ihre Hauptseite auf Astro läuft, vereinfacht die Zusammenführung Ihrer Dokumentation unter Starlight den Betrieb. Wir behandeln auch die Migration von Mermaid-Diagrammen zum CDN.
@@ -128,6 +129,29 @@ export default defineConfig({
 
 In der VitePress-Umgebung wurde UnoCSS für benutzerdefinierte Styles verwendet, aber Starlight bietet ausreichende integrierte Standard-Styles. Wir haben `uno.config.ts` und zugehörige Pakete entfernt und die Abhängigkeiten verschlankt.
 
+## Alte Lesezeichen — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const output = new Set(["/guide/", "/intro/"]);
+const redirects = new Map([["/start", "/intro/"]]);
+for (const old of ["/guide/", "/start", "/faq"]) {
+  const path = redirects.get(old) ?? old;
+  console.log(old, output.has(path) ? path : "missing");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+/guide/ /guide/
+/start /intro/
+/faq missing
+```
+
+Bei faq Inhalt und Weiterleitung prüfen. URL-Liste neu erstellen. Eine Seite mit Diagrammen und Links über beide URLs und ohne Grafiken testen. Eigene Plugins beeinflussen die Dauer.
+
 ## Mermaid-Diagramm CDN-Migration
 
 Die Dokumente nutzten `vitepress-plugin-mermaid`. Für einheitliche Abhängigkeiten wählten wir CDN-Laden in Starlight. Die [offizielle Plugin-Liste](https://starlight.astro.build/resources/plugins/) zeigt Erweiterungen; CDN ist nicht die einzige Möglichkeit.
@@ -182,7 +206,3 @@ graph TD
 | Deployment    | Cloudflare Pages         | Cloudflare Pages (unverändert) |
 
 Durch die Framework-Vereinheitlichung können `astro.config.mjs`-Konfigurationsmuster und Deployment-Einstellungen über mehrere Projekte hinweg geteilt werden.
-
-## Fazit
-
-Framework-Vereinheitlichung mag nicht „dringend" sein, aber je länger man betreibt, desto mehr zahlt es sich aus. Die Migration von VitePress zu Starlight kann in wenigen Stunden abgeschlossen werden, und der CDN-Ansatz für Mermaid ist eigentlich eine Befreiung vom Plugin-Management. Wenn Sie mehrere Projekte betreiben, sollten Sie eine Vereinheitlichung Ihres Tech-Stacks in Betracht ziehen.

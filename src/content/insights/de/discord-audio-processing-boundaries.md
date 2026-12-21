@@ -2,10 +2,23 @@
 title: "Discord-Besprechungen verarbeiten: Aufzeichnung, Transkription und Abschluss"
 description: "So planen Sie den Ablauf vom Audioempfang bis zur Transkription sowie Einwilligung, Aufbewahrung und Abschlussprüfung."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Betrieb"]
+processFigure:
+  title: "Sitzungsbeschlüsse"
+  steps:
+    - title: "Eingabe"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Sitzungsbeschlüsse"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wer aus Besprechungen Protokolle erstellt, muss neben dem Audioempfang auch die Information der Teilnehmenden, die Übermittlung und den Abschluss laufender Aufträge planen. Die folgenden Beispiele stammen aus Funktionstests mit künstlichen Audiodaten.
@@ -42,3 +55,33 @@ Testen Sie ein Gespräch, in dem aus dem anfangs vorgeschlagenen Mittwoch zum Sc
 ## Mit künstlichem Audio testen
 
 Nutzen Sie kurze künstliche Aufnahmen, um Stille, fortlaufende Sprache, ausgeschöpfte Kapazität und einen Abschnitt unmittelbar vor dem Beenden zu testen. Prüfen Sie für Empfang, Konvertierung, Übermittlung und Speicherung jeweils, ob der Schritt abgeschlossen wurde. Legen Sie fest, wie Sie Fehler erneut verarbeiten und Daten löschen. Klären Sie vor dem Einsatz in einer echten Besprechung die Information und Einwilligung der Teilnehmenden, die Zugriffsrechte und die Aufbewahrungsfristen. Stand: 2026-11-17.
+
+## Sitzungsbeschlüsse — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+Auch beim richtigen Wochentag reicht der erste Vorschlag als Beleg nicht aus. Den endgültigen Beschluss manuell markieren.

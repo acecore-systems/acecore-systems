@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize 实现指南：安全同步已发布 HTML"
 description: "详细说明如何从已发布 HTML 创建 corpus、保留 Pagefind，并安全运行 Vectorize 同步。"
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Cloudflare", "Vectorize", "Workers AI", "站内搜索"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -115,6 +115,7 @@ faq:
       answer: "model、dimensions 和 metric 是 corpus、index、API 与同步共同遵守的契约。不同 dimensions 的 vector 绝不能混在同一个 index。index 设置在创建后无法更改，因此创建前要确认最新官方规范和实际输出 shape。"
     - question: 在什么阶段可以判断导入完成？
       answer: "merge 或本地 test 本身不代表完成。在 Preview 中确认 Pagefind 和 UI fallback；在 Production 中确认已发布 commit 与 corpus 一致、index 同步、mutation 收敛、相关搜索、rate limit 和停止步骤后，才记录为正在运行。"
+articleKind: implementation
 ---
 
 > 公开聊天从Pages获取搜索正文失败时，将公开语料正文保存到现有Vectorize元数据，并保留来源、语言和数量限制。范围仅限公开内容。JSON和SSE响应检查及回答质量评估是独立的验证项目。 [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -504,6 +505,38 @@ Pages Preview
 ```
 
 没有必要一开始就加入 LLM 回答生成。首先构建能够安全返回相关页面、并可以进行评估的搜索。以后增加回答生成时，也要把获取的原文、可引用 URL 和不能回答的条件设计为单独契约。
+
+## 搜索响应 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+lookup 时获取已发布正文，empty 时调整问题，error 时检查读取过程。分页未完成时保留旧索引。
 
 ## 总结
 

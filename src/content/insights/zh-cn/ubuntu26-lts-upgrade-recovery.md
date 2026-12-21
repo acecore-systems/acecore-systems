@@ -27,7 +27,8 @@ processFigure:
       description: "检查外部连接、自动启动、恢复原有配置以及新的备份。"
       icon: i-lucide-shield-check
       accent: emerald
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 更新运行中的 Ubuntu 服务器时，除了更新软件包，还必须执行停止服务、并在重启后恢复运维的步骤。SSH 连接中断、认证设置与新版本规范不兼容、无法读取备份等问题，可能会在更新命令结束后才出现。
@@ -280,3 +281,28 @@ SSSD 是将 Linux 连接到 AD 或 LDAP 等用户信息和认证基础设施的�
 恢复接收请求后，确认没有残留维护用临时 unit 或规则。对于已启用备份的目标，应重新保存完成状态，并恢复**这个新的保存版本**进行验证。不要把更新前成功恢复的结果当作更新后备份的证据。若备份原本是有意停用的，则保持原来的停用状态。
 
 在最后的作业记录中，写明变更内容、命令退出结果、恢复过程中新增的操作、已验证范围和仍保留的暂缓项目。如果未测试真实用户登录或主要操作，应将相应项目标记为未确认。还应分别记录成功取出部分备份内容，以及能够在另一环境恢复整个服务这两种情况。
+
+## 升级验收 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const required = ["login", "web", "job"];
+for (const result of [
+  { login: true },
+  { login: true, web: true, job: false },
+  { login: true, web: true, job: true },
+]) {
+  console.log(required.filter((k) => result[k] !== true));
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+[ 'web', 'job' ]
+[ 'job' ]
+[]
+```
+
+登录成功后仍需检查后台任务。将故障服务的日志与升级前的状态比较。

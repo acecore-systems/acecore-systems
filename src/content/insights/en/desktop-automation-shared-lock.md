@@ -2,9 +2,23 @@
 title: "Safely Separating Automated Authentication Screen Operations: Preventing Simultaneous Input on a Shared Desktop"
 description: "How to design the scope of mutual exclusion, stop on contention, and recheck the target immediately before submission when multiple automations use the same screen."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Automation", "Operations"]
+processFigure:
+  title: "Lock ownership"
+  steps:
+    - title: "Input"
+      description: "owner"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Lock ownership"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "1 enter"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 When multiple automations operate the same desktop at the same time, one may enter data into a screen opened by another. When working with authentication screens, it is important to limit screen operations to one at a time and verify the target immediately before submission. This article explains the approach using synthetic tests that do not involve secrets or real endpoints.
@@ -33,3 +47,35 @@ If it is unclear whether a submission has already occurred, check the state on t
 ## What to try first
 
 Prepare a fictional form and start two processes at the same time. Verify that only one operates the screen, that the other stops before entering data, and that the next process can resume even after an exception occurs. Add a case where the screen changes partway through, and ensure that no submission occurs if the recheck fails. Verified on: 2026-11-17.
+
+## Lock ownership — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+let owner;
+function acquire(id) {
+  if (owner === undefined) owner = id;
+  console.log(id, owner === id ? "enter" : "wait");
+}
+function release(id) {
+  if (owner === id) owner = undefined;
+}
+acquire(1);
+acquire(2);
+release(1);
+acquire(2);
+release(1);
+console.log("owner", owner);
+```
+
+**Observed output (2026-12-21)**
+
+```text
+1 enter
+2 wait
+2 enter
+owner 2
+```
+
+Assign a fresh ID per request. A late release must leave the new owner intact. Compare and update atomically in shared storage and recheck before acting.

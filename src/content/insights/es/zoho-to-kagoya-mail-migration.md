@@ -82,7 +82,8 @@ faq:
       answer: Aumenta la probabilidad de que el servidor de correo receptor clasifique el mensaje como spam. Especialmente Gmail es estricto, y cada vez son más los casos en que se requiere PASS en ambos, SPF y DKIM.
     - question: ¿Qué sucede con los datos al cancelar Zoho Workplace?
       answer: Cuando expira el plan de pago, se pasa automáticamente al plan gratuito. El plan gratuito también tiene límites de almacenamiento, por lo que es recomendable exportar los datos necesarios con anterioridad. Si se elimina la cuenta, se pierden todos los datos.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **Añadido el 26 de septiembre de 2026:** Los precios, pasos del panel y valores DNS documentan la migración de aquel momento. No los copies a otro dominio sin comprobar la información actual de [KAGOYA MAIL](https://www.kagoya.jp/mail/) y [Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html), tu contrato y los valores de autenticación de tu propio dominio.
@@ -259,6 +260,31 @@ Una vez completada la auditoría de datos y confirmado que el envío y recepció
 5. Seleccionar el motivo y confirmar **Cambiar al plan gratuito**
 
 Si está marcada la opción "Se hará el downgrade automáticamente al final del periodo de facturación actual", las funciones del plan de pago seguirán disponibles hasta el final del periodo y luego se pasará automáticamente al plan gratuito. Como precaución ante una posible reversión, se recomienda no eliminar inmediatamente sino mantener un periodo de observación con el plan gratuito.
+
+## Carpetas de correo — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+Los totales coinciden pero falta m2 en la bandeja de entrada. Revisa fecha y carpetas. Comprueba mensajes y adjuntos porque los identificadores pueden faltar o repetirse.
 
 ## Conclusión
 

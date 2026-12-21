@@ -2,7 +2,7 @@
 title: "Benutzer-CSS und öffentliche Themes sicher verwalten: gemeinsame Quelle, begrenztes Rendering und feste Versionen"
 description: "Gemeinsamer CSS-Quelltext für GUI und Handbearbeitung, sichere Darstellung und sofortige Anwendung fester Store-Themes. Separate Seiten/Karten, Eigentümervorschau, Entwürfe und Veröffentlichung."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/user-css-versioned-theme-safety-cover-v1.webp
 tags: ["CSS", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Implementierungsprüfungen sind keine vollständige Abnahme durch Nutzer"
   text: "CSS/GUI, versionierter Store, sofortige Anwendung, unabhängige Ziele und Eigentümervorschau sind integriert und produktiv ausgeliefert; öffentliche Darstellung wurde geprüft. Authentifizierte Abläufe nutzten synthetische Profile. Echte Zustimmung, Anwendung, Speichern und Veröffentlichung sowie Verkäufe sind nicht belegt."
+processFigure:
+  title: "Designversionen"
+  steps:
+    - title: "Eingabe"
+      description: "releases"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Designversionen"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "1 blue"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Aktualisierung November 2026: Vertrauenswürdige Darstellungsregeln bewahren die Maße gemeinsamer Kopf- und Fußbereiche gegen Änderungen durch generierte Themes, während etwa Farben erhalten bleiben. Das Profil-Layout bleibt getrennt; gespeichertes CSS und öffentliche Snapshots werden nicht umgeschrieben. Öffentliche Ansicht, Bearbeitung, Kandidat und Store-Vorschau wurden bei verschiedenen Breiten geprüft.
@@ -85,3 +98,27 @@ Wenn ein Autor ein Theme auslistet, sind neue Entdeckungen und Anwendungen nicht
 Bereichsfremde Selektoren, externe Abrufe, Kapazität, Konflikte, Wiederholungen, Delisting, Sperrung und Rückkehr prüfen. Auslieferung fester Versionen, CSS/GUI, unabhängiger Ziele und Vorschau sowie öffentliche Kataloge und echte Karten wurden geprüft. Authentifizierte Tests sind synthetisch; echte Zustimmung, Anwendung, Speicherung und Veröffentlichung bleiben offen. Bedingungen verhindern nicht jede Kopie ausgelieferten CSS. Geprüft am 14. Oktober 2026.
 
 Zum Eingabeteil der Bearbeitung siehe [Profilinformationen als Entwurf importieren](/insights/profile-import-draft-boundaries/); zu CMS-Abläufen siehe [den Sveltia-CMS-Leitfaden](/insights/cms-selection-and-turnstile/).
+
+## Designversionen — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const releases = new Map([
+  [1, "blue"],
+  [2, "green"],
+]);
+for (const pinned of [1, 2, 3]) {
+  console.log(pinned, releases.get(pinned) ?? "default");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+1 blue
+2 green
+3 default
+```
+
+Version 1 liefert auch nach Einführung von 2 weiterhin blue. Kein stiller Wechsel. CSS und Sperren vor dem Laden prüfen.

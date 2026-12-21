@@ -2,7 +2,7 @@
 title: "用 Sveltia CMS 运营多语言博客的方法"
 description: "以日语正本生成8种语言静态页面，说明OpenAI Batch对数字、URL、代码的保护、全部结果验证后写入、翻译PR、CI及GitHub关联发布。"
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -79,6 +79,7 @@ faq:
       answer: "问题不在于是否使用 AI，而在于是否发布了没有用户价值的大量页面。术语、事实、链接和自然度都需要审核。"
     - question: 翻译页面会被视为重复内容吗？
       answer: "Google 的说明是，主要内容已经翻译的本地化页面不会仅因为内容对应就成为重复页面。应保持 slug 对应，并通过 hreflang 表示关系。"
+articleKind: implementation
 ---
 
 > 2026年11月17日更新：当时的新翻译使用 `gpt-6.1-terra`、`medium` 推理的OpenAI Responses Batch。[实际回收PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)中，7种语言使用Batch输出，德语的5处日期按原文修正。回收、验证、合并PR与发布分别确认。
@@ -246,6 +247,32 @@ Markdown 中混合了正文、URL、代码、图片和 frontmatter。规则不�
 - 翻译标题可以变化，但 slug 必须与日语 source 保持一致。
 - 翻译后的内部链接不能总是回到日语 URL。
 - AI 翻译需要审核，避免只生成没有价值的大量页面。
+
+## 翻译链接 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+比较出现次数，允许调整顺序并识别遗漏或重复。先把不同语言的网址映射到文章编号。
 
 ## 参考链接
 

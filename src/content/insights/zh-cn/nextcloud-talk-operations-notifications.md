@@ -2,7 +2,7 @@
 title: "将运维通知接入 Nextcloud Talk：区分发现、送达与处理完成"
 description: "介绍一种将订单处理异常和待审核内容通知发送到私密 Talk 房间及管理界面的通用设计，涵盖最小化通知、密钥管理、连接测试和验收范围。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Nextcloud", "Monitoring", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "收到通知不等于问题已解决"
   text: "已确认通知实现、生产部署、启用以及测试通知的实际接收。尚未验证真实问题从发生到在管理界面完成处理的完整流程，也未验证手机推送送达。"
+processFigure:
+  title: "告警变化"
+  steps:
+    - title: "输入"
+      description: 'previous = "ok"'
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "告警变化"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "ok -> failed"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 即使发现了订单处理异常或需要审核的内容，如果负责人没有注意到，处理也无法推进。本文以匿名化案例说明如何将内部运维通知接入 Nextcloud Talk，同时隐去客户信息、房间 URL 和内部拓扑。
@@ -63,3 +76,25 @@ Talk 提供了[由 Bot 发送消息的官方 API](https://nextcloud-talk.readthe
 本案例确认了测试消息被接收，但没有验证真实业务问题从发生到处理完成的完整流程，也没有验证手机推送。通知 API 成功并不能证明负责人已阅读消息或完成处理。
 
 定时监控的通知整理方式也可参阅[使用 OpenClaw 进行监控与故障调查](/insights/openclaw-monitoring-investigation/)。
+
+## 告警变化 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+let previous = "ok";
+for (const state of ["failed", "failed", "ok", "failed"]) {
+  if (state !== previous) console.log(previous, "->", state);
+  previous = state;
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+ok -> failed
+failed -> ok
+ok -> failed
+```
+
+按目标合并连续故障，保留恢复后再次发生的故障。持久化待发通知，以便发送失败时重试。

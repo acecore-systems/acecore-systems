@@ -2,7 +2,7 @@
 title: "Diseño técnico para integrar un chat de IA para consultas en un sitio Astro"
 description: "Diseño de referencia a fecha de 2026-6. Diseño técnico para integrar un chat de IA para consultas que utiliza OpenAI Responses API en un sitio estático con Astro + Cloudflare Pages. Se presenta de forma reutilizable en otros sitios y abarca los límites de API, el contexto del sitio, el control de prompts, las URL por locale, la comprobación de Origin, la limitación de frecuencia y la representación segura de enlaces Markdown."
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Cloudflare", "Sitio web", "IA", "Servicios"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: No. El navegador solo envía la pregunta a /api/ai-contact; la llamada a OpenAI Responses API y la gestión de la clave de API se realizan desde Cloudflare Pages Function.
     - question: ¿Se pueden mostrar libremente los enlaces de las respuestas de IA?
       answer: No se muestran libremente. Solo se permiten las rutas internas, el mismo origen, acecore.net, LINE oficial y mailto y tel cuando sea necesario. Aunque haya espacios alrededor de la URL de un enlace Markdown, se eliminan con trim antes de validar su seguridad.
+articleKind: implementation
 ---
 
 Si quieres probar un chat de IA en un sitio estático, empieza limitándolo a orientar sobre las preguntas frecuentes públicas, y deriva los presupuestos formales y las solicitudes al formulario. Consulta [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) para configurar la conexión del lado del servidor. La comprobación de URL del texto es un ejemplo simplificado de aquella época; al implementarlo, utiliza el análisis sintáctico de URL y una lista de permitidos del artículo relacionado, y evita permitir direcciones basándote únicamente en que una cadena empiece por cierto texto.
@@ -373,6 +374,32 @@ La razón es que son temas distintos.
 - CTA de servicios: transferir al formulario el contexto del servicio que se está consultando
 
 El primero trata de IA, límites de API, prompts y representación segura. El segundo trata de la experiencia del formulario y del diseño del recorrido. Separarlos facilita la lectura y la incorporación posterior de enlaces internos.
+
+## Longitud — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+El límite mide ocho puntos de código Unicode. Pide un texto más corto para evitar perder condiciones al recortar.
 
 ## Resumen
 

@@ -2,7 +2,7 @@
 title: "How to Run a Multilingual Blog with Sveltia CMS"
 description: "Publish eight static translations from Japanese source. Covers OpenAI Batch protection for numbers, URLs and code, validating all results before writing, translation PRs, CI and GitHub-connected publication."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -83,6 +83,7 @@ faq:
       answer: "Using AI is not the core issue. The risk is publishing lots of low-value pages without review. Review terminology, facts, links, and naturalness so each localized page is useful to its readers."
     - question: Are translated pages duplicate content?
       answer: "Google says localized pages are only duplicates when the main content remains untranslated. Keep each language page translated and connect variants with hreflang."
+articleKind: implementation
 ---
 
 > Updated 17 November 2026: At the time, new translations used OpenAI Responses Batch with `gpt-6.1-terra` and `medium` reasoning. In [actual collection PR #189](https://github.com/acecore-systems/acecore-systems/pull/189), seven locales used Batch output and five German dates were corrected against the source. Collection, validation, PR merge and publication are separate checks.
@@ -346,6 +347,32 @@ That keeps locale resolution simple.
 ### Generated Content Still Needs Review
 
 Google's spam policies focus on manipulative or low-value mass generation. AI translation is useful, but each localized article should still be reviewed for terminology, links, facts, and usefulness.
+
+## Translated links — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+Compare occurrence counts so reordering passes but omissions and duplicates fail. Map localized URLs to article IDs first.
 
 ## References
 

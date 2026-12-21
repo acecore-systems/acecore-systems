@@ -2,7 +2,7 @@
 title: "Distinguer le cache en périphérie des images publiques des limites de l’API"
 description: "Un cas où l’API de contenu et les requêtes d’images partageaient la même limite lors de consultations répétées. L’article traite de la réutilisation des images publiques, de la validation des réponses réussies, des frontières entre WAF et application et des vérifications en production."
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Vérifier séparément le cache et les limites"
   text: "Ce cas confirme l’implémentation, la CI, le déploiement en production via l’intégration GitHub et la comparaison du contenu d’images représentatives avec l’état du cache. Il ne mesure ni le taux de succès du cache dans tous les centres de données ni les gains de performance sous forte charge."
+processFigure:
+  title: "Images publiques"
+  steps:
+    - title: "Entrée"
+      description: "id + version + width"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Images publiques"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "1 320 true"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Dans un journal ou un catalogue contenant des images, chaque changement de date ou de page déclenche des requêtes vers l’API de contenu et vers les images. Nous décrivons un cas où les images ont cessé de se charger lors de consultations répétées, sans révéler les URL opérationnelles, les routes internes ni les valeurs de limite.
@@ -74,3 +87,29 @@ En production, nous avons aussi récupéré le contenu et plusieurs images à la
 L’affichage de l’état du cache ne prouve pas à lui seul que la bonne image a été renvoyée. Nous vérifions séparément la récupération du contenu, celle des images, la configuration du WAF et le résultat de consultation dans l’UI. Ce compte rendu confirme la livraison d’images représentatives ; il ne démontre ni une consultation continue par tous les utilisateurs et dans tous les centres de données, ni des gains de performance sous forte charge.
 
 Pour la répartition entre parties statiques et dynamiques du site, consultez [la conception générale d’Astro et Cloudflare](/insights/astro-cloudflare-site-architecture/). Pour optimiser la livraison des images, du CSS et des autres ressources, consultez [l’optimisation des performances d’Astro](/insights/astro-performance-tuning/).
+
+## Images publiques — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+Changez la clé au remplacement pour éviter une réponse obsolète. Testez séparément les droits sur les images privées.

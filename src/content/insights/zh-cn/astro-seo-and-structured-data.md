@@ -4,7 +4,7 @@ description: "总结了在Astro + Cloudflare Pages构成的网站上正确实现
 date: 2026-03-25T11:00
 author: gui
 tags: ["技术", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "推荐1200×630px。在X（Twitter）上使用summary_large_image显示时，此比例最优。"
     - question: 站点地图的priority会影响SEO吗？
       answer: "Google忽略 `priority` 和 `changefreq`，无需为了SEO虚构这些数值。"
+articleKind: implementation
 ---
 
 Astro的SEO实现可从代表文章的生成HTML开始，核对title、description、canonical及与可见内容一致的JSON-LD。按[Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)验证必需字段，上线后检查Search Console。语法正确不保证富媒体搜索展示或排名。
@@ -197,6 +198,28 @@ items: posts.map((post) => ({
 这些设置是向搜索引擎正确传达公开内容的基础。排名并非仅由内容质量和更新频率决定，配置完成也不证明流量增长。上线后参考搜索词、展示次数和点击率，改善回应读者需求的内容。
 
 ---
+
+## 规范网址 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+解析相对路径后，将 mainEntityOfPage 与规范网址比较。根据最终跳转地址核对末尾斜杠。
 
 ## 本文所属系列
 

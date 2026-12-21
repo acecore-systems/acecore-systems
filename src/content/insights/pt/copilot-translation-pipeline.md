@@ -2,7 +2,7 @@
 title: "Como operar um blog multilíngue com Sveltia CMS"
 description: "Publicar oito traduções estáticas do japonês: proteção de números, URL e código no OpenAI Batch, validação completa antes de gravar, PR, CI e publicação conectada ao GitHub."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -79,6 +79,7 @@ faq:
       answer: "O risco não é usar IA; é publicar muitas páginas sem valor. Termos, fatos, links e naturalidade precisam de revisão."
     - question: Páginas traduzidas são duplicadas?
       answer: "Segundo a documentação do Google, páginas localizadas só são duplicadas quando o conteúdo principal não está traduzido. Use hreflang para conectar as variantes."
+articleKind: implementation
 ---
 
 > Atualização de 17 de novembro de 2026: novas traduções usavam na época OpenAI Responses Batch com `gpt-6.1-terra` e raciocínio `medium`. No [PR real de coleta #189](https://github.com/acecore-systems/acecore-systems/pull/189), sete idiomas usaram saída Batch e cinco datas em alemão foram corrigidas conforme o original. Coleta, validação, merge e publicação são verificações separadas.
@@ -229,6 +230,32 @@ Localize:
 - O slug deve continuar igual entre idiomas.
 - Links internos devem apontar para o locale do leitor.
 - IA acelera a tradução, mas revisão continua obrigatória.
+
+## Links traduzidos — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+Conte ocorrências para permitir mudanças de ordem e detectar omissões ou duplicações. Associe antes as URLs locais ao artigo.
 
 ## Referências
 

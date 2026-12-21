@@ -2,7 +2,7 @@
 title: "KI-Kontaktchat in eine Astro-Website integrieren: Architektur und Umsetzung"
 description: "Referenzarchitektur mit Stand 6/2026. Dieser Artikel zeigt, wie sich ein KI-Kontaktchat mit der OpenAI Responses API in eine statische Website mit Astro und Cloudflare Pages integrieren lässt. Er behandelt die API-Grenze, den Website-Kontext, die Regeln im Prompt, sprachabhängige URLs, die Origin-Prüfung, Anfragelimits und die sichere Darstellung von Markdown-Links. Das Muster lässt sich auf andere Websites übertragen."
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technik", "Cloudflare", "Website", "KI", "Dienstleistungen"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: Nein. Der Browser sendet nur die Frage an /api/ai-contact. Die Cloudflare Pages Function ruft die OpenAI Responses API auf und verwaltet den Schlüssel.
     - question: Darf eine KI-Antwort beliebige Links enthalten?
       answer: Zulässig sind interne Pfade, URLs desselben Origins, acecore.net, der offizielle LINE-Kanal sowie bei Bedarf mailto und tel. Vor der Sicherheitsprüfung werden Leerzeichen an den Rändern des Markdown-Linkziels entfernt.
+articleKind: implementation
 ---
 
 Für einen ersten KI-Chat auf einer statischen Website genügt es, auf öffentliche FAQ zu verweisen und formelle Angebotsanfragen oder andere verbindliche Anliegen an das Formular weiterzuleiten. Die serverseitige Verbindung beschreibt die Dokumentation [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/). Die URL-Prüfung im Artikel ist ein vereinfachtes Beispiel aus der damaligen Implementierung. Verwenden Sie für die Umsetzung die URL-Syntaxprüfung und die Freigabeliste aus dem verlinkten Artikel. Ein übereinstimmender Zeichenkettenanfang allein reicht für eine Freigabe nicht aus.
@@ -373,6 +374,32 @@ Die beiden Funktionen lösen unterschiedliche Aufgaben.
 - Dienstleistungsbezogener CTA: Die aktuell gelesene Dienstleistung als Kontext an das Formular übergeben.
 
 Beim Chat geht es um KI, API-Grenze, Prompt und sichere Darstellung. Bei der Weitergabe an das Formular stehen dessen Bedienung und die Gestaltung der Kontaktwege im Vordergrund. Getrennte Artikel machen beide Themen leichter verständlich und später leichter intern verlinkbar.
+
+## Eingabelänge — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+Die Grenze von acht Unicode-Codepunkten zählt weder Bytes noch Tokens. Um keine Bedingungen abzuschneiden, eine kürzere Eingabe anfordern.
 
 ## Zusammenfassung
 

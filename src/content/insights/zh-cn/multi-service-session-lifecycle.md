@@ -2,7 +2,7 @@
 title: "统一多个服务的登录期限：会话更新与重新认证的边界"
 description: "区分主动登录、服务器期限、Cookie与认证平台设置，整理多个Web服务的登录期限设计和验证范围。"
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "内部案例的通用化说明"
   text: "依据多个服务的规则变更与生产部署记录。省略具体期限和内部设置，不保证所有用户的长期行为或完整安全性。"
+processFigure:
+  title: "会话过期"
+  steps:
+    - title: "输入"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "会话过期"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026年11月更新：普通登录可以复用有效身份系统会话和同意，但新令牌签发时间不等于重新认证。验证签名等声明后检查原始 `auth_time` 和期限；浏览或重新签发令牌不延长原期限，重要操作的额外认证另行设计。
@@ -88,3 +101,29 @@ callout:
 附加认证因素、身份提供方登录、访问网关、应用的受保护写入分别验证。限定的写入canary不能替代所有正式OIDC路径或停用账户的拒绝测试。注册、初始设置、修改界面与API共用输入规则，以相同测试检查边界值的拒绝与接受；不把某个字符数当作普遍标准。
 
 登录与注册的界面及callback提示也要分开。显示和health检查不是外部账户实际创建、同意完成的证据。移除provider时，一起盘点按钮、callback、配置、提示与测试，并检查残留路径。
+
+## 会话过期 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+第 55 分钟有活动也会在第 60 分钟结束。检查时间单位和边界相等时的判断。

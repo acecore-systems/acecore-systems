@@ -2,9 +2,23 @@
 title: "Consultar e conciliar o estado das integrações no comércio eletrónico: separar produtos, expedição e análise de anúncios"
 description: "Como verificar separadamente o estado da base de dados da loja, do fabricante e do Merchant Center, sem confundir a aceitação do envio com a publicação, a expedição ou a veiculação de anúncios."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["Comércio eletrónico", "API", "Operações"]
+processFigure:
+  title: "Pedidos"
+  steps:
+    - title: "Entrada"
+      description: "expected = 3"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Pedidos"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "3 matched"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 No comércio eletrónico, o registo de produtos, os pedidos ao fabricante, a entrega e o envio de informações sobre produtos a sistemas externos avançam separadamente. Um registo de sucesso num sistema, por si só, não confirma o estado atual dos outros. Este artigo apresenta uma abordagem para conciliar estados através de consultas.
@@ -37,3 +51,31 @@ A aceitação não garante a correspondência após o processamento nem a veicul
 ## Não repetir operações de escrita com resultado desconhecido
 
 Se a resposta a uma operação de criação ou envio se perder, reenviar o pedido presumindo que falhou pode gerar duplicados. Primeiro, consulte o objeto e o histórico para conciliar o estado; se não for possível confirmá-lo, mantenha a operação pendente. Também na conciliação de expedições, não inclua em registos públicos pedidos reais ou informações de rastreio que contenham dados pessoais; apenas os responsáveis que deles necessitam devem consultá-los. Comece por testar 4 casos com pedidos fictícios: normal, atraso, dados não obtidos e divergência. Data de verificação: 2026-11-17.
+
+## Pedidos — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const expected = 3;
+for (const quantity of [3, 0, null]) {
+  console.log(
+    quantity,
+    quantity == null
+      ? "unknown"
+      : quantity === expected
+        ? "matched"
+        : "reconcile",
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+3 matched
+0 reconcile
+null unknown
+```
+
+Zero indica quantidade divergente. Uma falha de leitura deixa a quantidade desconhecida. Confirme número e versão antes de reenviar.

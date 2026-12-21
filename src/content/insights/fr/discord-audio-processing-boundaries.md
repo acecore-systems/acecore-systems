@@ -2,10 +2,23 @@
 title: "Traiter l’audio des réunions Discord : enregistrement, transcription et vérifications à l’arrêt"
 description: "Comment concevoir séparément le traitement, de la réception audio à la transcription, et les vérifications du consentement, de la conservation et de l’achèvement à l’arrêt."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "Audio", "Exploitation"]
+processFigure:
+  title: "Décisions"
+  steps:
+    - title: "Entrée"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Décisions"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Dans un système qui produit des comptes rendus à partir de l’audio des réunions, il faut concevoir non seulement la réception, mais aussi les informations fournies aux participants, la destination des données audio et les traitements restant à effectuer à l’arrêt. Sans publier de conversation ni d’enregistrement réel, nous présentons les limites du traitement vérifié.
@@ -42,3 +55,33 @@ Simulez une discussion proposant mercredi puis retenant vendredi en fin de séan
 ## Commencer les tests avec de l’audio synthétique
 
 À l’aide de courts extraits audio fictifs, testez les silences, les prises de parole continues, la saturation des capacités de traitement et les segments précédant immédiatement l’arrêt. Vérifiez séparément jusqu’où la réception, la conversion, l’envoi et l’enregistrement ont été effectués, puis définissez les méthodes de nouvelle tentative et de suppression en cas d’échec. Ne déployez le système dans des réunions réelles qu’après avoir informé les participants, obtenu leur consentement et vérifié les autorisations et la durée de conservation. Date de vérification : 17/11/2026.
+
+## Décisions — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+Même avec le bon jour, refusez une justification fondée sur la proposition initiale. Faites annoter la décision finale par une personne.

@@ -2,7 +2,7 @@
 title: "Как развивать сайт на Astro + Cloudflare по функциям"
 description: "Как мы объединили Astro и Cloudflare Pages с AI-чатом для обращений, Sveltia CMS, многоязычным блогом, CTA услуг, безопасным Markdown-рендерингом и комментариями без внешнего сервиса."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Технологии", "Astro", "Cloudflare", "Веб-сайт", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -97,6 +97,7 @@ linkCards:
     title: Комментарии блога только на Cloudflare
     description: Комментарии без внешнего сервиса, с Pages Functions, D1 и Turnstile.
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 Перед добавлением CMS или поиска к Astro и Cloudflare разделите редакторов, публичные данные и обработку для конкретного пользователя. Начните со статических статей и Functions для отправок или внешних API, проверяя лишь нужные подключения по [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/), чтобы ограничить объём внедрения.
@@ -220,6 +221,30 @@ Pages Functions принимает GET/POST, D1 хранит комментар�
 4. Добавить навигацию через AI-чат и CTA услуг.
 5. Зафиксировать безопасные границы для Markdown-ссылок, prefill формы, Origin checks и rate limits.
 6. Добавить комментарии внутри Cloudflare только тогда, когда они действительно нужны.
+
+## Публикации — Локальная проверка
+
+В пустой папке сохраните код как `check.mjs` и выполните `node check.mjs`. Достаточно встроенных средств Node.js 24.24.0.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**Результат запуска (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+Если черновики остаются в поиске, проверьте обработку удалений. До удаления уточните среду и убедитесь в получении всех страниц.
 
 ## Итог
 

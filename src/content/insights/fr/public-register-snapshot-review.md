@@ -2,10 +2,23 @@
 title: "Utiliser un registre public pour créer des candidats dans le CRM : conserver la source et les différences pour une vérification humaine"
 description: "Une conception qui distingue les fichiers sources des données publiques et les moments de leur observation, sans répercuter automatiquement les doublons, disparitions ou modifications des candidats sur les informations existantes des entreprises."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Données", "CRM", "Exploitation"]
+processFigure:
+  title: "Import du registre"
+  steps:
+    - title: "Entrée"
+      description: "seen"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Import du registre"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: '["A",1] new'
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Lorsqu’on crée des candidats pour un CRM à partir d’un registre public, des établissements portant le même nom ne relèvent pas nécessairement du même exploitant. Plutôt que de relier directement les mises à jour des données sources ou la disparition de lignes à une modification des informations existantes d’une entreprise ou à sa fermeture, on permet à une personne de vérifier la source et les différences.
@@ -40,3 +53,32 @@ Une colonne renommée peut aussi donner 0 si aucune ligne ne passe. Comptez sép
 ## Premières étapes à essayer
 
 Préparez 2 versions d’un petit fichier CSV fictif, comprenant des lignes identiques, des lignes modifiées, des lignes disparues et 2 lignes portant le même nom. Conservez les fichiers sources et les heures d’observation, puis affichez uniquement les candidats et vérifiez que les données existantes restent inchangées. En cas d’échec de la récupération ou de modification des conditions d’utilisation, arrêtez le processus et ne le reprenez qu’après vérification des données sources par une personne. Définissez également la durée de conservation et la méthode de suppression avant la mise en exploitation. Date de vérification : 17/11/2026.
+
+## Import du registre — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+Combinez source et identifiant stable. Un tri modifie les numéros de ligne. Confirmez l’identité de la société avant fusion.

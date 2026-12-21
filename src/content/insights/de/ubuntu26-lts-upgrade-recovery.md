@@ -27,7 +27,8 @@ processFigure:
       description: "Verbindungen von außen, automatischen Start, Wiederherstellung der ursprünglichen Einstellungen und ein neues Backup prüfen."
       icon: i-lucide-shield-check
       accent: emerald
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Beim Aktualisieren eines laufenden Ubuntu-Servers müssen Sie neben den Paketen auch Dienste anhalten und die Wiederaufnahme des Betriebs nach dem Neustart vorbereiten. Probleme wie eine nicht mehr erreichbare SSH-Verbindung, Authentifizierungseinstellungen, die nicht zur neuen Spezifikation passen, oder Backups, aus denen sich keine Daten wiederherstellen lassen, können auch nach Abschluss des Update-Befehls auftreten.
@@ -280,3 +281,28 @@ Führen Sie Funktionsprüfungen nicht nur vom aktualisierten Host aus durch, son
 Prüfen Sie nach der Wiederfreigabe der Annahme, dass keine temporäre Wartungs-Unit und keine temporäre Regel zurückgeblieben ist. Sichern Sie bei Systemen mit aktivem Backup den fertiggestellten Zustand erneut und stellen Sie diese **neue Sicherungsgeneration** zur Prüfung wieder her. Verwenden Sie eine erfolgreiche Wiederherstellung vor dem Update nicht als Nachweis für das Backup nach dem Update. Wenn ein Backup absichtlich angehalten war, belassen Sie es im ursprünglichen angehaltenen Zustand.
 
 Halten Sie im abschließenden Arbeitsprotokoll fest, was geändert wurde, welche Rückgabewerte die Befehle lieferten, welche zusätzlichen Schritte zur Wiederherstellung nötig waren, was geprüft werden konnte und welche Zurückstellungen bestehen bleiben. Wenn Sie keine Anmeldung eines tatsächlichen Nutzers oder keine wichtige Benutzeraktion getestet haben, führen Sie diesen Punkt als ungeprüft auf. Dokumentieren Sie außerdem getrennt, ob sich nur Teile des Backups extrahieren ließen oder ob der gesamte Dienst in einer anderen Umgebung wiederhergestellt werden konnte.
+
+## Abnahme — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const required = ["login", "web", "job"];
+for (const result of [
+  { login: true },
+  { login: true, web: true, job: false },
+  { login: true, web: true, job: true },
+]) {
+  console.log(required.filter((k) => result[k] !== true));
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+[ 'web', 'job' ]
+[ 'job' ]
+[]
+```
+
+Eine erfolgreiche Anmeldung bestätigt keine Hintergrundaufträge. Bei Fehlern Dienstprotokolle mit dem Zustand vor dem Update vergleichen.

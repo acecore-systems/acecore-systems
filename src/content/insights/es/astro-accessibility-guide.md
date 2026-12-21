@@ -2,7 +2,7 @@
 title: "Mejoras prácticas de accesibilidad para un sitio Astro"
 description: "Prioriza la accesibilidad de Astro desde una tarea real, como un formulario de contacto."
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Accesibilidad"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: 'No. Si la semántica HTML es correcta, aria no es necesario. Los atributos aria son para complementar "información que no se puede transmitir solo con HTML", y si se usan en exceso, la lectura del lector de pantalla se vuelve redundante.'
     - question: ¿Si PageSpeed Accessibility da 100 puntos, significa conformidad WCAG?
       answer: "Incluso con 100 puntos, no se puede afirmar que hay conformidad completa con WCAG. Lighthouse tiene elementos de verificación limitados, y hay criterios que solo se pueden verificar manualmente (orden lógico de lectura, textos alt apropiados, etc.). Se necesitan tanto pruebas automáticas como manuales."
+articleKind: implementation
 ---
 
 Prioriza la accesibilidad de Astro desde una tarea real, como un formulario de contacto. Usa el teclado para introducir datos, corregir errores y terminar, contrastando etiquetas y avisos con [W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/). Verifica la finalización de la tarea aparte de las puntuaciones automáticas.
@@ -265,6 +266,27 @@ Se establece `aria-current="page"` en el número de página actual para notifica
 Al copiar exitosamente al portapapeles, se actualiza dinámicamente `aria-label` a "Copiado" para notificar el cambio de estado al lector de pantalla.
 
 ---
+
+## Etiquetas — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+Debe haber un destino por etiqueta. Corrige for e id juntos y prueba el clic y el lector de pantalla.
 
 ## Resumen
 

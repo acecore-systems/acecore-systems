@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize 구현 가이드: 공개 HTML을 안전하게 동기화하는 방법"
 description: "공개 HTML에서 corpus를 만들고 Pagefind를 유지하면서 Vectorize 동기화를 안전하게 운영하는 상세 가이드입니다."
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Cloudflare", "Vectorize", "Workers AI", "사이트 검색"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -115,6 +115,7 @@ faq:
       answer: "model, dimensions, metric은 corpus, index, API, 동기화가 함께 지켜야 할 계약입니다. dimensions가 다른 vector를 같은 index에 섞어서는 안 됩니다. index 설정은 생성 후 변경할 수 없으므로 생성 전에 최신 공식 사양과 실제 출력 shape을 확인합니다."
     - question: 어느 시점에 도입 완료로 판단하나요?
       answer: "merge나 로컬 test만으로는 완료로 보지 않습니다. Preview에서는 Pagefind와 UI fallback을 확인하고, Production에서는 공개 commit과 corpus 일치, index 동기화, mutation 수렴, 관련 검색, rate limit, 중단 절차를 확인한 뒤 운영으로 기록합니다."
+articleKind: implementation
 ---
 
 > 공개 채팅에서 Pages 검색 본문 가져오기가 실패한 사례에서 공개 코퍼스 본문을 기존 Vectorize 메타데이터에 저장하고 출처·언어·건수 제한을 유지했습니다. 공개 콘텐츠만 대상입니다. JSON과 SSE 응답 확인 및 답변 품질 평가는 별도 검증 항목입니다. [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -504,6 +505,38 @@ Pages Preview
 ```
 
 처음부터 LLM 답변 생성까지 도입할 필요는 없습니다. 먼저 “관련 페이지를 안전하게 반환하는” 검색을 만들고 평가할 수 있는 상태로 둡니다. 답변 생성을 추가할 때도 가져온 원문, 인용 가능한 URL, 답변하지 않아야 하는 조건을 별도 계약으로 설계합니다.
+
+## 검색 응답 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+lookup이면 공개 본문을 가져오고 empty이면 질문을, error이면 조회 경로를 확인합니다. 페이지 수집이 중단되면 기존 색인을 유지하세요.
 
 ## 정리
 

@@ -27,7 +27,8 @@ processFigure:
       description: "Vérifier les connexions externes, le démarrage automatique, le rétablissement de la configuration d’origine et la nouvelle sauvegarde."
       icon: i-lucide-shield-check
       accent: emerald
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Mettre à jour un serveur Ubuntu en service ne consiste pas seulement à actualiser les paquets : il faut également arrêter les services, puis suivre une procédure pour remettre le serveur en exploitation après son redémarrage. Des problèmes peuvent survenir même après la fin de la commande de mise à jour : SSH ne se reconnecte pas, les paramètres d’authentification sont incompatibles avec la nouvelle version ou la sauvegarde est impossible à récupérer.
@@ -280,3 +281,28 @@ Effectuez les tests non seulement depuis l’hôte mis à jour, mais aussi depui
 Après le rétablissement des admissions, vérifiez qu’aucune unit temporaire ni règle de maintenance ne subsiste. Pour les systèmes couverts par une sauvegarde, sauvegardez à nouveau l’état final, puis restaurez et vérifiez cette **nouvelle génération de sauvegarde**. Ne réutilisez pas la réussite de la restauration effectuée avant la mise à jour comme preuve de la sauvegarde après mise à jour. Si une sauvegarde avait été arrêtée intentionnellement, conservez son état d’arrêt initial.
 
 Dans le compte rendu final, consignez les modifications apportées, les résultats des commandes, les opérations supplémentaires effectuées pour la reprise, les éléments vérifiés et les points restant en attente. Si vous n’avez pas testé la connexion d’un véritable utilisateur ou les principales opérations, indiquez-les comme non vérifiés. Distinguez également la récupération d’une partie de la sauvegarde de la restauration complète du service dans un autre environnement.
+
+## Validation de mise à jour — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const required = ["login", "web", "job"];
+for (const result of [
+  { login: true },
+  { login: true, web: true, job: false },
+  { login: true, web: true, job: true },
+]) {
+  console.log(required.filter((k) => result[k] !== true));
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+[ 'web', 'job' ]
+[ 'job' ]
+[]
+```
+
+Une connexion réussie laisse les tâches en arrière-plan à vérifier. Comparez les journaux à la situation antérieure.

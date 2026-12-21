@@ -2,7 +2,7 @@
 title: "Importar dados do perfil como rascunho: comparar, escolher e publicar com cuidado"
 description: "Obtenha candidatos de uma URL pública para o rascunho, com mídia limitada, preservação após falhas e decisões de salvar e publicar pelo titular."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Implementação confirmada; falta a aceitação em uma conta real"
   text: "A importação limitada de URL públicas, imagens e áudio foi implementada e implantada. Foram verificadas interações sintéticas e algumas mídias públicas. A aceitação real de direitos, salvamento e publicação permanece pendente. O login oficial está fora do escopo e as restrições não são contornadas."
+processFigure:
+  title: "Rascunhos"
+  steps:
+    - title: "Entrada"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Rascunhos"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Ao transferir um perfil existente para outro editor, compare os valores atuais com os dados candidatos da importação antes de substituir qualquer coisa. Este exemplo anonimizado explica os limites entre importar dados e publicar um perfil.
@@ -94,3 +107,35 @@ Os formulários relacionados também removem o campo de título desnecessário d
 Implementação, CI e implantação cobrem URL limitadas, GIF, imagens de obras e áudio. Foram verificadas edição e reversão sintéticas e a obtenção de alguns arquivos públicos. O perfil de origem POTOFU ainda retorna 429; obter um arquivo CDN não comprova obter o perfil. A aceitação pelo titular real, de direitos até salvar e publicar, continua pendente. Verificado em 14 de outubro de 2026.
 
 Para conhecer os limites do CSS publicado, consulte [CSS de usuário seguro e temas públicos versionados](/insights/user-css-versioned-theme-safety/). Para os limites de login, consulte [Ciclo de vida de sessões entre serviços](/insights/multi-service-session-lifecycle/).
+
+## Rascunhos — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+Ignore campos vazios ou iguais. Exija exclusão explícita e confira a versão antes de salvar.

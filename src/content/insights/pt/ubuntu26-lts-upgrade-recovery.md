@@ -27,7 +27,8 @@ processFigure:
       description: "Verifique a conexão externa, a inicialização automática, a restauração das configurações originais e um novo backup."
       icon: i-lucide-shield-check
       accent: emerald
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Ao atualizar um servidor Ubuntu em produção, além de atualizar os pacotes, é preciso interromper os serviços e seguir os procedimentos para voltar à operação após a reinicialização. Problemas como a perda da conexão SSH, configurações de autenticação incompatíveis com a nova versão ou a impossibilidade de restaurar um backup também podem ocorrer depois que o comando de atualização termina.
@@ -280,3 +281,28 @@ Faça os testes não apenas dentro do host atualizado, mas também a partir de o
 Depois de reabrir a entrada de solicitações, confirme que não restaram units ou regras temporárias de manutenção. Para os itens protegidos por backup, salve novamente o estado final e restaure e verifique essa **nova versão do backup**. Não use o sucesso da restauração feita antes da atualização como evidência do backup posterior. Se um backup estava intencionalmente interrompido, mantenha-o nesse estado.
 
 No registro final do trabalho, anote as alterações feitas, os resultados dos comandos, as operações adicionais realizadas para a recuperação, o que foi possível verificar e quaisquer itens que permaneceram retidos. Se não tiver testado o login de um usuário real ou uma operação principal, registre esse item como não verificado. Registre também separadamente a extração de parte do backup e a recuperação do serviço completo em outro ambiente.
+
+## Aceitação — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const required = ["login", "web", "job"];
+for (const result of [
+  { login: true },
+  { login: true, web: true, job: false },
+  { login: true, web: true, job: true },
+]) {
+  console.log(required.filter((k) => result[k] !== true));
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+[ 'web', 'job' ]
+[ 'job' ]
+[]
+```
+
+O login bem-sucedido deixa tarefas em segundo plano por verificar. Compare os registros com o estado anterior à atualização.
