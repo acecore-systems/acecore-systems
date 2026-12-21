@@ -9,7 +9,7 @@ const CONTENT_RULES: readonly {
   prefix: string;
   extension: string;
   recursive: boolean;
-}[] = [];
+}[] = [{ prefix: "src/content/insights/", extension: ".md", recursive: false }];
 
 const CONTENT_FILES = new Set([
   "src/data/site.json",
@@ -63,6 +63,8 @@ export function normalizeCmsPath(path: string | null) {
 export function isAllowedCmsWritePath(path: string) {
   if (normalizeCmsPath(path) !== path) return false;
 
+  if (path.startsWith("src/content/insights/"))
+    return /^src\/content\/insights\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(path);
   if (CONTENT_FILES.has(path)) return true;
 
   if (

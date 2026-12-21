@@ -70,7 +70,7 @@ BGE-M3用1024次元Production indexを使用し、`ja` namespaceで検索しま�
 
 ## CMS
 
-Sveltia CMS は `/admin/` から利用します。CMS では日本語の固定ページ文言、実績、サイト設定、画像アップロードを管理します。翻訳と技術解説の記事はCMSの管理対象に含めず、Pull Requestで更新します。
+Sveltia CMS は `/admin/` から利用します。CMS では日本語の固定ページ文言、実績、サイト設定、画像アップロードを管理します。日本語の技術解説は予約用の編集画面からも更新できます。翻訳と承認済み連載は既存のPull Request経路で扱います。
 
 ログインはAcecoreIDに統一し、Pages Functionsが署名済み連携GitHub IDとrepositoryの現在push権限を照合します。保存すると同じ権限を再確認し、変更path、件数、容量、`main`のHEADを同期検証します。検証後は対象repositoryとContents writeだけに絞った専用GitHub Appの短期installation tokenで、内容を1 commitとして`main`へ直接反映します。その後はCloudflare PagesのGitHub連携deployで本番公開されます。コード、設定、schemaの変更は従来どおりPull RequestとCIを通します。認証境界、管理対象path、検証手順は [CMS保存・自動公開運用](docs/04_運用設計/01_CMS保存・自動公開運用.md) を参照してください。
 
@@ -87,3 +87,7 @@ OpenAI Batchの回収時は `npm run update:i18n-state` で完成したlocaleを
 翻訳前に数値、URL、既存のplaceholder、inline code、fenced codeを一意の保護tokenへ置き換え、回収時に現在の日本語sourceから復元します。tokenの欠落・重複・未知のtokenは拒否し、復元後も数値・コード・リンク・固定frontmatterの一致検証を行います。保護方式の版はBatchのcustom_idに記録し、既に投入済みの旧方式の結果には従来の検証を適用します。Batch内の全結果を検証してからファイルを書き込むため、後半の言語が不正でも前半だけを適用しません。検証失敗時は処理を失敗のまま止め、Batch ID・source hash・対象言語とsource path・原因をActions artifactに30日保存します。追加のモデル呼び出しや自動再翻訳は行いません。
 
 移行の本番切替条件と旧認証へのロールバックは [AcecoreID管理ログイン移行の本番切替とロールバック](docs/acecoreid-admin-cutover.md) を参照してください。旧OAuthの説明が残る運用資料より、この移行手順を優先します。
+
+## CMS の下書きと予約公開
+
+通常の保存は即時公開です。管理画面の「下書き・公開予約」から、日本時間で公開開始を指定できます。[操作と本番の有効化手順](publication/README.md)を参照してください。

@@ -797,3 +797,44 @@ collections:
       - { name: externalUrl, label: 関連サイトURL, widget: string }
       - { name: ctaTitle, label: CTA見出し, widget: string }
       - { name: ctaBody, label: CTA本文, widget: text }
+  - name: insights
+    label: 技術解説
+    label_singular: 技術記事
+    folder: src/content/insights
+    description: 日本語の技術記事を編集します。承認済みの連載22本は専用の公開処理で管理します。
+    create: true
+    delete: false
+    slug: "{{fields._slug}}"
+    preview_path: insights/{{slug}}/
+    summary: "{{title}} - {{date}}"
+    fields:
+      - { name: title, label: タイトル, widget: string }
+      - { name: description, label: 概要, widget: text }
+      - {
+          name: date,
+          label: 記事の日付,
+          widget: datetime,
+          format: "YYYY-MM-DDTHH:mm",
+          default: "{{now}}",
+        }
+      - {
+          name: lastUpdated,
+          label: 更新日,
+          widget: datetime,
+          format: "YYYY-MM-DDTHH:mm",
+          required: false,
+        }
+      - { name: author, label: 著者ID, widget: string, default: gui }
+      - { name: tags, label: タグ, widget: list, required: false }
+      - { name: image, label: 画像URL, widget: string, required: false }
+      - { name: uploadedImage, label: 画像, widget: image, required: false }
+      - { name: articleKind, label: 記事種別, widget: string, required: false }
+      - { name: callout, widget: hidden, required: false }
+      - { name: faq, widget: hidden, required: false }
+      - { name: linkCards, widget: hidden, required: false }
+      - { name: processFigure, widget: hidden, required: false }
+      - { name: compareTable, widget: hidden, required: false }
+      - { name: checklist, widget: hidden, required: false }
+      - { name: insightGrid, widget: hidden, required: false }
+      - { name: statBar, widget: hidden, required: false }
+      - { name: body, label: 本文, widget: markdown }

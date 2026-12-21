@@ -74,6 +74,7 @@ const expectedCmsFiles = [
 const expectedCmsFolders = [
   "src/data/service-details",
   "src/data/work-details",
+  "src/content/insights",
 ];
 const cmsJsonPaths = [
   ...expectedCmsFiles,
