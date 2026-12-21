@@ -2,7 +2,7 @@
 title: "AstroサイトのPageSpeedを改善する実践テクニック"
 description: "AstroのPageSpeed改善では、最初に遅いページのLCP対象と読み込み内訳を確認し、画像・CSS・フォントのうち支配的な待ち時間から着手します。"
 date: 2026-03-15T00:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技術", "Astro", "パフォーマンス"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -59,7 +59,7 @@ articleKind: implementation
 
 AstroのPageSpeed改善では、最初に遅いページのLCP対象と読み込み内訳を確認し、画像・CSS・フォントのうち支配的な待ち時間から着手します。[web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)を参考に変更前後の条件をそろえれば、設定を丸ごとコピーせず、自分のサイトに効く施策を選べます。
 
-> **2026年9月26日追記:** 本文中の「現行」は、特記がない限り2026年7月29日時点を指します。[現在の依存宣言](https://github.com/acecore-systems/acecore-net/blob/main/package.json)はAstro ^7.3.3とTailwind CSS 4.3.3で、以下のUnoCSS設定や当時の配信条件をそのまま現行サイトの手順として扱わないでください。最適化の判断には、実際の出力と同じ条件で測った指標を使います。
+> **2026年9月26日追記:** 本文中の「現行」は、特記がない限り2026年7月29日時点を指します。利用するAstroとTailwind CSSのバージョンは[公式サイトの依存宣言](https://github.com/acecore-systems/acecore-net/blob/main/package.json)で確認してください。以下のUnoCSS設定や当時の配信条件をそのまま現行サイトの手順として扱わないでください。最適化の判断には、実際の出力と同じ条件で測った指標を使います。
 
 ## はじめに
 
@@ -242,7 +242,7 @@ Google Analytics 4 は `pointerdown`、`keydown`、`touchstart`、`scroll` の�
 
 ## キャッシュ戦略
 
-Cloudflare Pages の `_headers` にある現行設定を確認します。次の値は現在値であり、すべてのファイルに最適とは限りません。
+次は2026年7月29日時点の Cloudflare Pages の `_headers` です。検索用ファイルを一律に扱っていた当時の例です。
 
 ```
 # ビルド出力（ハッシュ付きファイル名）
@@ -259,10 +259,16 @@ Cloudflare Pages の `_headers` にある現行設定を確認します。次の
 ```
 
 - `/_astro/*` はファイル名にハッシュが含まれるため、1年間のimmutableキャッシュが安全
-- `/pagefind/*` は現在1週間キャッシュ + 1日間の stale-while-revalidate。固定名の `pagefind-entry.json` がハッシュ付きmetadataを参照するため、世代不整合を避けるにはentry/bootstrapを再検証し、長期キャッシュはハッシュ付きchunkだけに限定する方が安全
+- 当時は `/pagefind/*` を一律に1週間キャッシュし、再検証中に古い応答を使える期間を1日に設定していました。
 - HTMLは `max-age=0, must-revalidate` により、キャッシュを再利用する前に再検証
 
 ---
+
+## 検索を更新したのに古い記事が出るとき
+
+検索の入口が古いままだと、更新前の索引を参照し続けます。[公式サイトの配信設定](https://github.com/acecore-systems/acecore-net/blob/main/public/_headers)では、2026年12月21日時点で固定名の入口を再検証し、`/pagefind/filter/`、`/pagefind/fragment/`、`/pagefind/index/` 配下のハッシュ付きファイルを1年間キャッシュするように分けています。
+
+ブラウザーのネットワークタブで、検索を開いたときの `pagefind-entry.json` と、検索語を入力した後に取得した索引の `Cache-Control` を見比べます。更新後も同じ名前を使う入口に `immutable` が付いていたら、長期保存するパスを絞ります。再配信後は以前のページを開いていたブラウザーから新しい記事名を検索し、更新が届くことも確認してください。
 
 ## パフォーマンス最適化のチェックリスト
 

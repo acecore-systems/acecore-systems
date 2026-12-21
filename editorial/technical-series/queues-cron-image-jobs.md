@@ -138,4 +138,6 @@ try {
 messages 2 claims 1
 ```
 
+この2件は配列に入れた模擬メッセージです。`Promise.all` で2件の取得処理を並行して開始し、条件付き更新に成功したのは1件でした。実際のQueuesの配送順や再配信までの時間は測っていません。試しに `scan(10, send, true)` の第3引数を `false` にすると、送信済みの記録が残るので、次の巡回では再送されません。
+
 scheduledからscan(Math.floor(event.scheduledTime/1000), j => env.JOBS.send(j))を呼びます。queueでは各message.bodyでclaimし、1行変わった処理だけ生成へ進みます。先に配信されてもreadyから取得でき、後続のqueued更新で巻き戻りません。世代交代時には旧世代の待機行を取り消します。生成依頼に同じidとgenを渡し、応答不明なら照会待ちとして残してください。

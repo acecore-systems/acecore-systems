@@ -2,7 +2,7 @@
 title: "AstroにSveltia CMSを導入する方法：編集・画像・認証の設計"
 description: "AstroへSveltia CMSを導入するなら、まず更新頻度の高い記事だけをcollectionにし、画像の保存場所と公開URL、競合時の再読込を確認します。"
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技術", "CMS", "Astro", "Cloudflare", "セキュリティ"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -73,7 +73,17 @@ articleKind: implementation
 
 AstroへSveltia CMSを導入するなら、まず更新頻度の高い記事だけをcollectionにし、画像の保存場所と公開URL、競合時の再読込を確認します。[Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start)の基本構成と、自サイト固有の認証・保存proxyを分けて設計してください。本文の旧OAuth手順と現在のログイン方式は同じものではありません。
 
-**2026年9月26日追記:** GitHub OAuth Workerを編集者ログインに使う以下の手順は導入当時の記録です。9月に統合された公式サイトのコードでは、AcecoreID / Cloudflare Accessでログインした本人と連携GitHub IDを確認し、repositoryのwrite権限を保存直前に検証します。ファイル操作は引き続きサイト専用GitHub Appが担い、許可path・内容・最新HEADを検証して`main`へ直接保存します。翻訳はOpenAI Batchと翻訳PRを別経路で扱います。実装の[統合PR #251](https://github.com/acecore-systems/acecore-net/pull/251)と以下の旧手順の時点を区別してください。
+## 画像付きの記事を予約するときの保存順
+
+Acecore公式サイトでは、Sveltia CMSに[独自の予約機能](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md)を追加しました。2026年12月21日時点の手順です。
+
+1. 画像を先にアップロードし、本文に挿入してプレビューで確認します。画像の同時保存やファイルの削除は予約できません。
+2. 日本語の原稿を保存するときに「公開予約」を選び、日本時間で指定します。記事に表示する日付も別に確認します。
+3. 「下書き・公開予約」で本文と時刻を確認します。公開を見送るときは処理が始まる前に「下書きに戻す」を選びます。
+
+「今すぐ公開」は `main` への保存後にビルドが始まります。「下書き保存」と「公開予約」は専用ブランチに保存されます。公開リポジトリではサイトへの掲載前でも原稿を読めるため、解禁前に外部に見せられない情報は置けません。
+
+**2026年9月26日追記:** GitHub OAuth Workerを編集者ログインに使う以下の手順は導入当時の記録です。9月に統合された公式サイトのコードでは、AcecoreID / Cloudflare Accessでログインした本人と連携GitHub IDを確認し、repositoryのwrite権限を保存直前に検証します。ファイル操作は引き続きサイト専用GitHub Appが担い、当時は許可されたパス・内容・最新HEADを検証して`main`へ直接保存していました。翻訳はOpenAI Batchと翻訳PRを別経路で扱います。実装の[統合PR #251](https://github.com/acecore-systems/acecore-net/pull/251)と以下の旧手順の時点を区別してください。
 
 Sveltia CMSは、静的サイトに「編集画面」を後付けしたいときに使いやすいGitベースCMSです。この記事では、Acecore公式サイトでの導入をもとに、AstroサイトへSveltia CMSを入れる手順と、実際のPRやコミットで後から直した反省点をまとめます。
 

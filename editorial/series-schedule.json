@@ -9,7 +9,7 @@
       "slug": "http-429-checkpoint",
       "title": "APIが36件目で429を返したら？ 途中から再開できるバッチの作り方",
       "text": "47件のAPI照会が36件目で429に。最初からやり直すと計83回、続きからなら48回。\n成功した処理と次に呼べる時刻をSQLiteに保存し、再起動しても途中から再開できるバッチをPythonで作ります。\nhttps://systems.acecore.net/insights/http-429-checkpoint/",
-      "sha256": "33aecf205e54bd310adea3f1a145e8e1e9a1853f34ad7d06211a3f3afe97dff1",
+      "sha256": "f11945ae92da128bf71c4093f2bb93bdd99233a22881606566915896ef2e87ac",
       "url": "https://systems.acecore.net/insights/http-429-checkpoint/"
     },
     {
@@ -90,7 +90,7 @@
       "slug": "queues-cron-image-jobs",
       "title": "Cloudflare QueuesとCronで画像生成を予約する。最後の投票から誰も来ない場合の設計",
       "text": "投票から画像を生成する仕組みで、締切後に誰もアクセスしなかったら？\nCronで対象を拾い、Cloudflare Queuesから同じ依頼が2回届いても、実行権を取れるのは1回だけにする方法です。\nhttps://systems.acecore.net/insights/queues-cron-image-jobs/",
-      "sha256": "bfc3b8a90522556838c44aa0eaba837c4cc5d4c05f700b073747d273ece87db2",
+      "sha256": "46f7f47fa8c017244c3ef413fd5e02da751790dc53525269ce5c04e3bff05127",
       "url": "https://systems.acecore.net/insights/queues-cron-image-jobs/"
     },
     {
@@ -162,7 +162,7 @@
       "slug": "asterisk-caption-latency",
       "title": "Asteriskの通話にリアルタイム字幕を付ける。8kHz音声の区切り方と遅延の測り方",
       "text": "4秒ごとに音声を区切る字幕で、認識処理が0.56秒なら、話し始めから何秒で読めるでしょうか？\nAsteriskの音声をPythonで切り出し、終話時に残る短い音も拾いながら、字幕の遅延を測ります。\nhttps://systems.acecore.net/insights/asterisk-caption-latency/",
-      "sha256": "85a0860d521ec261c7763b703ec97ec70dec12ddb53cf6d54888f4585125d6a0",
+      "sha256": "90dd12b890994fafa7301b7c606ba11df745546317467c149e741835ace37d7a",
       "url": "https://systems.acecore.net/insights/asterisk-caption-latency/"
     },
     {

@@ -2,7 +2,7 @@
 title: "Astroブログを9言語対応にする方法 ― 翻訳・URL・hreflangの実装記録"
 description: "Astroでブログを9言語化した実例をもとに、翻訳ファイルの配置と言語別URLの設計を解説します。翻訳済みの記事だけをサイトマップに載せ、hreflangで各言語版を結ぶ実装も紹介します。"
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技術", "Astro", "i18n", "Webサイト"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -74,13 +74,13 @@ faq:
 articleKind: implementation
 ---
 
-> 2026年11月17日追記：この記事の8言語更新は[翻訳PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)で回収されました。7言語はBatch出力、ドイツ語は日付5箇所を修正しています。当時の新規翻訳は `gpt-6.1-terra`、推論 `medium` のResponses Batchを使いました。運用の詳細は[翻訳パイプライン](/insights/copilot-translation-pipeline/)を参照してください。
+Astroで日本語ブログを多言語化し、翻訳記事のURL、言語切替、sitemapやhreflangを破綻させずに運用したい人に向けた実装記録です。まず日本語と英語だけを公開し、双方のページで `hreflang` が自分と相手を指すか確認します。フランス語版が未公開なら、言語切替にも `hreflang` にもその記事のフランス語URLを出しません。[Astro: Internationalization Routing](https://docs.astro.build/en/guides/internationalization/)をURL設計の基準にし、UI翻訳と記事翻訳を分けて段階的に増やしてください。下の件数と旧CMS構成は導入時の事例です。
 
-Astroで日本語ブログを多言語化し、翻訳記事のURL、言語切替、sitemapやhreflangを破綻させずに運用したい人に向けた実装記録です。まず代表記事で本文・メタ情報・言語切替をそろえ、未翻訳ページへ誘導しないことを確認します。[Astro: Internationalization Routing](https://docs.astro.build/en/guides/internationalization/)をURL設計の基準にし、UI翻訳と記事翻訳を分けて段階的に増やしてください。下の件数と旧CMS構成は導入時の事例です。
-
-> **2026年9月26日追記:** 本文のAstro 7.1.3、記事件数、Copilot翻訳は2026年7月時点の記録です。[現行の依存宣言](https://github.com/acecore-systems/acecore-net/blob/main/package.json)はAstro ^7.3.3とTailwind CSS 4.3.3で、翻訳運用は[OpenAI Batchへの更新記事](/insights/copilot-translation-pipeline/)にまとめました。以下の実装例や数値を現在の設定として使う前に、現行ソースと公開ページを確認してください。
+> **2026年9月26日追記:** 本文のAstro 7.1.3、記事件数、Copilot翻訳は2026年7月時点の記録です。導入時は[公式サイトの依存宣言](https://github.com/acecore-systems/acecore-net/blob/main/package.json)でAstroとTailwind CSSのバージョンを確認してください。翻訳運用は[OpenAI Batchへの更新記事](/insights/copilot-translation-pipeline/)にまとめました。以下の実装例や数値を現在の設定として使う前に、現行ソースと公開ページを確認してください。
 
 ## 日本語だけを改訂したとき、翻訳ページはどうなるか
+
+> 2026年11月17日追記：この記事の8言語更新は[翻訳PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)で回収されました。7言語はBatch出力、ドイツ語は日付5箇所を修正しています。当時の新規翻訳は `gpt-6.1-terra`、推論 `medium` のResponses Batchを使いました。運用の詳細は[翻訳パイプライン](/insights/copilot-translation-pipeline/)を参照してください。
 
 まだ訳がない記事と、前の版の訳がある記事では扱いが異なります。新規記事は訳ができた言語からリンクを追加します。公開済みの記事では、日本語の改訂を先に反映し、翻訳が届くまで各言語の本文と更新日を前の版のまま保ちます。
 
