@@ -14,12 +14,12 @@ export function metaRoute() {
   if (
     route?.provider !== "meta" ||
     route.api_model_id !== model ||
-    route.profile !== "text.default" ||
+    route.profile !== "text.background" ||
     route.execution_mode !== "realtime" ||
-    (route.reasoning_effort !== undefined && route.reasoning_effort !== "low")
+    route.reasoning_effort !== "max"
   )
     throw Error("Unexpected Meta translation policy");
-  return { model, effort: "low" };
+  return { model, effort: "max" };
 }
 
 // One small ledger per source revision. Store no article text, response body or API key.
@@ -101,8 +101,7 @@ export function gitLedger(sourceHash, commit, env = process.env, send = fetch) {
 export function groupId(sourceHash) {
   return "meta-" + sourceHash;
 }
-function prepare(request, group) {
-  const { model, effort } = metaRoute();
+function prepare(request, group, effort = metaRoute().effort) {
   const body = {
     ...request.body,
     model,
@@ -140,11 +139,18 @@ export async function submitGroup(
   )
     throw Error("Empty or duplicate Meta request");
   const id = groupId(sourceHash) + (retryHash ? "-retry" : "");
-  const plan = requests.map((r) => prepare(r, id));
+  metaRoute();
   const name = retryHash ? "retry" : "parent";
   if (retryHash && !ledger?.parent) throw Error("Missing parent");
   const data = ledger ?? { version: 1, sourceHash };
   if (data.sourceHash !== sourceHash) throw Error("Stale ledger");
+  // Resume only the exact payload matching the saved key of a pre-max job.
+  const plan = requests.map((r, i) => {
+    const next = prepare(r, id);
+    const saved = data[name]?.entries[i]?.key;
+    if (!saved || saved === next.key) return next;
+    return prepare(r, id, "low");
+  });
   if (!data[name]) {
     data[name] = {
       id,

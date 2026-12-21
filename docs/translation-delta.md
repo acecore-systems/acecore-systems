@@ -9,7 +9,7 @@
 
 ## Metaへの送信と回収
 
-- GitHub Actions の `META_TRANSLATION_API_KEY` を使う。新規は [Meta Responses API](https://dev.meta.ai/docs/protocols/responses) の `muse-ember-1.1` で推論 `low`、`background: true`、`store: true`。Meta側に入力と応答が保存される。原稿とモデルの変更がない限り応答IDを再利用する。鍵不足やモデル選定の不一致では新規送信を停止する。
+- GitHub Actions の `META_TRANSLATION_API_KEY` を使う。新規は [Meta Responses API](https://dev.meta.ai/docs/protocols/responses) の `muse-ember-1.1` で推論 `max`、`background: true`、`store: true`。Meta側に入力と応答が保存される。原稿とモデルの変更がない限り応答IDを再利用する。鍵不足やモデル選定の不一致では新規送信を停止する。
 - 旧 `OPENAI_TRANSLATION_API_KEY` がある間は受付済みのOpenAI Batchと照合し、旧結果も回収する。旧鍵は受付済み分の処理完了まで維持すること。旧APIへの自動フォールバックは行わない。
 - `translation/meta-journal` に日本語原稿のハッシュごとに `.translation-meta/<hash>.json` を保存する。公開リポジトリ上にファイル名・言語を含む識別子、リクエストのハッシュ、進捗、応答IDが記録される。原稿・訳文・API鍵は含めない。生成済み応答を復旧に使うため、このブランチは削除しない。
 - 送信の直前に `queued` を `dispatching` に変更し、受理IDの保存後は `submitted` とする。通信断・5xx・受理不明は再送せず停止する。受理後に保存が失敗した場合はActionsの受領記録（7日保持）を確認し、Meta側のID・モデル・グループ・リクエストハッシュとの照合後に進捗を手動復旧する。受理の有無が分からないまま `queued` に戻さない。明確に拒否された429等は未送信扱いのため、原因を解消して投入ワークフローを再開する。
