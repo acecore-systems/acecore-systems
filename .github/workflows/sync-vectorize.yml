@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:
+    inputs:
+      migrate_articles_245:
+        description: "Reviewed Voyage migration for #245 only (409 to 439)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -171,6 +177,7 @@ jobs:
         shell: bash
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_SEARCH_PRODUCTION_API_TOKEN }}
+          MIGRATE_ARTICLES: ${{ github.event_name == 'workflow_dispatch' && inputs.migrate_articles_245 }}
           VOYAGE_API_KEY: ${{ secrets.VOYAGE_API_KEY }}
           VECTORIZE_INDEX_NAME: acecore-systems-search-voyage-4-lite-1024-production-v1
         run: |
@@ -179,7 +186,11 @@ jobs:
             echo "::error::Production credentials and VOYAGE_API_KEY are required."
             exit 1
           fi
-          node ../tooling/scripts/sync-vectorize.mjs --confirm-production "$VECTORIZE_INDEX_NAME"
+          args=(--confirm-production "$VECTORIZE_INDEX_NAME")
+          if [[ "$MIGRATE_ARTICLES" == "true" ]]; then
+            args+=(--migrate-articles-245)
+          fi
+          node ../tooling/scripts/sync-vectorize.mjs "${args[@]}"
 
       - name: Confirm synced Voyage corpus is still public
         if: vars.SYSTEMS_VOYAGE_SYNC_ENABLED == 'true'
