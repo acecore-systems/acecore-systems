@@ -1816,3 +1816,172 @@ test("回収前に同じBatch・sourceのmain向けマージ済みPRを確認し
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+import { insightPlan } from "../scripts/translation-delta.mjs";
+import {
+  createDeltaRequest,
+  structuredPlan,
+  prepareBatchTranslations,
+  historicalInterface,
+  inspectEntries,
+} from "../scripts/openai-translation-batch.mjs";
+import { ui } from "../src/i18n/ui.ts";
+import { contactFormCopy } from "../src/i18n/contact-form.ts";
+
+const doc = (title, body, date = "2026-03-25") =>
+  "---\ntitle: " + title + "\nlastUpdated: " + date + "\n---\n\n" + body + "\n";
+test("Insight は変更した項目・段落だけを送り、削除とコード変更をローカルで反映する", () => {
+  const old = doc("見出し", "保持\n\n削除\n\n```js\nconst x=1;\n```");
+  const previous = doc(
+    "Title",
+    "Custom wording\n\nDelete\n\n```js\nconst x=1;\n```",
+  );
+  const next = doc(
+    "変更後",
+    "保持\n\n新規\n\n```js\nconst x=2;\n```",
+    "2026-04-01",
+  );
+  const plan = insightPlan(old, previous, next);
+  assert.deepEqual(
+    plan.entries.map((e) => e.source),
+    ["新規", "変更後"],
+  );
+  const result = plan.render(
+    new Map([
+      ["/body/1", "New"],
+      ["/frontmatter/title", "Updated"],
+    ]),
+  );
+  assert.match(result, /Custom wording\n\nNew/u);
+  assert.match(result, /title: Updated/u);
+  assert.match(result, /2026-04-01/u);
+  assert.match(result, /const x=2/u);
+  assert.doesNotMatch(result, /Delete/u);
+  assert.equal(insightPlan(old, previous, old).render(new Map()), previous);
+  const removed = insightPlan(old, previous, old.replace("削除\n\n", ""));
+  assert.deepEqual(removed.entries, []);
+  assert.doesNotMatch(removed.render(new Map()), /Delete/u);
+  assert.throws(
+    () =>
+      insightPlan(
+        doc("題", "一\n\n二\n\n三"),
+        doc("Test", "Just one"),
+        doc("題", "一\n\n変更\n\n三"),
+      ),
+    /Ambiguous/u,
+  );
+});
+
+test("固定データでは変更した文字列だけを更新し、過去のUI定義は実行せずに照合する", async () => {
+  for (const [file, data] of [
+    ["ui", ui],
+    ["contact-form", contactFormCopy],
+  ]) {
+    assert.deepEqual(
+      historicalInterface(
+        (await readFile("src/i18n/" + file + ".ts", "utf8")).replaceAll(
+          "\r\n",
+          "\n",
+        ),
+      ),
+      data.ja,
+    );
+  }
+  const plan = structuredPlan(
+    { id: "1", a: "そのまま", b: "旧", c: "削除" },
+    { a: "Kept", b: "Old", c: "Delete" },
+    { id: "2", a: "そのまま", b: "新" },
+    true,
+  );
+  assert.deepEqual(plan.entries, [{ id: "/b", source: "新" }]);
+  assert.deepEqual(plan.render(new Map([["/b", "New"]])), {
+    a: "Kept",
+    b: "New",
+  });
+});
+
+test("段落別に成功結果を保持し、エラー行・欠落・重複・改変した段落だけを再試行する", () => {
+  const source = doc("題", "維持\n\n旧文\n\n旧リンク");
+  const target = doc("Title", "Preserved\n\nOld\n\nOld link");
+  const next = doc("題", "維持\n\n新しい段落\n\n[リンク](/guide/)");
+  const plan = { ...insightPlan(source, target, next), digest: "b".repeat(64) };
+  const article = {
+    ...metadata,
+    sourcePath: "src/content/insights/astro-performance-tuning.md",
+  };
+  const request = createDeltaRequest(article, plan);
+  const readers = { delta: () => plan };
+  const first = { id: "/body/1", text: "First result" };
+  const fixed = { id: "/body/2", text: "[Guide](/guide/)" };
+  const output = batchResult(request, {
+    translations: [first, { ...fixed, text: "[Bad](/wrong/)" }],
+  });
+  const retry = planBatchRetry([output], sourceHash, readers);
+  assert.deepEqual(
+    JSON.parse(retry.requests[0].body.input).entries.map((x) => x.id),
+    [fixed.id],
+  );
+  const repair = (translations) =>
+    mergeBatchRetry(
+      [output],
+      [batchResult(retry.requests[0], { translations })],
+      sourceHash,
+      retry.identitiesHash,
+      readers,
+    );
+  assert.throws(() => repair([first, fixed]), /failed set/u);
+  assert.throws(
+    () => repair([{ ...fixed, text: "Changed 12" }]),
+    /failed set/u,
+  );
+  const merged = repair([fixed]);
+  const files = prepareBatchTranslations(merged, sourceHash, readers);
+  assert.match(
+    [...files.values()][0],
+    /Preserved\n\nFirst result\n\n\[Guide\]/u,
+  );
+  assert.deepEqual(
+    inspectEntries(plan, [first, first, fixed]).invalid.map((e) => e.id),
+    [first.id],
+  );
+  assert.deepEqual(
+    inspectEntries(plan, [fixed]).invalid.map((e) => e.id),
+    [first.id],
+  );
+  const failed = {
+    custom_id: request.custom_id,
+    error: { code: "server_error" },
+  };
+  assert.equal(
+    JSON.parse(
+      planBatchRetry([failed], sourceHash, readers).requests[0].body.input,
+    ).entries.length,
+    2,
+  );
+});
+
+test("新しい言語は全段落を送り、訳文への日本語残存を項目ごとに拒否する", () => {
+  const original = doc("記事", "一つ目\n\n二つ目");
+  const plan = insightPlan(original, null, original);
+  assert.equal(plan.entries.length, 3);
+  const map = new Map([
+    ["/body/0", "One"],
+    ["/body/1", "Two"],
+    ["/frontmatter/title", "Article"],
+  ]);
+  assert.match(plan.render(map), /One\n\nTwo/u);
+  assert.equal(
+    inspectEntries(
+      plan,
+      plan.entries.map((e) => ({ id: e.id, text: e.source })),
+    ).invalid.length,
+    3,
+  );
+  assert.equal(
+    inspectEntries(
+      { ...plan, locale: "zh-cn" },
+      plan.entries.map((e) => ({ id: e.id, text: "名称" })),
+    ).invalid.length,
+    0,
+  );
+});

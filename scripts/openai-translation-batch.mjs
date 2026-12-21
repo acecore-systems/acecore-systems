@@ -1,3 +1,5 @@
+import { parse } from "yaml";
+import { insightPlan } from "./translation-delta.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -369,6 +371,9 @@ export function createStructuredRequest(
   const entries = listTextEntries(source, [], {
     omitStable: metadata.kind === "content",
   });
+  return entriesRequest(metadata, entries, route);
+}
+function entriesRequest(metadata, entries, route) {
   if (entries.length === 0) return null;
   return {
     custom_id: encodeMetadata({ ...metadata, protectionVersion: 1 }),
@@ -639,6 +644,278 @@ function localesAwaitingTranslation(path, state) {
   return (slug && state.pendingInsights?.[slug]?.locales) || translatedLocales;
 }
 
+// Read historical data, never import or execute a source file from Git history.
+export function historicalInterface(text) {
+  const source = text.match(/^  ja: (\{[\s\S]*?^  \}),/mu)?.[1];
+  if (!source) throw Error("Cannot identify ja interface");
+  const categories = text.match(
+    /export const contactCategoryValues = (\{[\s\S]*?^\}) as const/mu,
+  )?.[1];
+  const labels = categories ? parse(categories) : {};
+  return parse(
+    source.replace(
+      /: contactCategoryValues\.(\w+),/gu,
+      (_, key) => ": " + JSON.stringify(labels[key]) + ",",
+    ),
+  );
+}
+
+const historyCache = new Map();
+function previousSource(sourcePath, digest) {
+  if (!digest) return null;
+  const key = JSON.stringify([process.cwd(), sourcePath, digest]);
+  if (historyCache.has(key)) return historyCache.get(key);
+  for (const sha of runGit([
+    "log",
+    "-100",
+    "--diff-filter=AM",
+    "--format=%H",
+    "--",
+    sourcePath,
+  ])
+    .split("\n")
+    .filter(Boolean)) {
+    const text = execFileSync("git", ["show", sha + ":" + sourcePath], {
+      encoding: "utf8",
+    }).replaceAll("\r\n", "\n");
+    const value = sourcePath.endsWith(".ts") ? historicalInterface(text) : text;
+    if (
+      hashText(typeof value === "string" ? value : JSON.stringify(value)) ===
+      digest
+    ) {
+      const source = sourcePath.endsWith(".json") ? JSON.parse(value) : value;
+      historyCache.set(key, source);
+      return source;
+    }
+  }
+  throw Error("Cannot verify translation baseline for " + sourcePath);
+}
+
+export function structuredPlan(previous, target, source, omitStable) {
+  const options = { omitStable };
+  const entries = [],
+    kept = new Map();
+  const index = (value) =>
+    new Map(listTextEntries(value, [], options).map((e) => [e.id, e.source]));
+  const old = index(previous),
+    localized = index(target);
+  for (const e of listTextEntries(source, [], options)) {
+    if (e.source === old.get(e.id) && localized.has(e.id))
+      kept.set(e.id, localized.get(e.id));
+    else entries.push(e);
+  }
+  return {
+    entries,
+    render(map) {
+      return buildTranslatedValue(source, new Map([...kept, ...map]), [], {
+        ...options,
+        kept,
+      });
+    },
+  };
+}
+
+function makePlan(
+  metadata,
+  readers,
+  state = JSON.parse(readFileSync("src/i18n/translation-state.json", "utf8")),
+) {
+  const { sourcePath, locale, kind } = metadata;
+  const article = kind === "insight";
+  const baseline =
+    state.translationBaseline?.[article ? "insights" : "fixed"]?.[sourcePath];
+  const source = article
+    ? normalizeText(readers.readFile(sourcePath, "utf8"))
+    : readers.getSourceValue(sourcePath);
+  const previous = previousSource(sourcePath, baseline?.source);
+  let target = null;
+  if (article) {
+    const file = path.join(
+      "src/content/insights",
+      locale,
+      path.basename(sourcePath),
+    );
+    if (existsSync(file)) {
+      if (!previous)
+        throw Error("Missing baseline for existing translation " + file);
+      target = normalizeText(readers.readFile(file, "utf8"));
+    }
+  } else if (kind === "content") {
+    const file = "src/i18n/content/" + locale + ".json";
+    if (existsSync(file))
+      target = sourceTargetPaths
+        .get(sourcePath)
+        .reduce(
+          (value, k) => value?.[k],
+          JSON.parse(readers.readFile(file, "utf8")),
+        );
+  } else target = (kind === "ui" ? ui : contactFormCopy)[locale];
+  const plan = article
+    ? insightPlan(previous, target, source)
+    : structuredPlan(previous, target, source, kind === "content");
+  const digest = hashText(
+    JSON.stringify([baseline?.source, target, plan.entries]),
+  );
+  if (metadata.delta !== undefined && metadata.delta !== digest)
+    throw Error("Translation delta changed since submission");
+  return { ...plan, digest, locale };
+}
+
+export function createDeltaRequest(
+  metadata,
+  plan,
+  route = getTranslationRoute(),
+) {
+  const request = entriesRequest(
+    { ...metadata, delta: plan.digest },
+    plan.entries,
+    route,
+  );
+  request.body.instructions +=
+    "\nEach id is an independent field or Markdown block. Keep Markdown syntax, headings, list indentation and all link destinations exactly. Return only the requested ids.";
+  return request;
+}
+
+function translationRows(output) {
+  if (output.response?.status_code !== 200) return [];
+  try {
+    const data = parseJsonResponse(output.response.body);
+    return Array.isArray(data.translations) ? data.translations : [];
+  } catch {
+    return [];
+  }
+}
+export function inspectEntries(plan, rows) {
+  const valid = new Map(),
+    invalid = [],
+    raw = [];
+  const byId = new Map();
+  for (const row of rows) {
+    if (!row || typeof row.id !== "string") continue;
+    byId.set(row.id, byId.has(row.id) ? null : row.text);
+  }
+  for (const e of plan.entries) {
+    const text = byId.get(e.id);
+    try {
+      if (typeof text !== "string" || (!text.trim() && e.source.trim()))
+        throw Error("empty translation");
+      const value = restoreTranslationText(e.source, text, e.id);
+      assertProtectedTokens(e.source, value, e.id);
+      const visible = value.replace(/`[^`\n]+`/gu, "");
+      const untranslated =
+        plan.locale === "zh-cn"
+          ? /[\p{Script=Hiragana}\p{Script=Katakana}]/u
+          : /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
+      if (untranslated.test(visible)) throw Error("Untranslated text");
+      if (
+        e.id.startsWith("/frontmatter/") &&
+        JSON.stringify(markdownLinkTargets(e.source)) !==
+          JSON.stringify(markdownLinkTargets(value))
+      )
+        throw Error("Frontmatter links changed");
+      if (e.id.startsWith("/body/")) {
+        if (
+          JSON.stringify(markdownLinkTargets(e.source)) !==
+            JSON.stringify(markdownLinkTargets(value)) ||
+          fencedCodeBlocks(value).length ||
+          /^---[ \t]*$/mu.test(value) ||
+          /^(?:#{1,6} |>|- )/u.exec(value)?.[0] !==
+            /^(?:#{1,6} |>|- )/u.exec(e.source)?.[0]
+        )
+          throw Error("Markdown changed");
+      }
+      valid.set(e.id, value);
+      raw.push({ id: e.id, text });
+    } catch {
+      invalid.push(e);
+    }
+  }
+  return { valid, invalid, raw };
+}
+
+function applyDelta(metadata, output, pendingFiles, readers) {
+  const plan = readers.delta?.(metadata) ?? makePlan(metadata, readers);
+  const rows = translationRows(output);
+  const { valid, invalid } = inspectEntries(plan, rows);
+  if (invalid.length || valid.size !== rows.length)
+    throw Error(
+      "Invalid translation entries: " + invalid.map((e) => e.id).join(","),
+    );
+  const value = plan.render(valid);
+  if (metadata.kind === "insight") {
+    const file = path.join(
+      "src/content/insights",
+      metadata.locale,
+      path.basename(metadata.sourcePath),
+    );
+    pendingFiles.set(file, value);
+  } else if (metadata.kind === "content") {
+    const file = "src/i18n/content/" + metadata.locale + ".json";
+    const target = JSON.parse(
+      pendingFiles.get(file) ?? readers.readFile(file, "utf8"),
+    );
+    setAtPath(target, sourceTargetPaths.get(metadata.sourcePath), value);
+    pendingFiles.set(file, JSON.stringify(target, null, 2) + "\n");
+  } else {
+    const file = metadata.sourcePath;
+    pendingFiles.set(
+      file,
+      replaceLocaleObject(
+        pendingFiles.get(file) ?? readers.readFile(file, "utf8"),
+        metadata.locale,
+        value,
+      ),
+    );
+  }
+}
+
+function resultLine(custom_id, translations) {
+  return {
+    custom_id,
+    response: {
+      status_code: 200,
+      body: {
+        output: [{ content: [{ text: JSON.stringify({ translations }) }] }],
+      },
+    },
+  };
+}
+
+function planSources(sourcePaths, state, sourceHash, route) {
+  const requests = [],
+    local = [];
+  for (const sourcePath of sourcePaths) {
+    const insight = /^src\/content\/insights\/([^/]+)\.md$/u.test(sourcePath);
+    for (const locale of localesAwaitingTranslation(sourcePath, state)) {
+      const metadata = {
+        version: 1,
+        kind: insight
+          ? "insight"
+          : sourcePath === "src/i18n/ui.ts"
+            ? "ui"
+            : sourcePath === "src/i18n/contact-form.ts"
+              ? "contact"
+              : "content",
+        locale,
+        sourcePath,
+        sourceHash,
+      };
+      const plan = makePlan(
+        metadata,
+        { readFile: readFileSync, getSourceValue },
+        state,
+      );
+      if (plan.entries.length)
+        requests.push(createDeltaRequest(metadata, plan, route));
+      else
+        local.push(
+          resultLine(encodeMetadata({ ...metadata, delta: plan.digest }), []),
+        );
+    }
+  }
+  return { requests, local };
+}
+
 export async function submitBatch(options) {
   const eventBase = options.base ?? process.env.GITHUB_EVENT_BEFORE ?? null;
   const base = eventBase === ZERO_SHA ? null : eventBase;
@@ -673,33 +950,7 @@ export async function submitBatch(options) {
   }
 
   const route = getTranslationRoute();
-  const requests = [];
-  for (const sourcePath of sourcePaths) {
-    const insight = /^src\/content\/insights\/([^/]+)\.md$/u.test(sourcePath);
-    const source = insight
-      ? readFileSync(sourcePath, "utf8")
-      : getSourceValue(sourcePath);
-    for (const locale of localesAwaitingTranslation(sourcePath, state)) {
-      const metadata = {
-        version: 1,
-        kind: insight
-          ? "insight"
-          : sourcePath === "src/i18n/ui.ts"
-            ? "ui"
-            : sourcePath === "src/i18n/contact-form.ts"
-              ? "contact"
-              : "content",
-        locale,
-        sourcePath,
-        sourceHash,
-      };
-      const request = insight
-        ? createInsightRequest(metadata, source, route)
-        : createStructuredRequest(metadata, source, route);
-      if (request) requests.push(request);
-    }
-  }
-
+  const { requests } = planSources(sourcePaths, state, sourceHash, route);
   if (requests.length === 0) {
     console.log("No translatable source strings were found.");
     return;
@@ -819,7 +1070,8 @@ function buildTranslatedValue(
     if (typeof translated !== "string") {
       throw new Error(`Missing translated value for ${id}`);
     }
-    assertProtectedTokens(value, translated, `Translation ${id}`);
+    if (!options.kept?.has(id))
+      assertProtectedTokens(value, translated, `Translation ${id}`);
     return translated;
   }
   if (value === null || typeof value !== "object") return value;
@@ -1114,6 +1366,11 @@ export function prepareBatchTranslations(
       if (seen.has(identity))
         throw new Error("Batch contains a duplicate result");
       seen.add(identity);
+      if (metadata.delta !== undefined) {
+        assertRetryIdentity(metadata, currentSourceHash);
+        applyDelta(metadata, output, pendingFiles, readers);
+        continue;
+      }
       const response = parseJsonResponse(output.response.body);
       if (metadata.kind === "content") {
         prepareContentTranslation(metadata, response, pendingFiles, readers);
@@ -1201,7 +1458,22 @@ function inspectBatchRetry(outputLines, sourceHash, readers) {
     try {
       prepareBatchTranslations([output], sourceHash, readers);
     } catch (error) {
-      invalid.push({ metadata, identity, error: error.message.slice(0, 1000) });
+      let partial;
+      if (metadata.delta !== undefined) {
+        const plan = readers.delta?.(metadata) ?? makePlan(metadata, readers);
+        const { invalid: entries, raw } = inspectEntries(
+          plan,
+          translationRows(output),
+        );
+        if (!entries.length) throw error;
+        partial = { ...plan, entries, raw };
+      }
+      invalid.push({
+        metadata,
+        identity,
+        partial,
+        error: error.message.slice(0, 1000),
+      });
     }
   }
   return invalid;
@@ -1214,7 +1486,8 @@ export function planBatchRetry(
   route = getTranslationRoute(),
 ) {
   const invalid = inspectBatchRetry(outputLines, sourceHash, readers);
-  const requests = invalid.map(({ metadata }) => {
+  const requests = invalid.map(({ metadata, partial }) => {
+    if (partial) return createDeltaRequest(metadata, partial, route);
     const source =
       metadata.kind === "insight"
         ? readers.readFile(metadata.sourcePath, "utf8")
@@ -1280,9 +1553,8 @@ export function mergeBatchRetry(
   expectedIdentitiesHash,
   readers = { getSourceValue, readFile: readFileSync },
 ) {
-  const identities = inspectBatchRetry(parentOutputs, sourceHash, readers)
-    .map(({ identity }) => identity)
-    .sort();
+  const failures = inspectBatchRetry(parentOutputs, sourceHash, readers);
+  const identities = failures.map(({ identity }) => identity).sort();
   if (
     hashText(JSON.stringify(identities)) !== expectedIdentitiesHash ||
     retryOutputs.length !== identities.length
@@ -1299,7 +1571,19 @@ export function mergeBatchRetry(
     const identity = translationIdentity(metadata);
     if (!expected.has(identity) || replacements.has(identity))
       throw new Error("Retry contains an unexpected or duplicate result");
-    replacements.set(identity, output);
+    const failure = failures.find((x) => x.identity === identity);
+    if (failure.partial) {
+      if (metadata.delta !== failure.metadata.delta)
+        throw Error("Retry delta changed");
+      const rows = translationRows(output);
+      const { invalid, raw } = inspectEntries(failure.partial, rows);
+      if (invalid.length || raw.length !== rows.length)
+        throw Error("Retry entries differ from failed set");
+      replacements.set(
+        identity,
+        resultLine(output.custom_id, [...failure.partial.raw, ...raw]),
+      );
+    } else replacements.set(identity, output);
   }
   const combined = parentOutputs.map(
     (output) =>
@@ -1327,8 +1611,12 @@ export function assertRetryBatch(
     !counts ||
     !Number.isSafeInteger(counts.total) ||
     counts.total <= 0 ||
-    counts.completed !== counts.total ||
-    counts.failed !== 0 ||
+    !Number.isSafeInteger(counts.completed) ||
+    counts.completed < 0 ||
+    !Number.isSafeInteger(counts.failed) ||
+    counts.failed < 0 ||
+    counts.completed + counts.failed !== counts.total ||
+    (counts.failed !== 0 && (parentId || !batch.error_file_id)) ||
     (parentId
       ? batch.id === parentId || batch.metadata?.retry_of !== parentId
       : Boolean(batch.metadata?.retry_of))
@@ -1587,11 +1875,19 @@ export async function retryBatch(options) {
 }
 
 async function getBatchOutput(batch) {
-  if (!batch.output_file_id) throw new Error(`Batch ${batch.id} has no output`);
-  const response = await openAiFetch(
-    `/files/${encodeURIComponent(batch.output_file_id)}/content`,
-  );
-  return parseOutputLines(await response.text());
+  const ids = [
+    batch.output_file_id,
+    batch.request_counts?.failed && batch.error_file_id,
+  ].filter(Boolean);
+  if (!ids.length) throw Error("Batch has no output");
+  const lines = [];
+  for (const id of ids) {
+    const response = await openAiFetch(
+      "/files/" + encodeURIComponent(id) + "/content",
+    );
+    lines.push(...parseOutputLines(await response.text()));
+  }
+  return lines;
 }
 
 export function selectCompletedBatch(
@@ -1651,7 +1947,9 @@ function makePullRequestBody(batchId, sourceHash) {
     getSourceMarker(sourceHash),
     "",
     "## 概要",
-    "- OpenAI Batchで最新の日本語 source を翻訳しました。",
+    batchId.startsWith("local_")
+      ? "- 翻訳文の変更がない差分を既存訳から復元しました。"
+      : "- OpenAI Batchで最新の日本語 source を翻訳しました。",
     "- sourceHash が現在の source と一致する結果だけを含めています。",
     "",
     "## 確認",
@@ -1723,11 +2021,43 @@ export async function collectBatch(options) {
       )
       .filter(Boolean),
   );
-  const batch = selectCompletedBatch(
+  let batch = selectCompletedBatch(
     await listBatches(),
     options.processedBatches,
     { currentSourceHash, translationsCurrent, publishedBatchIds },
   );
+  let localOnly;
+  if (!batch && !translationsCurrent) {
+    const state = JSON.parse(
+      readFileSync("src/i18n/translation-state.json", "utf8"),
+    );
+    const paths = pendingTranslationSourcePaths(process.cwd(), state);
+    if (paths.length) {
+      const plan = planSources(
+        paths,
+        state,
+        currentSourceHash,
+        getTranslationRoute(),
+      );
+      const id = "local_" + currentSourceHash;
+      if (
+        !plan.requests.length &&
+        plan.local.length &&
+        !publishedBatchIds.has(id)
+      ) {
+        localOnly = plan.local;
+        batch = {
+          id,
+          metadata: { source_hash: currentSourceHash },
+          request_counts: {
+            completed: localOnly.length,
+            total: localOnly.length,
+            failed: 0,
+          },
+        };
+      }
+    }
+  }
   if (!batch) {
     console.log("No unprocessed completed OpenAI translation batches found.");
     writeCollectedOutputs({
@@ -1801,7 +2131,7 @@ export async function collectBatch(options) {
     }
   }
 
-  let outputLines = await getBatchOutput(batch);
+  let outputLines = localOnly ?? (await getBatchOutput(batch));
   const counts = batch.request_counts;
   if (
     !counts ||
@@ -1811,16 +2141,12 @@ export async function collectBatch(options) {
   ) {
     if (batch.metadata?.retry_of)
       throw new Error("Retry output is incomplete or contains failed requests");
-    console.log(`Discarded incomplete OpenAI translation batch ${batch.id}.`);
-    writeCollectedOutputs({
-      batchId: batch.id,
-      hasChanges: false,
-      bodyPath: null,
-      processed: true,
-    });
-    return;
+    throw Error(
+      "Incomplete Batch " +
+        batch.id +
+        " retained. Check its error file and run retry dry-run before submitting any requests.",
+    );
   }
-
   let hasChanges;
   try {
     if (batch.metadata?.retry_of) {
@@ -1851,6 +2177,19 @@ export async function collectBatch(options) {
     const state = JSON.parse(
       readFileSync("src/i18n/translation-state.json", "utf8"),
     );
+    if (
+      !localOnly &&
+      outputLines.some((line) => decodeMetadata(line.custom_id).delta)
+    ) {
+      const paths = pendingTranslationSourcePaths(process.cwd(), state);
+      const { local } = planSources(
+        paths,
+        state,
+        currentSourceHash,
+        getTranslationRoute(),
+      );
+      outputLines.push(...local);
+    }
     assertPendingTranslationCoverage(
       outputLines,
       pendingTranslationSourcePaths(process.cwd(), state),
