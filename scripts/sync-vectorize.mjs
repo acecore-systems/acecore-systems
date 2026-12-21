@@ -760,6 +760,53 @@ function batches(items, size) {
   return result;
 }
 
+// This migration is pinned to both reviewed snapshots, never a percentage override.
+export function verifyArticleMigration({
+  indexName,
+  version,
+  currentIds,
+  expectedIds,
+  phase,
+}) {
+  const digest = (ids) => sha256([...ids].sort().join("\n"));
+  const stale = [...currentIds].filter((id) => !expectedIds.has(id));
+  const missing = [...expectedIds].filter((id) => !currentIds.has(id));
+  if (
+    indexName !== VOYAGE_INDEX_NAME ||
+    version !== "7db1b1faa4372e570d17" ||
+    expectedIds.size !== 439 ||
+    digest(expectedIds) !==
+      "4f438c0020f1b74ec9f51d88a0f56935a6126a3f58957165ed17af267bdd0f66"
+  ) {
+    throw new Error(
+      "Article migration target differs from the reviewed corpus",
+    );
+  }
+  if (phase === "complete") {
+    if (missing.length || stale.length)
+      throw new Error("Article migration incomplete");
+    return;
+  }
+  if (
+    stale.length !== 136 ||
+    digest(stale) !==
+      "eca49acd5da195eace2c57941b54a1c771fea68abba6c58ee25e10a32ecfb79b"
+  ) {
+    throw new Error("Unreviewed removal set");
+  }
+  if (phase === "start") {
+    if (
+      currentIds.size !== 409 ||
+      digest(currentIds) !==
+        "81323c0f7cbf2c83b2e22bacc8b60392fcc503e1cdb2f9d2afe3b0a8e7038d95" ||
+      missing.length !== 166
+    )
+      throw new Error("Unexpected starting index");
+  } else if (phase !== "before-delete" || missing.length) {
+    throw new Error("Replacement vectors not confirmed");
+  }
+}
+
 export async function syncVectorize({
   accountId = process.env.CLOUDFLARE_ACCOUNT_ID,
   apiToken = process.env.CLOUDFLARE_API_TOKEN,
@@ -767,6 +814,7 @@ export async function syncVectorize({
   indexName = process.env.VECTORIZE_INDEX_NAME,
   corpusFile = DEFAULT_CORPUS_FILE,
   dryRun = false,
+  articleMigration = false,
   allowLargeDelete = false,
   refreshExisting = false,
   productionConfirmation = null,
@@ -845,11 +893,34 @@ export async function syncVectorize({
       `Refusing to refresh existing vectors while ${idsToDelete.length} stale vector id(s) require deletion; run a normal sync separately first.`,
     );
   }
-  validateDeletePlan({
-    currentCount: currentIds.size,
-    deleteCount: idsToDelete.length,
-    allowLargeDelete,
-  });
+  const verify = (phase, ids) =>
+    verifyArticleMigration({
+      indexName,
+      version: corpus.version,
+      currentIds: ids,
+      expectedIds,
+      phase,
+    });
+  const readBack = () =>
+    listVectorIds(cloudflareClient, indexName, {
+      logger,
+      sleepImpl,
+      retryBaseDelayMs,
+    });
+  if (articleMigration) {
+    if (allowLargeDelete || refreshExisting || !waitForMutations)
+      throw new Error("Incompatible migration options");
+    verify(
+      vectorsToUpsert.length === 0 ? "before-delete" : "start",
+      currentIds,
+    );
+  } else {
+    validateDeletePlan({
+      currentCount: currentIds.size,
+      deleteCount: idsToDelete.length,
+      allowLargeDelete,
+    });
+  }
 
   logger.log(
     JSON.stringify({
@@ -905,6 +976,7 @@ export async function syncVectorize({
     );
   }
 
+  if (articleMigration) verify("before-delete", await readBack());
   const deleteMutationIds = [];
   for (const idBatch of batches(idsToDelete, DELETE_BATCH_SIZE)) {
     deleteMutationIds.push(
@@ -922,6 +994,7 @@ export async function syncVectorize({
     );
   }
 
+  if (articleMigration) verify("complete", await readBack());
   const result = {
     dryRun: false,
     indexName,
@@ -951,6 +1024,8 @@ function parseArguments(argv) {
     const argument = argv[index];
     if (argument === "--dry-run") {
       options.dryRun = true;
+    } else if (argument === "--migrate-articles-245") {
+      options.articleMigration = true;
     } else if (argument === "--allow-large-delete") {
       options.allowLargeDelete = true;
     } else if (argument === "--refresh-existing") {
