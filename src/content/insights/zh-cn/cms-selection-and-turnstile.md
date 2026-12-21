@@ -2,7 +2,7 @@
 title: "为Astro引入Sveltia CMS：编辑、图片与认证设计"
 description: "为Astro引入Sveltia CMS时，先将经常更新的文章设为collection，检查图片存储、公开URL和冲突后的重新加载。"
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技术", "CMS", "Astro", "Cloudflare", "安全"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 为Astro引入Sveltia CMS时，先将经常更新的文章设为collection，检查图片存储、公开URL和冲突后的重新加载。把[Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start)的基础配置与网站特定的认证、保存proxy分开设计。下文旧OAuth步骤不同于当前登录方式。
+
+## 如何定时发布带图文章
+
+**2026-12-21** Acecore 官网为 Sveltia CMS 添加了[自定义定时发布功能](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md)。
+
+1. 先上传图片，插入正文并预览。不能将图片上传与文章一起设为定时操作，也不能定时删除文件。
+2. 保存日文原稿时选择“定时发布”，按日本时间设置。另行核对文章显示的日期。
+3. 在“草稿与定时发布”中检查正文和时间。如果取消发布，请在处理开始前选择“恢复为草稿”。
+
+“立即发布”在保存到 `main` 后开始构建。草稿和定时文章存放在专用分支中。公开仓库中的原稿在上线前就能被阅读，请勿在此保存尚需保密的信息。
+
+## 历史配置
 
 **2026年9月26日补充：** 下文的GitHub OAuth Worker登录步骤属于初期配置。9月合并的公司网站代码会在保存前检查AcecoreID / Cloudflare Access登录身份、关联的GitHub ID及repository写入权限。站点专用GitHub App仍负责写入：先验证允许的路径、内容及当前HEAD，再直接提交到`main`。OpenAI Batch和翻译PR是独立流程。参见[已合并的PR #251](https://github.com/acecore-systems/acecore-net/pull/251)，下文旧步骤应按当时背景阅读。
 

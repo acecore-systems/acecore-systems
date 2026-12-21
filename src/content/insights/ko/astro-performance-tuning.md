@@ -2,7 +2,7 @@
 title: "Astro 사이트의 PageSpeed를 개선하는 실전 기법"
 description: "Astro PageSpeed를 개선할 때는 느린 페이지의 LCP 요소와 로딩 시간 구성을 먼저 확인하고 이미지, CSS, 폰트 중 지배적인 지연부터 처리하세요."
 date: 2026-03-15T00:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["기술", "Astro", "성능"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -59,7 +59,7 @@ articleKind: implementation
 
 Astro PageSpeed를 개선할 때는 느린 페이지의 LCP 요소와 로딩 시간 구성을 먼저 확인하고 이미지, CSS, 폰트 중 지배적인 지연부터 처리하세요. [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)를 참고해 변경 전후 조건을 맞추면 모든 설정을 복사하지 않고 사이트에 맞는 개선을 선택할 수 있습니다.
 
-> **2026년 9월 26일 추가:** 아래의 '현재'는 별도 표기가 없으면 2026년 7월 29일을 뜻합니다. [현재 의존성 선언](https://github.com/acecore-systems/acecore-net/blob/main/package.json)은 Astro ^7.3.3과 Tailwind CSS 4.3.3을 사용합니다. 이전 UnoCSS 설정과 당시 전송 조건을 최신 절차로 간주하기 전에 실제 구현을 확인하세요. 실제 출력과 같은 조건에서 측정한 지표를 기준으로 판단합니다.
+> **2026-09-26** 별도 표시가 없으면 아래 설정은 2026년 7월 29일 기준입니다. 예전 UnoCSS 예제를 적용하기 전에 [의존성 목록](https://github.com/acecore-systems/acecore-net/blob/main/package.json)에서 Astro와 Tailwind CSS 버전을 확인하고 동일한 조건에서 실제 빌드 결과를 비교하세요.
 
 ## 서론
 
@@ -240,7 +240,7 @@ Google Analytics 4는 `pointerdown`, `keydown`, `touchstart`, `scroll` 중 하�
 
 ## 캐시 전략
 
-다음 블록은 Cloudflare Pages `_headers`의 현재 설정입니다. 모든 파일에 대한 일반적인 권장값은 아닙니다.
+2026년 7월 29일의 Cloudflare Pages `_headers` 예제입니다. 당시에는 모든 검색 파일에 같은 정책을 적용했습니다.
 
 ```
 # 빌드 출력 (해시된 파일명)
@@ -257,10 +257,16 @@ Google Analytics 4는 `pointerdown`, `keydown`, `touchstart`, `scroll` 중 하�
 ```
 
 - `/_astro/*`는 파일명에 콘텐츠 해시가 포함되어 있어 1년 immutable 캐시가 안전
-- `/pagefind/*`는 현재 1주일 캐시 + 1일 stale-while-revalidate입니다. 고정 이름인 `pagefind-entry.json`이 해시 metadata를 참조하므로 세대 불일치를 피하려면 entry/bootstrap 파일을 재검증하고 장기 캐시는 해시 chunk에만 적용하는 편이 안전합니다
+- `/pagefind/*`는 1주간 캐시하고 재검증 중에는 만료된 응답을 하루 더 사용할 수 있도록 했습니다.
 - HTML은 `max-age=0, must-revalidate`로 캐시를 재사용하기 전에 재검증
 
 ---
+
+## 검색을 업데이트해도 예전 글이 나올 때
+
+**2026-12-21** 진입 파일이 오래되면 이전 색인을 계속 참조할 수 있습니다. [공식 사이트의 캐시 설정](https://github.com/acecore-systems/acecore-net/blob/main/public/_headers)에서는 이름이 고정된 진입 파일을 재검증하고 `/pagefind/filter/`, `/pagefind/fragment/`, `/pagefind/index/` 아래에서 이름에 해시가 들어간 파일은 1년간 캐시합니다.
+
+브라우저 네트워크 탭에서 검색을 열 때 받은 `pagefind-entry.json`과 검색어 입력 후 받은 색인의 `Cache-Control`을 비교합니다. 고정된 이름의 파일에 `immutable`이 있으면 장기 캐시 경로를 좁히세요. 재배포한 뒤 이전 페이지를 열어 둔 브라우저에서 새 글 제목을 검색해 보세요.
 
 ## 성능 최적화 체크리스트
 

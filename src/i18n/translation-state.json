@@ -1,8 +1,8 @@
 {
-  "sourceHash": "7eaa5af96c1d219c467477bce6adda8fe1e06a3692be6979896f42b1b90acdf6",
+  "sourceHash": "dfdac157944a481ad0dcb66eb3415acf3451eba2b275aebbf089d31d312dcb14",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "7eaa5af96c1d219c467477bce6adda8fe1e06a3692be6979896f42b1b90acdf6",
+    "sourceHash": "dfdac157944a481ad0dcb66eb3415acf3451eba2b275aebbf089d31d312dcb14",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -79,9 +79,9 @@
     },
     "insights": {
       "src/content/insights/acecore-systems-site-renewal.md": {
-        "source": "c18ea7b14395e3d461c7466f77a2f18e5cb8a1d936061ddc7a255d07e428bd96",
-        "translations": "e2886d10c6480226a3e4e04f3e24cf8f313099a76529499e92f481006a531014",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "53da5d76797b4aad3d13c695146adcb924bb5c495280cb6e7dfe9dd2ae785774",
+        "translations": "0ffd4bffb5f9e251c9a67b017ffd77b480fd91a74942ed51c552479839f66e1c",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/ai-chat-markdown-link-safety.md": {
         "source": "45fbfdbfa2873834458b2ccfb7ba9d65fbe25d18f2a27a623a82c8d8ffab3e21",
@@ -114,19 +114,19 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-cloudflare-site-architecture.md": {
-        "source": "832b8db31b19c10f4ab757ea87c252a9a133f15a3c37ec7afccf1e84713c056b",
-        "translations": "19e102ac40b92a6bb889f91f5d3cec90500730b654f1d97affd6321a6983296a",
-        "lastUpdated": "2026-12-21T09:45:00+09:00"
+        "source": "dbdbbddd1da1f18c2c16627c79c6df648e45c67df54718905f6b6ad80763b00d",
+        "translations": "9bb1c169cb8d725eac262bf616ed86180ff6c62df410374ecae8f08ab7e27e1d",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/astro-i18n-blog-translation.md": {
-        "source": "57b923e942a121abeffc955108b88447019e763a9deef7fcef4133a773cb7cd7",
-        "translations": "6464a883c3da401a76774e5e336844e6218c3822b1d3b8ca8075f971adeb490c",
-        "lastUpdated": "2026-12-21T09:45:00+09:00"
+        "source": "19cea8a556a2eedc6b9db8095edd3801dcea41d2d75a3af5d1020e6ef442c571",
+        "translations": "f3d6b745fa871b6b2119e93c3654c53dde25f83495ee23dcb310fe08caa97aa3",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/astro-performance-tuning.md": {
-        "source": "291f6555504e138c7f7f070571d335fec4442172cfaff563ba0aa995e786b0a5",
-        "translations": "5c05c6136865795d7ab142074fbc9b4ffa1effc29ca73cdd924cab18d583d71e",
-        "lastUpdated": "2026-12-21T09:45:00+09:00"
+        "source": "1a06c25e48b8c077a12f86a2e0ee63cc706db4a38a57f72f3b745bfa557388ce",
+        "translations": "ecb06d5397ecbd245edfe34659f99e06a40d6a68c1253915bcfd20240ec35013",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/astro-seo-and-structured-data.md": {
         "source": "0d3ddb70eafc97a058bd07118c602c5ef5519b3a8c4d2ace0c6882aef4f38855",
@@ -169,9 +169,9 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/cms-selection-and-turnstile.md": {
-        "source": "adb539d0eb1c6fdc5e8eb7e23a60c10b232ccdb5b99b172fce89f9af3f32e5ac",
-        "translations": "92567b917e6188a601dcad4618eb12ba1f52951524480634024baf269674dbad",
-        "lastUpdated": "2026-12-21T09:45:00+09:00"
+        "source": "f86263de305b5964a6ac90f92b9ddf8d137b9b14d110a990be034b297b448b53",
+        "translations": "544057782c177ef87eef19a4b27c69df78d333f8876cb3f192af7fb33f620f2a",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/codex-task-routing-design.md": {
         "source": "0bef184c900cd18b38e2349ad816b87415e02b401525346a2ffe797fd51911d5",
@@ -184,9 +184,9 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/copilot-translation-pipeline.md": {
-        "source": "7a39280619e2bbd51273372e4cfc04b96811e6cadd29511dd70a4996a564045d",
-        "translations": "0f4aeed1a4c4cc6573d1af971bcdab6943de7c26df3bc1204dce7056d1dc258f",
-        "lastUpdated": "2026-12-21T09:45:00+09:00"
+        "source": "f53de912fdc6f932e3344c9ec4014f367af8213eed37a51bfdaef59b82048bce",
+        "translations": "e2af761c4a582b0dd8d127e8e9d0198d5a6853cababd802dada5a76fe92db56d",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/desktop-automation-shared-lock.md": {
         "source": "e1ed6dc176f41d3ea5346333db18bcc058840b169675358e8945814f418a93bb",
@@ -304,14 +304,14 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/website-improvement-batches.md": {
-        "source": "7d851bfcca9e72a4e3aac0608de5ee13a3368d34335f4f9c321d548fe42bf840",
-        "translations": "4bb447c535ef998d47b446e8bb1689cf891f5b504d291b4e75417ad9a990ae1a",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "549d11c7454e2c40fb4a9f6c71d933a3c51c91fdfc08aef98b8b2929f4b90d09",
+        "translations": "309fe012c49d2c893278a8292c8b094fe59481891c0f0eaeb59978a7bb9b9455",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/website-improvement-final-batch.md": {
-        "source": "c70054da077b426fb6c1a66d4b2043138015dd5a41773f992231440e8166d3e1",
-        "translations": "f62dadeba383209c3e35ba10b15c2d718f2cad45700efe7af9eae299067f3cec",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "13ea19f061b09e7f4549333698a404dce359e3bc3bd670ab2e7965eacfa17fcd",
+        "translations": "9ab22a7dffdb690015e79e52d4f274e8b307c660dd1419c28aed4d9eda20df74",
+        "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
       "src/content/insights/zoho-to-kagoya-mail-migration.md": {
         "source": "912bf034bd45d9f291e513b313398ab072310e287da3f6532a3332a624e536a3",

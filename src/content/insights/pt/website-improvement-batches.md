@@ -2,7 +2,7 @@
 title: "Melhorar um site Astro: medir velocidade, SEO e acessibilidade"
 description: "Meça CSS, fontes, imagens e scripts externos para melhorar SEO e uso. A nota móvel 99 do PageSpeed em 25 de março de 2026 ilustra como escolher mudanças e medir novamente."
 date: 2026-03-25T15:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Desempenho", "Acessibilidade", "SEO", "Site"]
 image: "/images/insights/covers/website-improvement-batches-cover-v2.webp"
@@ -181,10 +181,8 @@ Resolvemos o problema de interrupção de scripts causado pela introdução de V
 
 ---
 
-## Conclusão
+## Verificar a melhoria na mesma página
 
-Para alcançar 99 pontos no PageSpeed Insights mobile, é fundamental seguir o princípio de "não enviar o que não é necessário". Estratégia de entrega CSS, self-hosting de fontes, otimização de imagens, carregamento lazy de scripts externos — cada medida é simples individualmente, mas combinadas geram grande efeito.
+Em 25 de março de 2026, o desempenho em dispositivos móveis atingiu 99 pontos. Mantenha o mesmo aparelho e o mesmo estado do cache. Altere só um elemento, como uma imagem. Meça várias vezes os bytes transferidos e o tempo de exibição antes e depois. Compare também a dispersão.
 
-Ao mesmo tempo, avançar as melhorias de SEO, acessibilidade e UX em paralelo permite alcançar alta pontuação em todos os 4 itens. Em vez de perseguir 100 pontos, o objetivo realista é manter 95+ pontos de forma estável.
-
-Para detalhes de cada tópico, acesse os link cards acima. Para o processo de melhoria e reflexo no código, consulte também o artigo sobre [Um caso fiscal de registros de decisões compartilhados com IA](/blog/tax-return-with-copilot/).
+Prefiro manter pelo menos 95 pontos a atingir 100 uma única vez. Mesmo com uma nota melhor, teste no site se é possível abrir o menu e enviar uma mensagem pelo teclado.

@@ -87,10 +87,8 @@ faq:
       answer: You can consult us about business systems, web applications, admin interfaces, data and third-party service integrations, and improvements to existing systems. The site also includes information about IT advisory services, AI adoption, deployment support, and adding CMS, search, and form capabilities to websites.
     - question: Can I contact you even if I have not decided what to build?
       answer: Yes. We can begin by organizing your current workflow, challenges, users, constraints, and priorities. You are welcome to consult us before your requirements or procurement scope are finalized.
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 ---
-
-> November 2026 update: Start a consultation by outlining the current setup, desired outcome and constraints, then share them through the [guide](/guide/) or [contact page](/contact/). This starts a discussion; it does not automatically promise a deadline or result.
 
 For a company website redesign, define who needs which information and what decision it supports before choosing a visual design. Start with a typical inquiry and check the path through services, work, pricing and contact. The Acecore Systems example below shows this approach; [Google: SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) also covers site structure and discoverability.
 
@@ -169,5 +167,7 @@ We continue to expand the site after launch. It now includes more detailed infor
 For the Acecore Systems website renewal, we translated the idea of viewing work through the three layers of workplace, systems, and operations into the copy, information architecture, visual language, and consultation journey under the theme of "Quiet Infrastructure."
 
 You do not need to have decided what to build. We can begin by organizing situations such as excessive copying, a system that is difficult to use, or tools that do not connect with one another.
+
+Before you contact us, read the [implementation guide](/en/guide/) and describe your current setup and constraints. Sending an inquiry does not guarantee a delivery date or a particular outcome.
 
 Start by exploring our [services](/en/services/), or [contact us about a business system or web application](/en/contact/?category=service&service=business-system&from=systems-insight&entry=acecore-systems-site-renewal#contact-form).

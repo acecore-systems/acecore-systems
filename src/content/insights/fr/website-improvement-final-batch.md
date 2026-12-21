@@ -2,7 +2,7 @@
 title: "Comparer le chargement différé Astro : GA4, Pagefind et PageSpeed"
 description: "Différer GA4 et Pagefind en préservant les fonctions utiles. Comparaison des scores PageSpeed 100 du 29 mars 2026, de l’indexation et d’un découpage CSS écarté."
 date: 2026-03-29T02:30
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags:
   ["Technologie", "Astro", "Performance", "Accessibilité", "SEO", "Site web"]
@@ -275,4 +275,6 @@ Dans la continuité de l'article précédent, les derniers ajustements ont permi
 - Suppression des problèmes d'affichage des icônes grâce à l'unification sur le SVG partagé `Icon`
 - Abandon d'optimisations supplémentaires à faible rendement et clarification du bon point d'arrêt
 
-Au moins du point de vue de Lighthouse et de PageSpeed Insights, le site Acecore a été poussé jusqu'à un niveau où il peut légitimement viser le très haut de gamme en matière de vitesse. En même temps, le score n'est pas le but, seulement le résultat. À partir de maintenant, je continuerai à maintenir à la fois l'exploitation et les améliorations afin que cet état ne régresse pas.
+Le 29 mars 2026, toutes les catégories ont obtenu 100 points sur mobile et ordinateur. Cette note renseigne peu sur le délai à la première ouverture de la recherche.
+
+Videz le cache, chargez la page et ouvrez immédiatement la recherche. Mesurez le délai avant de pouvoir saisir du texte, puis avant les premiers résultats pour la même requête. Si seul le deuxième essai est rapide, vérifiez dans l’onglet Réseau si le retard initial vient du script ou de l’index.

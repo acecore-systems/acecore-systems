@@ -2,7 +2,7 @@
 title: "Como operar um blog multilíngue com Sveltia CMS"
 description: "Publicar oito traduções estáticas do japonês: proteção de números, URL e código no OpenAI Batch, validação completa antes de gravar, PR, CI e publicação conectada ao GitHub."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnologia", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -82,13 +82,15 @@ faq:
 articleKind: implementation
 ---
 
-> Atualização de 17 de novembro de 2026: novas traduções usavam na época OpenAI Responses Batch com `gpt-6.1-terra` e raciocínio `medium`. No [PR real de coleta #189](https://github.com/acecore-systems/acecore-systems/pull/189), sete idiomas usaram saída Batch e cinco datas em alemão foram corrigidas conforme o original. Coleta, validação, merge e publicação são verificações separadas.
-
 Para iniciar um fluxo multilíngue, gere HTML localizado pelas traduções de um artigo representativo e confira texto, title, description e links internos. Relacione somente versões existentes segundo [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions); verifique separadamente o sucesso do serviço e as páginas públicas concluídas.
 
 > **Verificado em 14 de outubro de 2026:** A tradução atual usa OpenAI Batch. Os passos do Copilot permanecem como registro de junho de 2026. Os diagramas e o fluxo atuais protegem a origem e validam todos os resultados antes da gravação.
 
 ## Fluxo atual: proteção, validação e PR
+
+Ao receber a tradução, compare o ano, o mês e o dia com o original. Se 3 de dezembro virou 12 de março, corrija a tradução e gere o HTML novamente.
+
+> Atualização de 17 de novembro de 2026: novas traduções usavam na época OpenAI Responses Batch com `gpt-6.1-terra` e raciocínio `medium`. No [PR real de coleta #189](https://github.com/acecore-systems/acecore-systems/pull/189), sete idiomas usaram saída Batch e cinco datas em alemão foram corrigidas conforme o original. Coleta, validação, merge e publicação são verificações separadas.
 
 Após alterações nos artigos ou na interface em japonês em main, o Systems espera 15 minutos e inicia o [envio](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) na versão mais recente de main. A [coleta](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) ocorre no minuto 2 de cada hora. Nos minutos 17, 32 e 47, ela é dispensada se o fluxo de envio não rodou nas últimas 30 horas. Comparamos os resultados com o `sourceHash` japonês antes de abrir a PR. A [integração](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) publica pelo GitHub as PRs que passam pela CI e atendem aos demais requisitos. Confira separadamente horário previsto, conclusão do Batch, integração e publicação.
 

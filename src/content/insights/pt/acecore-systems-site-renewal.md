@@ -87,10 +87,8 @@ faq:
       answer: Você pode nos consultar sobre sistemas empresariais, aplicações web, painéis administrativos, integrações de dados e serviços externos e melhorias em sistemas existentes. Atualmente, também publicamos informações sobre consultoria de TI, adoção de IA, acompanhamento de deploys e adição de CMS, busca e formulários a sites.
     - question: Posso consultar mesmo sem ter decidido o que quero criar?
       answer: Sim. Podemos começar organizando a situação atual, os problemas, os usuários, as restrições e as prioridades. Você também pode nos consultar antes que os requisitos ou o escopo da contratação estejam definidos.
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 ---
-
-> Atualização de novembro de 2026: organize configuração atual, objetivo e restrições e compartilhe pela [guia](/guide/) ou [contato](/contact/). Isso inicia uma conversa, sem prometer automaticamente prazo ou resultado.
 
 Antes de escolher o visual de um site corporativo, defina quem precisa de cada informação e qual decisão ela apoia. Verifique o percurso de uma consulta típica entre serviços, projetos, preços e contato. O caso da Acecore Systems ilustra essa abordagem; [Google: SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) também aborda estrutura e descoberta nas buscas.
 
@@ -169,5 +167,7 @@ Após o lançamento, continuamos ampliando o site com informações mais detalha
 A renovação do site da Acecore Systems levou o tema «infraestrutura silenciosa» e a visão do trabalho em três camadas —dia a dia, sistema e operação— aos textos, à arquitetura da informação, à expressão visual e ao percurso até o contato.
 
 Não é necessário já ter decidido o que deve ser criado. Podemos começar por situações como excesso de redigitação de dados, um sistema atual difícil de usar ou ferramentas que não estão conectadas entre si.
+
+Antes de entrar em contato, leia o [guia de implementação](/pt/guide/) e descreva seu ambiente e suas restrições. O contato não garante prazo de entrega nem resultado específico.
 
 Consulte primeiro nossos [serviços](/pt/services/) ou envie sua consulta em [Sistemas empresariais e aplicações web](/pt/contact/?category=service&service=business-system&from=systems-insight&entry=acecore-systems-site-renewal#contact-form).

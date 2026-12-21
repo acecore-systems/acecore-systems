@@ -2,7 +2,7 @@
 title: "Como adicionar Sveltia CMS ao Astro: edição, imagens e autenticação"
 description: "Ao adicionar Sveltia CMS ao Astro, comece pelos artigos frequentes e confira armazenamento de imagens, URLs públicas e recarga após conflitos."
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnologia", "CMS", "Astro", "Cloudflare", "Segurança"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 Ao adicionar Sveltia CMS ao Astro, comece pelos artigos frequentes e confira armazenamento de imagens, URLs públicas e recarga após conflitos. Separe a base de [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) da autenticação e proxy de gravação próprios. As instruções OAuth históricas diferem do login atual.
+
+## Como agendar um artigo com imagens
+
+**2026-12-21** A Acecore adicionou ao Sveltia CMS um [recurso próprio de agendamento](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md).
+
+1. Envie primeiro a imagem, insira no texto e confira a prévia. Não é possível agendar o envio de imagens junto com o artigo nem a exclusão de arquivos.
+2. Ao salvar o rascunho em japonês, escolha “Agendar publicação” e informe o horário do Japão. Confira separadamente a data exibida no artigo.
+3. Confira o texto e o horário em “Rascunhos e publicações agendadas”. Para cancelar, escolha “Voltar para rascunho” antes do início do processamento.
+
+“Publicar agora” inicia o build após salvar em `main`. Rascunhos e artigos agendados usam uma branch separada. Em um repositório público, qualquer pessoa pode lê-la. Evite guardar ali materiais sob sigilo.
+
+## Configuração anterior
 
 **Atualização de 26 de setembro de 2026:** O login via GitHub OAuth Worker descrito abaixo pertence à configuração inicial. No código integrado em setembro, o site corporativo verifica a identidade AcecoreID / Cloudflare Access, o ID do GitHub vinculado e a permissão de escrita imediatamente antes de salvar. Uma GitHub App específica do site ainda grava no repositório após validar caminhos, conteúdo e HEAD atual, criando um commit diretamente em `main`. OpenAI Batch e PRs de tradução seguem um fluxo separado. Veja a [PR #251 integrada](https://github.com/acecore-systems/acecore-net/pull/251).
 

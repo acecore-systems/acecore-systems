@@ -2,7 +2,7 @@
 title: "Sveltia CMS in Astro einführen: Bearbeitung, Bilder und Authentifizierung"
 description: "Beginnen Sie Sveltia CMS in Astro mit häufig bearbeiteten Artikeln und prüfen Sie Bildspeicher, öffentliche URLs und Neuladen bei Konflikten."
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "CMS", "Astro", "Cloudflare", "Sicherheit"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 Beginnen Sie Sveltia CMS in Astro mit häufig bearbeiteten Artikeln und prüfen Sie Bildspeicher, öffentliche URLs und Neuladen bei Konflikten. Trennen Sie die Basis aus [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) von eigener Authentifizierung und Speicherproxy. Die historischen OAuth-Schritte unterscheiden sich vom heutigen Login.
+
+## Einen Beitrag mit Bildern zeitlich planen
+
+**2026-12-21** Acecore hat Sveltia CMS um eine [eigene Zeitplanung](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md) erweitert.
+
+1. Laden Sie das Bild vorab hoch, fügen Sie es ein und prüfen Sie die Vorschau. Bild-Uploads und das Löschen von Dateien lassen sich nicht mit dem Beitrag planen.
+2. Wählen Sie beim Speichern des japanischen Entwurfs „Veröffentlichung planen“ und geben Sie die Uhrzeit in japanischer Zeit an. Prüfen Sie das angezeigte Artikeldatum separat.
+3. Prüfen Sie Text und Uhrzeit unter „Entwürfe und geplante Beiträge“. Zum Abbrechen wählen Sie vor Verarbeitungsbeginn „Zurück zum Entwurf“.
+
+„Sofort veröffentlichen“ startet nach dem Speichern in `main` einen Build. Entwürfe und geplante Beiträge liegen in einem separaten Branch. In öffentlichen Repositories kann jeder ihn lesen. Speichern Sie dort keine vertraulichen Inhalte.
+
+## Frühere Konfiguration
 
 **Ergänzung vom 26. September 2026:** Die folgende Anmeldung über einen GitHub OAuth Worker beschreibt die ursprüngliche Einrichtung. Im im September zusammengeführten Code prüft die Unternehmenswebsite die AcecoreID-/Cloudflare-Access-Identität, die verknüpfte GitHub-ID und die Schreibberechtigung unmittelbar vor dem Speichern. Eine websiteeigene GitHub App schreibt weiterhin ins Repository, nachdem Pfade, Inhalte und aktueller HEAD geprüft wurden, und erstellt direkt einen Commit auf `main`. OpenAI Batch und Übersetzungs-PRs bleiben ein getrennter Weg. Siehe [zusammengeführtes PR #251](https://github.com/acecore-systems/acecore-net/pull/251).
 

@@ -2,7 +2,7 @@
 title: "Ajouter Sveltia CMS à Astro : édition, images et authentification"
 description: "Pour ajouter Sveltia CMS à Astro, commencez par les articles souvent mis à jour, puis vérifiez stockage d’images, URL publiques et rechargement après conflit."
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "CMS", "Astro", "Cloudflare", "Sécurité"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 Pour ajouter Sveltia CMS à Astro, commencez par les articles souvent mis à jour, puis vérifiez stockage d’images, URL publiques et rechargement après conflit. Séparez la base de [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) de l’authentification et du proxy de sauvegarde propres au site. L’ancien OAuth diffère de la connexion actuelle.
+
+## Programmer un article avec des images
+
+**2026-12-21** Acecore a ajouté à Sveltia CMS sa [propre fonction de programmation](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md).
+
+1. Importez l’image à l’avance, insérez-la et vérifiez l’aperçu. On ne peut programmer ni l’importation avec l’article ni la suppression de fichiers.
+2. À l’enregistrement du brouillon japonais, choisissez « Programmer la publication » et indiquez l’heure du Japon. Vérifiez séparément la date affichée sur l’article.
+3. Vérifiez le texte et l’heure dans « Brouillons et publications programmées ». Pour annuler, choisissez « Repasser en brouillon » avant le début du traitement.
+
+« Publier maintenant » lance une compilation après l’enregistrement dans `main`. Les brouillons et articles programmés utilisent une autre branche. Dans un dépôt public, chacun peut la lire. Évitez donc d’y conserver des informations sous embargo.
+
+## Ancienne configuration
 
 **Mise à jour du 26 septembre 2026 :** La connexion via GitHub OAuth Worker décrite ci-dessous correspond à la configuration initiale. Dans le code fusionné en septembre, le site vérifie l’identité AcecoreID / Cloudflare Access, l’identifiant GitHub associé et le droit d’écriture juste avant l’enregistrement. Une GitHub App propre au site écrit toujours dans le dépôt après contrôle des chemins, du contenu et du HEAD actuel, puis crée directement un commit sur `main`. OpenAI Batch et les PR de traduction restent distincts. Voir la [PR #251 fusionnée](https://github.com/acecore-systems/acecore-net/pull/251).
 

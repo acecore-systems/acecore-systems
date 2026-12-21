@@ -2,7 +2,7 @@
 title: "Como projetar um site Astro + Cloudflare que cresce por funcionalidade"
 description: "Como combinamos Astro e Cloudflare Pages com chat de contato com IA, Sveltia CMS, blog multilíngue, CTA de serviços, renderização segura de Markdown e comentários sem serviço externo."
 date: 2026-06-07T19:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Cloudflare", "Site", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -102,6 +102,10 @@ articleKind: implementation
 
 Antes de adicionar CMS ou busca ao Astro e Cloudflare, diferencie editores, dados públicos e processamento por usuário. Comece com artigos estáticos e Functions para envios ou APIs externas; confira apenas as conexões necessárias em [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) para limitar o escopo.
 
+**2026-12-21** [Como o site oficial salva o conteúdo](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md) · Só a opção “Publicar agora” grava em `main` ao salvar. Rascunhos e artigos agendados ficam em outra branch. Os rascunhos não aparecem no site. O processo de publicação começa a partir do horário escolhido e a página aparece ao final do build.
+
+**Configuração anterior**
+
 **Atualização de 26 de setembro de 2026:** Este artigo registra a arquitetura de junho de 2026. No código posterior, o CMS grava diretamente em `main` por meio de um GitHub App após verificar permissões, conteúdo e HEAD; as traduções usam OpenAI Batch e PRs; e a IA de contato chama um Worker compartilhado via Service Binding. As referências abaixo à tradução com Copilot, ao salvamento do CMS por PR e às chamadas diretas à API de IA descrevem a implementação anterior. Consulte os guias de [CMS](/pt/blog/cms-selection-and-turnstile/), [tradução](/pt/blog/copilot-translation-pipeline/) e [IA](/pt/blog/astro-ai-contact-chat/).
 
 Ao começar com Astro e Cloudflare Pages, normalmente basta publicar páginas estáticas rápidas e seguras.
@@ -131,7 +135,7 @@ Chat com IA e comentários seguem o mesmo padrão.
 
 Astro renderiza a UI. Pages Functions cuida da fronteira de API. Secrets, bindings D1, Turnstile, Origin checks e rate limit ficam fora do navegador.
 
-## CMS como interface de edição
+## Por que salvar e publicar eram etapas separadas em junho de 2026
 
 Sveltia CMS não é banco de dados em runtime. Ele cria mudanças no Git.
 

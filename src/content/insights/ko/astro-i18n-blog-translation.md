@@ -2,7 +2,7 @@
 title: "Astro 블로그를 9개 언어로 지원하는 방법 ― 번역·URL·hreflang 구현 기록"
 description: "9개 언어를 지원하는 Astro 블로그를 예로 들어 번역 파일 배치와 언어별 URL 설계를 설명합니다. 번역된 글만 사이트맵에 넣고 hreflang으로 언어별 페이지를 연결하는 방법도 소개합니다."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["기술", "Astro", "i18n", "웹사이트"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -67,13 +67,15 @@ faq:
 articleKind: implementation
 ---
 
-> 2026년 11월 17일 업데이트: 이 글의 8개 언어 갱신은 [번역 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서 회수했습니다. 7개 언어는 Batch 결과이며 독일어 날짜 5곳을 수정했습니다. 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 Responses Batch를 사용했습니다. [번역 파이프라인](/insights/copilot-translation-pipeline/)을 참고하세요.
-
 Astro에서 일본어 블로그를 다국어로 제공하면서 번역 글의 URL, 언어 전환, sitemap과 hreflang을 문제없이 운영하려는 분들을 위한 구현 기록입니다. 먼저 대표 글의 본문·메타 정보·언어 전환을 갖추고, 번역되지 않은 페이지로 안내하지 않는지 확인합니다. [Astro: Internationalization Routing](https://docs.astro.build/en/guides/internationalization/)을 URL 설계 기준으로 삼고, UI 번역과 글 번역을 분리해 단계적으로 늘려가세요. 아래의 건수와 이전 CMS 구성은 도입 당시의 사례입니다.
 
-> **2026년 9월 26일 추가:** 본문의 Astro 7.1.3, 글 수, Copilot 번역은 2026년 7월 기준 기록입니다. [현재 의존성 선언](https://github.com/acecore-systems/acecore-net/blob/main/package.json)은 Astro ^7.3.3과 Tailwind CSS 4.3.3이며, 번역 운영은 [OpenAI Batch 업데이트 글](/insights/copilot-translation-pipeline/)에 정리했습니다. 아래의 구현 예와 수치를 현재 설정으로 사용하기 전에 최신 소스와 공개 페이지를 확인하세요.
+먼저 글 한 편을 일본어와 영어로 공개합니다. 두 페이지 모두 `hreflang`이 자기 자신과 상대 언어 페이지를 가리키는지 확인합니다. 프랑스어판을 공개하기 전까지는 언어 선택 메뉴와 `hreflang`에서 프랑스어 URL을 제외합니다.
+
+> **2026-09-26** 글 수와 Astro 7.1.3, Copilot 번역 절차는 2026년 7월 기준입니다. [공식 사이트의 의존성 목록](https://github.com/acecore-systems/acecore-net/blob/main/package.json)에서 Astro와 Tailwind CSS 버전을 확인하고 소스와 실제 공개 페이지를 비교하세요. 번역은 [OpenAI Batch 처리 절차](/ko/insights/copilot-translation-pipeline/)를 참고하세요.
 
 ## 일본어만 수정하면 번역은 어떻게 될까
+
+> 2026년 11월 17일 업데이트: 이 글의 8개 언어 갱신은 [번역 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서 회수했습니다. 7개 언어는 Batch 결과이며 독일어 날짜 5곳을 수정했습니다. 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 Responses Batch를 사용했습니다. [번역 파이프라인](/insights/copilot-translation-pipeline/)을 참고하세요.
 
 새 글에는 번역이 준비된 언어부터 링크를 추가합니다. 기존 글은 일본어를 먼저 갱신하고 새 번역이 올 때까지 이전 번역과 수정일을 유지합니다.
 

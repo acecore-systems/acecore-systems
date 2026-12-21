@@ -2,7 +2,7 @@
 title: "Cómo añadir Sveltia CMS a Astro: edición, imágenes y autenticación"
 description: "Al añadir Sveltia CMS a Astro, empieza por artículos frecuentes y comprueba almacenamiento de imágenes, URL públicas y recarga por conflictos."
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnología", "CMS", "Astro", "Cloudflare", "Seguridad"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 Al añadir Sveltia CMS a Astro, empieza por artículos frecuentes y comprueba almacenamiento de imágenes, URL públicas y recarga por conflictos. Separa la base de [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) de la autenticación y proxy de guardado propios. Las instrucciones OAuth históricas difieren del acceso actual.
+
+## Cómo programar un artículo con imágenes
+
+**2026-12-21** Acecore añadió a Sveltia CMS su [propia función de programación](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md).
+
+1. Suba primero la imagen, insértela y compruebe la vista previa. No se puede programar la subida de imágenes junto con el artículo ni la eliminación de archivos.
+2. Al guardar el borrador en japonés, elija «Programar publicación» e indique la hora de Japón. Revise por separado la fecha que se muestra en el artículo.
+3. Compruebe el texto y la hora en «Borradores y publicaciones programadas». Para cancelar, seleccione «Volver a borrador» antes de que empiece el proceso.
+
+«Publicar ahora» inicia la compilación tras guardar en `main`. Los borradores y artículos programados usan otra rama. En un repositorio público cualquiera puede leerla. Evite guardar allí información sujeta a embargo.
+
+## Configuración anterior
 
 **Actualización del 26 de septiembre de 2026:** El inicio de sesión mediante GitHub OAuth Worker descrito abajo pertenece a la configuración inicial. En el código integrado en septiembre, el sitio corporativo comprueba la identidad de AcecoreID / Cloudflare Access, el ID de GitHub vinculado y el permiso de escritura justo antes de guardar. Una GitHub App específica del sitio sigue escribiendo en el repositorio tras validar rutas, contenido y HEAD actual; el commit se crea directamente en `main`. OpenAI Batch y las PR de traducción siguen una ruta separada. Véase la [PR #251 integrada](https://github.com/acecore-systems/acecore-net/pull/251).
 
