@@ -220,7 +220,7 @@ test("新規送信はMeta backgroundに限定し、二重送信・旧Batchとの
       assert.equal(init.method, "POST");
       const request = JSON.parse(init.body);
       assert.equal(request.model, "muse-ember-1.1");
-      assert.deepEqual(request.reasoning, { effort: "low" });
+      assert.deepEqual(request.reasoning, { effort: "max" });
       assert.equal(request.background, true);
       assert.equal(request.store, true);
       assert.equal(request.text.format.type, "json_schema");
@@ -2170,5 +2170,38 @@ test("進捗保存の競合はMeta送信前に止める", async () => {
       () => assert.fail("No paid send"),
     ),
     /journal write failed/u,
+  );
+});
+
+test("既にlowで受理された翻訳をmaxで再送しない", async () => {
+  const { createHash } = await import("node:crypto");
+  const { submitGroup, groupId } =
+    await import("../scripts/meta-translation-background.mjs");
+  const body = {
+    model: "muse-ember-1.1",
+    reasoning: { effort: "low" },
+    background: true,
+    store: true,
+  };
+  const key = createHash("sha256")
+    .update(JSON.stringify(["a", body]))
+    .digest("hex");
+  const ledger = {
+    version: 1,
+    sourceHash: "s",
+    parent: {
+      id: groupId("s"),
+      retryHash: null,
+      entries: [{ custom: "a", id: "resp_old", state: "submitted", key }],
+    },
+  };
+  await submitGroup(
+    {},
+    ledger,
+    "s",
+    [{ custom_id: "a", body: {} }],
+    "fixture",
+    null,
+    () => assert.fail("duplicate"),
   );
 });
