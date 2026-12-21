@@ -2,7 +2,7 @@
 title: "AIチャット回答のMarkdownリンクを安全に描画する実装設計"
 description: "AIチャットの回答に含まれるMarkdownリンクを、HTMLへ安全に変換するための実装メモです。URL前後の空白を許容しつつ、trim、許可リスト、DOM生成、fallback、テストケースを分けて考えることで、他サイトにも転用しやすいレンダラーになります。"
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Webサイト", "AI", "セキュリティ", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: 空白を許容すること自体ではなく、trim後に何を許可するかが重要です。trimしたhrefを許可リストで判定すれば、モデルの表記揺れに強くしながら安全性を保てます。
     - question: 許可できないURLは削除すべきですか？
       answer: 多くの場合は削除よりテキスト表示のほうがデバッグしやすく、ユーザーにも回答の文脈が残ります。ただし不審な文字列を完全に隠したい運用なら、リンク全体を落とす判断もあります。
+articleKind: implementation
 ---
 
 AI回答のリンクが文字列のまま残る場合は、まず同じ入力を解析・URL検証・DOM描画へ順に通し、失敗する段階を特定します。表示文字列には[MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent)のようなテキスト用APIを使い、リンク化の可否とHTMLの解釈を混ぜないことが、既存チャットへ適用する出発点です。
@@ -240,6 +241,38 @@ AIチャットで使うMarkdownは限定できます。
 テーブル、画像、HTML、脚注、見出しの深い階層まで対応すると、レンダラーの責務が急に大きくなります。チャットUIでは、読みやすく案内できれば十分です。
 
 必要になったら実績のあるMarkdownライブラリを使う選択もあります。ただし、その場合でも「HTMLを許すか」「URLをどう絞るか」「外部リンクに何を付けるか」は別に決めます。
+
+## リンクを画面に出す直前に行き先を検査する
+
+URLの解析に失敗した場合も表示を止めず、元の文字列に戻せるようにします。以下の例では戻り値の skip がその合図です。
+
+リンク候補 → URLを解析 → 許可したリンク先
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+同一サイトだけを許す例です。先頭がスラッシュでも二つ続くと別のホストになります。通常の相対リンクまで消えたら基準URLを確認してください。Markdownの解析やDOMへの挿入は別途必要です。
 
 ## まとめ
 

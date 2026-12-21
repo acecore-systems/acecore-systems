@@ -2,7 +2,7 @@
 title: "Astroサイトに問い合わせAIチャットを組み込む技術設計"
 description: "2026年6月時点の参照設計です。Astro + Cloudflare Pages 構成の静的サイトに、OpenAI Responses API を使った問い合わせAIチャットを組み込むための技術設計です。API境界、サイト内コンテキスト、プロンプト制御、locale別URL、Originチェック、レート制限、安全なMarkdownリンク描画まで、他サイトでも転用しやすい形で整理します。"
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Cloudflare", "Webサイト", "AI", "サービス"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: 出ません。ブラウザは /api/ai-contact に質問を送るだけで、OpenAI Responses API の呼び出しと API キー管理は Cloudflare Pages Function 側で行います。
     - question: AI回答内のリンクは自由に出せますか？
       answer: 自由には出しません。内部パス、同一origin、acecore.net、公式LINE、必要時の mailto と tel だけを許可し、MarkdownリンクのURL前後に空白があってもtrimして安全判定します。
+articleKind: implementation
 ---
 
 静的サイトのAIチャットを試すなら、まず公開FAQの案内だけを対象にし、正式な見積りや受付はフォームへ渡します。サーバー側の接続は[Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/)で確認してください。本文のURL判定は当時の簡略例なので、実装時は関連記事のURL構文解析と許可リストを使い、文字列の前方一致だけで許可しないようにします。
@@ -373,6 +374,34 @@ AI連携は、1回質問して返ってくれば完了ではありません。�
 - サービス別CTA: 読んでいるサービス文脈をフォームへ渡す
 
 前者はAI、API境界、プロンプト、安全な描画の話です。後者はフォームUXと導線設計の話です。分けたほうが読みやすく、あとから内部リンクもしやすくなります。
+
+## 問い合わせをモデルへ渡す前に入力を絞る
+
+相談文 → 入力の正規化 → 受付判定
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+上限を8コードポイントに縮めて境界を試しています。長い入力を切り捨てると条件が欠けるので、送り直せるようにします。バイト数やモデルのトークン数とは違います。通信や推論は行いません。
 
 ## まとめ
 

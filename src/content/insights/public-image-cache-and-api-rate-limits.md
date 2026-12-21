@@ -2,7 +2,7 @@
 title: "公開画像のエッジキャッシュとAPIの閲覧制限を分ける"
 description: "画像付きコンテンツの連続閲覧で、本文APIと画像取得が同じ制限枠を使っていた事例。公開画像の再利用、正常応答の検証、WAFとアプリの境界、本番確認を整理します。"
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "キャッシュと閲覧制限を別々に確認する"
   text: "実装・CI・GitHub連携による本番配信と、代表画像の取得内容・キャッシュ状態の照合を確認した事例です。全拠点のキャッシュ命中率や高負荷時の性能改善率を測定した結果ではありません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "公開画像の指定から同じ画像の判定まで"
+  steps:
+    - title: "入力"
+      description: "公開画像の指定"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "キーを組み立てる"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "同じ画像の判定"
+      icon: i-lucide-check
 ---
 
 画像付きの日記やカタログでは、日付やページを切り替えるたびに本文APIと画像の取得が発生します。連続閲覧時に画像が止まった事例を、運用URL・内部ルート・制限値を伏せて紹介します。
@@ -74,3 +88,29 @@ callout:
 キャッシュ状態の表示だけでは、正しい画像を返した証明にはなりません。本文の取得、画像の取得、WAFの設定、画面上の閲覧結果を別々に確認します。この記録は代表画像の配信確認までで、全利用者・全拠点の連続閲覧や高負荷時の性能改善率まで実証したものではありません。
 
 サイト全体の静的・動的な分担は[AstroとCloudflareの全体設計](/insights/astro-cloudflare-site-architecture/)、画像・CSSなどの配信最適化は[Astroのパフォーマンス調整](/insights/astro-performance-tuning/)も参照してください。
+
+## 公開画像の版と表示サイズでキャッシュを分ける
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+画像の差し替え後も同じキーなら、更新前の内容が残る原因になります。公開済みで誰にでも同じ画像だけを対象にします。非公開画像の認可、CDNの実際のヒット率、APIの閲覧制限は試していません。

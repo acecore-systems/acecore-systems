@@ -4,7 +4,7 @@ description: "Astro + Cloudflare Pages 構成のサイトに JSON-LD 構造化�
 date: 2026-03-25T11:00
 author: gui
 tags: ["技術", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px が推奨です。X（Twitter）は summary_large_image で表示する場合、この比率が最適です。"
     - question: サイトマップの priority は SEO に影響しますか？
       answer: "Googleは `priority` と `changefreq` を使いません。根拠のない値をSEO上の効果として設定する必要はありません。"
+articleKind: implementation
 ---
 
 AstroのSEO実装は、代表記事の生成HTMLでtitle・description・canonicalと、画面に見える内容に一致するJSON-LDを確認するところから始めます。[Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)に沿って必要項目を検証し、公開後はSearch Consoleで確認してください。構文が正しくても、リッチリザルト表示や検索順位は保証されません。
@@ -199,6 +200,30 @@ items: posts.map((post) => ({
 これらは公開情報を検索エンジンへ正しく渡すための基盤です。検索順位は内容の質や更新頻度だけでは決まらず、設定完了も流入増加の証拠にはなりません。公開後の検索語、表示回数、クリック率を見て、読者の課題に答える内容を改善します。
 
 ---
+
+## canonicalと構造化データの参照先を照合する
+
+記事の正規URL → 絶対URLに変換 → 不一致の検出
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+JSON-LDのmainEntityOfPageに設定するURLを想定しています。末尾のスラッシュだけが違う場合も検出するので、配信時の転送先と照らしてください。HTMLの抽出や検索結果への表示は検証していません。
 
 ## この記事が含まれるシリーズ
 

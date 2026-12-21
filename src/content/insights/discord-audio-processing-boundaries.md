@@ -2,10 +2,24 @@
 title: "Discord会議音声を処理する：録音・文字起こし・停止時の確認"
 description: "音声の受信から文字起こしまでの処理と、同意、保持、停止時の完了確認を分けて設計する方法を紹介します。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "音声", "運用"]
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "発言と発言番号から確認が必要な議事録まで"
+  steps:
+    - title: "入力"
+      description: "発言と発言番号"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "最後の決定を照合"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "確認が必要な議事録"
+      icon: i-lucide-check
 ---
 
 会議音声から議事録を作る仕組みでは、受信できることだけでなく、参加者への説明、音声の送信先、停止時に残る処理を設計する必要があります。実際の会話や音声を掲載せず、検証した処理の境界を紹介します。
@@ -42,3 +56,35 @@ tags: ["Discord", "音声", "運用"]
 ## 試験は合成音声から始める
 
 架空の短い音声を使い、無音、連続発話、処理枠が満杯の状態、停止直前の区間を試します。受信・変換・送信・保存のどこまで完了したかをそれぞれ確認し、失敗時の再試行や削除方法を決めます。実会議への導入は参加者への説明と同意、権限・保存期間の確認を済ませた後に行います。確認日：2026年11月17日。
+
+## 終盤の決定が抜けた議事録を検出する
+
+発言番号は、分割後の各チャンクで1から振り直すと重複します。先に会議全体で番号を振り、要約には元の番号を残します。
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+正しい曜日でも根拠が冒頭の発言なら差し戻します。最後の発言が決定だと分かっている試験用会話です。実会議では正解を人が用意します。録音・文字起こし・要約モデルは動かしていません。

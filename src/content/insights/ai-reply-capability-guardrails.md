@@ -2,7 +2,7 @@
 title: "AI返信で果たせない約束を防ぐ：会話の文脈と送信前検査"
 description: "AIが担当者の行動を勝手に約束しない返信設計。会話・実測人数・鮮度・取得失敗、人格に沿う告知と類似文抑止、送信前ゲートを整理します。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "特定の会話を公開しない一般化した事例"
   text: "方針・分類・送信前検査の変更、テスト、配信と限定的な運用確認を題材にしています。相手の投稿やアカウントは掲載せず、すべての表現で誤約束を防げると保証するものではありません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "返信の操作候補から送信前の判定まで"
+  steps:
+    - title: "入力"
+      description: "返信の操作候補"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "権限と受付記録"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "送信前の判定"
+      icon: i-lucide-check
 ---
 
 > 2026年11月追記：外部投稿の承認は、投稿者本人による明示的な依頼と提示した文面への承認を分けます。送信前に同じ依頼の重複と状態を確認し、送信後に結果が曖昧なら自動再送せず照合します。承認されたことと実際の投稿成功も別です。
@@ -85,3 +99,28 @@ Discordの掲載確認で、「承認」と返信してください、と案内�
 この事例では分類と検査を修正し、回帰テスト、生成した下書きの確認、配信後の限定的な運用確認を行いました。すべての会話・言い換え・モデル変更に対する安全性の実証ではありません。外部への送信には、内容検査に加えて運用上の権限と承認も必要です。
 
 検索入力の境界は[公開HTMLとVectorizeの安全な同期](/insights/cloudflare-vectorize-safe-implementation/)、表示の境界は[AI回答のMarkdownリンク安全描画](/insights/ai-chat-markdown-link-safety/)も参照してください。
+
+## 返信案が約束している操作を検収する
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+受付番号はモデルの自己申告から採らず、処理側から取得します。番号があっても権限外なら保留です。review は人が内容を確認する段階で、実行完了や送信許可を意味しません。文章からの操作抽出は含みません。

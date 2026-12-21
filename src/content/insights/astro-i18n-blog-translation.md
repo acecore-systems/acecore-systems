@@ -2,7 +2,7 @@
 title: "Astroブログを9言語対応にする方法 ― 翻訳・URL・hreflangの実装記録"
 description: "Astroでブログを9言語化した実例をもとに、翻訳ファイルの配置と言語別URLの設計を解説します。翻訳済みの記事だけをサイトマップに載せ、hreflangで各言語版を結ぶ実装も紹介します。"
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Astro", "i18n", "Webサイト"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -71,6 +71,7 @@ faq:
       answer:
         "日本語版の公開に翻訳は必須ではありません。翻訳を追加する場合は、対応する言語ディレクトリに同名のMarkdownファイルを配置すると、その言\
         語の記事URL・sitemap・hreflangが生成対象になります。"
+articleKind: implementation
 ---
 
 > 2026年11月17日追記：この記事の8言語更新は[翻訳PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)で回収されました。7言語はBatch出力、ドイツ語は日付5箇所を修正しています。当時の新規翻訳は `gpt-6.1-terra`、推論 `medium` のResponses Batchを使いました。運用の詳細は[翻訳パイプライン](/insights/copilot-translation-pipeline/)を参照してください。
@@ -460,6 +461,33 @@ export const getStaticPaths = () =>
 ```
 
 `BaseLayout.astro` の `<link rel="alternate" type="application/rss+xml">` もロケールに応じた RSS URL を自動設定しています。
+
+## 翻訳がある言語だけで相互リンクを組む
+
+同じ記事の各言語版 → 公開状態を照合 → 言語別リンク
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+公開した2版がそれぞれ自分と相手を指し、未訳のfrは含まれません。片側しか出なければ記事を束ねる識別子を調べます。生成後は各HTMLのheadでも同じ組が並ぶかを確認します。検索エンジンの採用結果は測っていません。
 
 ## まとめ
 

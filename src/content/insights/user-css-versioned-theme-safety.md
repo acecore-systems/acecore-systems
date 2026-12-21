@@ -2,7 +2,7 @@
 title: "ユーザーCSSと公開テーマを安全に扱う：検証・版固定・停止の設計"
 description: "GUIと手書きCSSの共通正本、描画の安全境界、固定版ストアテーマの即時適用を解説。ページ用と一覧カード用の独立、本人プレビュー、下書き保存と公開操作を整理します。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/user-css-versioned-theme-safety-cover-v1.webp
 tags: ["CSS", "Security", "Web"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "実装確認と利用者の通し検証を区別"
   text: "CSS/GUI編集、固定版ストア、即時適用、ページと一覧カードの独立、本人プレビューは統合・本番配信と公開表示を確認しています。認証済み操作は合成プロフィールで検証しました。実本人の同意・適用・編集保存・公開の通し受入と有料販売は未実証です。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "選択した版から表示するテーマまで"
+  steps:
+    - title: "入力"
+      description: "選択した版"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "公開済みの版を参照"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "表示するテーマ"
+      icon: i-lucide-check
 ---
 
 > 2026年11月追記：生成テーマがサイト共通ヘッダーやフッターの寸法を変えないよう、表示時の信頼済みルールで共通領域の寸法を保ち、配色などの装飾は残しました。プロフィール本文の配置は別に扱い、保存済みCSSや公開snapshotを書き換えません。公開・編集・生成候補・ストア見本を異なる画面幅で確認した事例です。
@@ -85,3 +99,27 @@ CSS/GUI編集と本人プレビューの拡張は統合・CI・本番配信を�
 範囲外セレクター、外部通信、容量、保存競合、再送、掲載終了、運営停止、切戻しを検査します。固定版・CSS/GUI編集・対象独立・本人プレビューの本番配信と、公開カタログ・実一覧カードの表示は確認済みです。認証済み操作は合成プロフィールによる検証で、実本人の同意・適用・保存・公開は未受入です。利用条件があっても、配信CSSの完全なコピー防止は保証しません。確認日：2026年10月14日。
 
 編集の入力側は[プロフィール情報の下書き取込](/insights/profile-import-draft-boundaries/)、CMS運用は[Sveltia CMS導入ガイド](/insights/cms-selection-and-turnstile/)と合わせて読めます。
+
+## 公開テーマが更新されても選択した版を維持する
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const releases = new Map([
+  [1, "blue"],
+  [2, "green"],
+]);
+for (const pinned of [1, 2, 3]) {
+  console.log(pinned, releases.get(pinned) ?? "default");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+1 blue
+2 green
+3 default
+```
+
+1を選んだ人には2の追加後もblueを返します。存在しない版を常に最新版にすると、意図しない変更を取り込みます。ここでは版の選択だけを試します。CSSの検査や運営による停止判定は読み込み前に別途必要です。

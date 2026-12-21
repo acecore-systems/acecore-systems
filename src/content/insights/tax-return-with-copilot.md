@@ -51,7 +51,7 @@ faq:
       answer: マネーフォワードなどのクラウド会計で日常的に仕訳データを蓄積していることが最大の前提です。Copilot は蓄積データの整理・検証を担当するため、データがないと機能しません。
     - question: 仕訳の不整合はどのように検出しましたか？
       answer: Copilot に方針書（勘定科目のルール）と仕訳帳を突合させ、ルールに合わない仕訳を機械的に検出しました。837件中8件の不整合が見つかり、修正されました。
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
 > **2026年9月26日追記:** これは筆者が2026年3月に行った個人の申告作業の記録です。AIによる分類・入力は税務判断の正しさを保証しません。証憑、申告書、送信結果を本人が確認し、対象年の要件と提出方法は[国税庁の確定申告案内](https://www.nta.go.jp/taxes/shiraberu/shinkoku/kakutei.htm)で確認してください。
@@ -87,7 +87,7 @@ AIに任せる最初の単位は、個人情報を減らした取引データと
 
 - **[VS Code](https://code.visualstudio.com/)** — エディタ兼ブラウザ兼ターミナル兼チャット。すべてここで完結
 - **[GitHub Copilot](https://github.com/features/copilot) Agent Mode（[Claude Opus 4.6](https://www.anthropic.com/claude)）** — 今回の主力モデル。ファイル編集（Markdown の読み書き）、ターミナルコマンド実行、そして Simple Browser 経由の Web 操作を自律的に組み合わせて動く
-- **[Simple Browser](https://code.visualstudio.com/docs/editor/simple-browser)（VS Code 内蔵ブラウザ）** — Copilot が [MCP（Model Context Protocol）](https://modelcontextprotocol.io/)ツール経由で DOM を読み取り、`click_element` でボタンやリンクをクリック、`type_in_page` でフォーム入力、`read_page` でページ全体のテキストを取得できる。Copilot にとっての「目と手」にあたる存在
+- **ブラウザーでの操作** — この事例では、[MCP（Model Context Protocol）](https://modelcontextprotocol.io/)を通じて使えたツールでページを読み、ボタンを選択し、フォームに入力しました。実際に使える操作は接続先と権限で変わります。
 
 ### Web サービス
 

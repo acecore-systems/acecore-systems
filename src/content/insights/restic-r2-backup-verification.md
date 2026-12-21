@@ -2,7 +2,7 @@
 title: "R2とresticのバックアップ監視：保存成功から復元確認まで"
 description: "R2とresticでsnapshotの鮮度・整合性・復元を分ける設計。OS更新に伴うPostgreSQL版選択、Sambaの隔離runtimeとDB・LDAP検査、完全復旧の残条件を紹介します。"
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "完全復旧は別の検証"
   text: "定期バックアップと監視、保持処理、対象データの取り出し・整合性確認を実施しています。すべてのアプリケーションの起動確認や、認証情報の別管理を含む災害復旧の完了は実証していません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "復元前の見本から不一致の一覧まで"
+  steps:
+    - title: "入力"
+      description: "復元前の見本"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "復元した内容を比較"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "不一致の一覧"
+      icon: i-lucide-check
 ---
 
 > 2026年11月追記：別の復元試験では、暗号化snapshotから隔離環境へWebデータとDBを復元し整合性を確認しました。外部ストレージの独立した保護は別に照合する必要があります。取得・DB読込の成功だけで、全アプリの起動や完全な災害復旧は証明できません。
@@ -85,3 +99,33 @@ Sambaの復元後DBが読めても、内部socket用のruntimeが無いと隔離
 隔離した一時ディレクトリへ `restore --verify` で取り出し、対象に必要なファイルと整合性を確認した後、検証したsnapshotと設定の対応を記録しました。対象データの復元確認を先に行い、その後で保持対象を確認してpruneへ進みます。バックアップの鮮度は起動や再試行ではなく、実際に成功したsnapshotで評価します。
 
 対象データの取り出しを確認した範囲と、全アプリの起動・認証情報の回復を含む完全復旧は引き続き別です。保守時間と取得失敗の扱いは[監視・障害調査の記事](/insights/openclaw-monitoring-investigation/)も参照してください。
+
+## 復元したファイルを期待値と照らす
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+欠落と古い版の両方を拾えます。実際に差が出たらスナップショットの日時と復元先を照合します。この比較は小さな文字列だけです。R2からの取得、権限、データベースの起動可否は別途確認します。

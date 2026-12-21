@@ -2,7 +2,7 @@
 title: "プロフィール情報を下書きに取り込む：手編集と公開操作を守る設計"
 description: "公開プロフィールURLから下書き候補を取り込む設計。限定した画像・音声の取得、再読失敗時の候補保持、本人の保存・公開を整理します。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "実装と実アカウントの受入を分ける"
   text: "限定した公開URLと画像・音声の取込を実装・統合・本番配信しています。合成データの操作と一部公開メディアの取得を確認しました。実本人の権利確認・保存・公開は未受入で、公式ログイン連携は提供範囲外です。取得元の制限は回避しません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "既存の下書きと候補から確認用の差分まで"
+  steps:
+    - title: "入力"
+      description: "既存の下書きと候補"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "変更候補だけを抽出"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "確認用の差分"
+      icon: i-lucide-check
 ---
 
 すでに書いたプロフィールを別の編集画面へ移すとき、現在の値と取込候補を見比べてから置き換える必要があります。匿名化した取込実装をもとに、取込と公開の境界を紹介します。
@@ -94,3 +108,35 @@ callout:
 限定URL・GIF・作品画像・音声の実装、CI、本番配信、合成データの編集・取消と一部公開ファイルの取得を確認しています。POTOFUの元プロフィールが429を返す問題は残り、公開CDNファイルの取得成功だけでプロフィール取得成功とはしません。実本人の権利確認から保存・公開までの通し受入は未実施です。確認日：2026年10月14日。
 
 公開するCSSの境界は[ユーザーCSSと公開テーマの安全設計](/insights/user-css-versioned-theme-safety/)、ログインの境界は[複数サービスのセッション設計](/insights/multi-service-session-lifecycle/)も参照してください。
+
+## 取り込み時に空欄で手入力を消さない
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+空欄と同一内容は変更候補に出しません。意図的な削除には別の操作が必要です。変更が出たら保存前に元の下書きの版を確認します。外部プロフィールの取得も公開も行いません。

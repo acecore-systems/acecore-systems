@@ -45,7 +45,8 @@ faq:
       answer: "今回はMermaidをCDN（jsdelivr）から読み込み、図の定義を対象要素へ渡す描画経路を使いました。Mermaidのnpm依存を外せますが、CDN到達性と導入版の互換性は別に確認します。"
     - question: 移行作業にはどのくらいの手間がかかりますか？
       answer: 主な作業はディレクトリ構造の変換（docs/ → src/content/docs/）とフロントマターの調整です。コンテンツ自体は Markdown なのでそのまま使えるため、比較的短時間で完了します。
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 VitePress で作ったドキュメントサイトを、Astro + Starlight に移行する手順をまとめます。メインサイトが Astro で動いている場合、ドキュメントも Starlight に統一すると運用がシンプルになります。Mermaid 図表の CDN 移行についても紹介します。
@@ -130,6 +131,31 @@ export default defineConfig({
 
 VitePress 環境では UnoCSS でカスタムスタイルを適用していましたが、Starlight には十分なデフォルトスタイルが組み込まれています。`uno.config.ts` と関連パッケージを削除し、依存をスリム化しました。
 
+## 移行前のブックマークが新しいページに届くか調べる
+
+旧URL一覧 → 転送先と出力を比較 → 行き先のないURL
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const output = new Set(["/guide/", "/intro/"]);
+const redirects = new Map([["/start", "/intro/"]]);
+for (const old of ["/guide/", "/start", "/faq"]) {
+  const path = redirects.get(old) ?? old;
+  console.log(old, output.has(path) ? path : "missing");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+/guide/ /guide/
+/start /intro/
+/faq missing
+```
+
+移行先にないfaqは、原稿の移行漏れか転送設定の漏れかを確認します。公開前にビルド結果から一覧を作り直します。ここでは転送は1段だけで、実際のHTTP応答や見出しへのリンクは検証しません。
+
 ## Mermaid 図表の CDN 移行
 
 事業計画の図表ではVitePressの`vitepress-plugin-mermaid`を使っていました。今回は依存管理を揃えるため、StarlightでCDN読込みを選びました。Starlight向けの拡張は[公式のプラグイン一覧](https://starlight.astro.build/resources/plugins/)でも確認でき、CDNだけが選択肢ではありません。
@@ -185,6 +211,6 @@ graph TD
 
 フレームワークの統一により、`astro.config.mjs` の設定パターンやデプロイ設定を複数プロジェクト間で共有できるようになります。
 
-## まとめ
+## 移行を決める前に
 
-フレームワーク統一は「今すぐ必要」ではなくても、運用が長くなるほど効いてくる施策です。VitePress から Starlight への移行自体は数時間で完了でき、Mermaid の CDN 化はむしろプラグイン管理からの解放というメリットがあります。複数プロジェクトを運用している方は、技術スタックの統一を検討してみてください。
+まず旧サイトから、図表と内部リンクを含むページを一つ選びます。新しいURLで表示し、旧URLからもたどれるか、図が読み込めなかったときに本文だけで意味が通じるかを確認します。今回の移行にかかった時間は、独自プラグインや転送ルールの多いサイトにはそのまま当てはめられません。

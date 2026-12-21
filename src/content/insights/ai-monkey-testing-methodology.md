@@ -4,7 +4,7 @@ description: "AIとPlaywrightで探索テストを始めるなら、閲覧とフ
 date: 2026-03-25T14:00
 author: gui
 tags: ["技術", "GitHub Copilot", "VS Code", "Astro", "Webサイト"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "はい。SPAやSSRサイトでも同様のアプローチが可能です。ただしログイン認証が必要なページでは、テスト用の認証情報を安全に管理する仕組みが必要です。"
     - question: テストで見つかったバグの修正もAIに任せられますか？
       answer: "エージェントモードではファイルの読み書きが可能なため、バグの検出から修正・ビルド確認まで一連の流れをセッション内で完結できます。本記事でも2件のバグを発見し、その場で修正しました。"
+articleKind: implementation
 ---
 
 AIとPlaywrightで探索テストを始めるなら、閲覧とフォーム入力の範囲を決め、発見した不具合に再現手順と期待結果を付けます。[Playwright: Best Practices](https://playwright.dev/docs/best-practices)を参考に再現可能な回帰テストへ移せば、探索で得た知見を次のリリースにも使えます。本文のルート件数や違反数は当時の記録で、完全な網羅性を示しません。
@@ -341,6 +342,34 @@ AIモンキーテストにはいくつかの制約があります。
 CSSのレスポンシブ対応は、ビルド出力のCSSファイルを直接解析し、`@media(min-width:768px)` のメディアクエリが正しく生成されていることを確認する方法で代替しました。
 
 ---
+
+## 巡回で見落としたページを洗い出す
+
+対象URL → 訪問記録と照合 → 再検査リスト
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+未訪問とエラーを分ければ、最初に直すのが巡回経路かページ側かを判断できます。末尾のスラッシュで別扱いになるので一覧と記録の表記を揃えます。ブラウザーでの操作や描画は検査していません。
 
 ## まとめ
 

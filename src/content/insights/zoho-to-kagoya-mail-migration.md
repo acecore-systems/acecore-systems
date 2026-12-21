@@ -82,7 +82,8 @@ faq:
       answer: 受信側のメールサーバーが迷惑メールと判定する確率が上がります。特にGmailは厳しく、SPF・DKIM 両方の PASS が求められるケースが増えています。
     - question: Zoho Workplace を解約するとデータはどうなる？
       answer: 有料プランの期限が切れると無料プランに移行します。無料プランにもストレージ制限があるため、必要なデータは事前にエクスポートしておくべきです。アカウント自体を削除するとすべてのデータが失われます。
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **2026年9月26日追記:** 記載した料金・管理画面・DNS値は移行当時の記録です。別環境への移行時にそのままコピーせず、[KAGOYA MAIL](https://www.kagoya.jp/mail/)と[Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html)の現行案内、契約画面、自分のドメインに表示される認証値を確認してください。
@@ -261,6 +262,33 @@ Zoho Workplace はメール以外にも WorkDrive・Cliq・Calendar・Contacts �
 5. 理由を選択して **無料プランに変更する** を確定
 
 「現在の請求期間の終了時に自動的にダウングレードする」にチェックが入っていれば、期間終了まで有料プランの機能が使え、その後自動的に無料プランに移行します。万が一の切り戻しに備えて、すぐに削除せず無料プランで様子を見る期間を設けるのがおすすめです。
+
+## 移行後のメールをフォルダー別に照合する
+
+移行前後のメールID → 差集合を計算 → 未移行の候補
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+全体の件数は同じでも受信箱のm2が欠けています。差が出たら移行時刻とフォルダーの対応を調べます。例ではIDが一意と仮定しました。実際にはIDの欠落や重複があるため本文や添付も標本確認します。メールサーバーには接続しません。
 
 ## まとめ
 

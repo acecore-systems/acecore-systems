@@ -2,7 +2,7 @@
 title: "AstroサイトのPageSpeedを改善する実践テクニック"
 description: "AstroのPageSpeed改善では、最初に遅いページのLCP対象と読み込み内訳を確認し、画像・CSS・フォントのうち支配的な待ち時間から着手します。"
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Astro", "パフォーマンス"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "Cloudflare Images の速度は元画像、変換、キャッシュ状態で変わります。初回変換やキャッシュミスでは元画像の取得待ちが発生するため、LCP候補を同じ条件で計測し、必要な画像だけ responsive preload を検討します。"
     - question: AdSense の読み込み制御は収益に影響しませんか？
       answer: "影響は広告位置や閲覧行動で変わるため一律には判断できません。表示率、広告リクエスト、収益などを変更前後で確認し、パフォーマンス指標とは分けて評価します。"
+articleKind: implementation
 ---
 
 AstroのPageSpeed改善では、最初に遅いページのLCP対象と読み込み内訳を確認し、画像・CSS・フォントのうち支配的な待ち時間から着手します。[web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)を参考に変更前後の条件をそろえれば、設定を丸ごとコピーせず、自分のサイトに効く施策を選べます。
@@ -275,6 +276,34 @@ Cloudflare Pages の `_headers` にある現行設定を確認します。次の
 8. **キャッシュヘッダーは設定されているか**：immutableはハッシュ付きアセットに限定
 
 ---
+
+## 画像を差し替える前に転送量を比較する
+
+転送サイズの標本 → 中央値を比較 → 削減量
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+架空の各3回分です。負の値なら画像の選択やキャッシュ条件を見直します。端末幅、キャッシュ状態、対象URLを固定し、開発者ツールの転送量を入れてください。これはPageSpeedスコアや表示時間の実測ではありません。
 
 ## まとめ
 

@@ -2,7 +2,7 @@
 title: "複数サービスのログイン期限を揃える：セッション更新と再認証の境界"
 description: "複数のWebサービスでログイン期限を揃える設計。明示ログイン、サーバー側の期限、Cookie、認証基盤の設定を区別し、反映確認の範囲を整理します。"
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "社内事例を一般化"
   text: "複数サービスの期限ルールを統一した変更・本番反映の記録を題材にしています。具体的な期限や内部設定は掲載せず、全利用者の長期間の動作や安全性を保証するものではありません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "発行時刻と最終操作から更新可能な範囲まで"
+  steps:
+    - title: "入力"
+      description: "発行時刻と最終操作"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "二つの期限の早い方"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "更新可能な範囲"
+      icon: i-lucide-check
 ---
 
 > 2026年11月追記：通常ログインでは、有効な認証基盤のセッションと同意を再利用できる場合があります。ただし新しいtokenの発行時刻だけで元の認証を新しく扱わず、署名などの検証後に元の `auth_time` と期限を確認します。閲覧やtoken再発行で元の期限を延長せず、重要操作の追加認証は別に設計します。
@@ -88,3 +102,29 @@ Cookieの保存期限を長くするだけでは、サーバーが受け付け�
 追加認証要素の有効化、認証基盤へのログイン、アクセスゲート通過、アプリの保護された書込も個別に確認します。限定した書込試験の成功で、正式OIDCの全経路や停止アカウントの拒否を代替しません。登録・初期設定・変更画面・APIで共通の入力規則を参照し、境界値の拒否と許可を同じ試験で確かめます。特定の文字数を一般標準として提示するものではありません。
 
 ログインと登録は画面とcallbackの案内も分けます。表示やhealth確認だけで、実際の外部アカウント作成・同意完了の受入とはしません。providerを撤去するときはボタン、callback、設定、案内、テストを一括で棚卸しし、残存経路を確認します。
+
+## 期限の直前と期限ちょうどで判定を揃える
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+仮の分数で時刻を固定しました。最後の操作が55分でも60分で終了します。動作が割れる場合は単位と等号の扱いを確認します。認証サーバーとの通信や失効通知は別の試験です。
