@@ -1,7 +1,7 @@
 name: Approved technical series
 on:
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "30 2 * * *"
   workflow_dispatch:
     inputs:
       deliver:
@@ -45,7 +45,7 @@ jobs:
         with:
           client-id: ${{ secrets.SERIES_APP_CLIENT_ID }}
           private-key: ${{ secrets.SERIES_APP_PRIVATE_KEY }}
-      - name: 当日分をPRで公開し本番確認後にXへ送信
+      - name: 当日分をPRで公開し本番を確認
         if: steps.due.outputs.today == 'true'
         env:
           APPROVED_PLAN: ${{ vars.APPROVED_SERIES_SHA256 }}
