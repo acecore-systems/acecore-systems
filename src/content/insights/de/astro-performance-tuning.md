@@ -2,7 +2,7 @@
 title: "Praktische Techniken zur Verbesserung von PageSpeed auf einer Astro-Website"
 description: "Ermitteln Sie für Astro-PageSpeed zuerst das LCP-Element und die Ladephasen der langsamen Seite."
 date: 2026-03-15T00:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Leistung"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -59,7 +59,7 @@ articleKind: implementation
 
 Ermitteln Sie für Astro-PageSpeed zuerst das LCP-Element und die Ladephasen der langsamen Seite. Bearbeiten Sie dann die größte Verzögerung bei Bildern, CSS oder Schriften. Vergleichen Sie mit [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) unter gleichen Bedingungen, um passende Maßnahmen statt kompletter Konfigurationskopien zu wählen.
 
-> **Ergänzung vom 26. September 2026:** Sofern nicht anders angegeben, bezieht sich „aktuell“ im folgenden Text auf den 29. Juli 2026. Die [aktuelle Abhängigkeitsdatei](https://github.com/acecore-systems/acecore-net/blob/main/package.json) nutzt Astro ^7.3.3 und Tailwind CSS 4.3.3. Die alten UnoCSS-Einstellungen und Auslieferungsbedingungen sollten nicht ungeprüft als heutige Anleitung dienen. Entscheiden Sie anhand des tatsächlichen Outputs und vergleichbarer Messungen.
+> **2026-09-26** Sofern nicht anders angegeben, stammt die Konfiguration vom 29. Juli 2026. Prüfen Sie vor dem Einsatz der älteren UnoCSS-Beispiele die Versionen von Astro und Tailwind CSS in den [Abhängigkeiten](https://github.com/acecore-systems/acecore-net/blob/main/package.json). Vergleichen Sie reale Builds unter gleichen Bedingungen.
 
 ## Einführung
 
@@ -240,7 +240,7 @@ Google Analytics 4 wird durch `pointerdown`, `keydown`, `touchstart` oder `scrol
 
 ## Cache-Strategie
 
-Der folgende Block dokumentiert die aktuellen Einstellungen in der Cloudflare-Pages-Datei `_headers`. Diese Werte sind keine pauschale Empfehlung für jede Datei.
+Dieses Beispiel für `_headers` in Cloudflare Pages vom 29. Juli 2026 behandelte alle Suchdateien gleich.
 
 ```
 # Build-Ausgabe (gehashte Dateinamen)
@@ -257,10 +257,16 @@ Der folgende Block dokumentiert die aktuellen Einstellungen in der Cloudflare-Pa
 ```
 
 - `/_astro/*` enthält Content-Hashes in den Dateinamen, was einen 1-Jahres-Immutable-Cache sicher macht
-- `/pagefind/*` erhält derzeit einen 1-Wochen-Cache + 1-Tag stale-while-revalidate. Da die fest benannte `pagefind-entry.json` auf gehashte Metadaten verweist, sollten Entry-/Bootstrap-Dateien zur Vermeidung unterschiedlicher Generationen revalidiert und nur gehashte Chunks lange gecacht werden
+- Für `/pagefind/*` galt eine Woche Cache-Dauer. Während der erneuten Prüfung durften veraltete Antworten einen Tag lang ausgeliefert werden.
 - HTML verwendet `max-age=0, must-revalidate` und wird vor der Wiederverwendung aus dem Cache revalidiert
 
 ---
+
+## Wenn die Suche noch alte Artikel anzeigt
+
+**2026-12-21** Eine veraltete Einstiegsdatei kann auf einen alten Index verweisen. Die [Cache-Regeln der Website](https://github.com/acecore-systems/acecore-net/blob/main/public/_headers) sehen eine erneute Prüfung dieser Datei vor. Dateien mit Hash im Namen unter `/pagefind/filter/`, `/pagefind/fragment/`, `/pagefind/index/` bleiben ein Jahr im Cache.
+
+Vergleichen Sie im Netzwerk-Tab des Browsers den Header `Cache-Control` von `pagefind-entry.json` beim Öffnen der Suche mit dem des Index nach der Eingabe. Steht bei der Datei mit festem Namen `immutable`, schränken Sie die Pfade für die Langzeitspeicherung ein. Suchen Sie nach der erneuten Bereitstellung in einem Browser, in dem die alte Seite geöffnet war, nach dem neuen Titel.
 
 ## Checkliste zur Performance-Optimierung
 

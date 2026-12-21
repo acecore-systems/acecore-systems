@@ -2,7 +2,7 @@
 title: "Diseñar un sitio Astro + Cloudflare que crece función por función"
 description: "Cómo combinamos Astro y Cloudflare Pages con chat de contacto con IA, Sveltia CMS, blog multilingüe, CTA de servicios, renderizado seguro de Markdown y comentarios sin servicios externos."
 date: 2026-06-07T19:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Cloudflare", "Sitio web", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -102,6 +102,10 @@ articleKind: implementation
 
 Antes de añadir CMS o búsqueda a Astro y Cloudflare, distingue editores, datos públicos y procesamiento por usuario. Parte de artículos estáticos y Functions para envíos o API externas; consulta solo las conexiones necesarias en [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) para acotar el alcance.
 
+**2026-12-21** [Cómo se guarda el contenido del sitio oficial](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md) · Solo «Publicar ahora» escribe en `main` al guardar. Los borradores y las publicaciones programadas se guardan en otra rama. Los borradores no aparecen en el sitio. El proceso de publicación empieza a partir de la hora elegida y la página aparece al terminar la compilación.
+
+**Configuración anterior**
+
 **Actualización del 26 de septiembre de 2026:** Este artículo documenta la arquitectura de junio de 2026. En el código posterior, el CMS guarda directamente en `main` mediante una GitHub App tras comprobar permisos, contenido y HEAD; las traducciones usan OpenAI Batch y PR; y la IA de contacto llama a un Worker compartido mediante Service Binding. Las referencias siguientes a traducción con Copilot, guardado del CMS mediante PR y llamadas directas a la API de IA describen la implementación anterior. Consulte las guías de [CMS](/es/blog/cms-selection-and-turnstile/), [traducción](/es/blog/copilot-translation-pipeline/) e [IA](/es/blog/astro-ai-contact-chat/).
 
 Cuando empiezas con Astro y Cloudflare Pages, normalmente basta con publicar páginas estáticas rápidas y seguras.
@@ -133,7 +137,7 @@ Astro muestra la interfaz. Pages Functions maneja la frontera de API. Secrets, D
 
 Así el sitio no se convierte en un servidor de aplicación completo.
 
-## CMS como interfaz de edición
+## Por qué se separaban el guardado y la publicación en junio de 2026
 
 Sveltia CMS no es una base de datos en runtime. Crea cambios en Git.
 

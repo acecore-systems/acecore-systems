@@ -2,7 +2,7 @@
 title: "Astro에 Sveltia CMS 도입하기: 편집·이미지·인증 설계"
 description: "Astro에 Sveltia CMS를 도입할 때는 자주 갱신하는 글부터 collection으로 만들고 이미지 저장 위치, 공개 URL, 충돌 시 재로드를 확인하세요."
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["기술", "CMS", "Astro", "Cloudflare", "보안"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 Astro에 Sveltia CMS를 도입할 때는 자주 갱신하는 글부터 collection으로 만들고 이미지 저장 위치, 공개 URL, 충돌 시 재로드를 확인하세요. [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start)의 기본 구성과 사이트 고유 인증·저장 proxy를 따로 설계하세요. 아래 이전 OAuth 절차는 현재 로그인 방식과 다릅니다.
+
+## 이미지가 있는 글을 예약 공개하는 방법
+
+**2026-12-21** 에이스코어는 Sveltia CMS에 [자체 예약 기능](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md)을 추가했습니다.
+
+1. 이미지를 먼저 업로드한 뒤 본문에 삽입하고 미리 보기를 확인합니다. 이미지 업로드를 글과 함께 예약하거나 파일 삭제를 예약할 수는 없습니다.
+2. 일본어 원고를 저장할 때 ‘예약 공개’를 선택하고 일본 표준시로 시각을 지정합니다. 글에 표시할 날짜는 별도로 확인합니다.
+3. ‘초안 및 예약 공개’에서 본문과 시각을 확인합니다. 취소하려면 처리가 시작되기 전에 ‘초안으로 되돌리기’를 선택합니다.
+
+‘즉시 공개’는 `main`에 저장한 뒤 빌드를 시작합니다. 초안과 예약 글은 별도 브랜치를 사용합니다. 공개 저장소에서는 누구나 이 브랜치를 읽을 수 있으므로 기밀 자료는 저장하지 마세요.
+
+## 이전 구성
 
 **2026년 9월 26일 추가:** 아래의 GitHub OAuth Worker 로그인 절차는 초기 도입 당시의 기록입니다. 9월에 병합된 기업 사이트 코드에서는 로그인한 AcecoreID / Cloudflare Access 신원, 연결된 GitHub ID, 저장 직전 repository 쓰기 권한을 확인합니다. 사이트 전용 GitHub App은 허용 경로·내용·현재 HEAD를 검사한 뒤 계속 repository 쓰기를 담당하며 `main`에 직접 커밋합니다. OpenAI Batch 및 번역 PR은 별도 경로입니다. [병합된 PR #251](https://github.com/acecore-systems/acecore-net/pull/251)을 참고하고 아래의 기존 절차는 당시 기록으로 읽어 주세요.
 

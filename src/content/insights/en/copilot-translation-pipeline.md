@@ -2,7 +2,7 @@
 title: "How to Run a Multilingual Blog with Sveltia CMS"
 description: "Publish eight static translations from Japanese source. Covers OpenAI Batch protection for numbers, URLs and code, validating all results before writing, translation PRs, CI and GitHub-connected publication."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technology", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -86,13 +86,15 @@ faq:
 articleKind: implementation
 ---
 
-> Updated 17 November 2026: At the time, new translations used OpenAI Responses Batch with `gpt-6.1-terra` and `medium` reasoning. In [actual collection PR #189](https://github.com/acecore-systems/acecore-systems/pull/189), seven locales used Batch output and five German dates were corrected against the source. Collection, validation, PR merge and publication are separate checks.
-
 To start a multilingual blog workflow, generate localized HTML from a representative article’s translations and check body, title, description and internal links. Associate only existing language versions using [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions), accepting translation-service success separately from completed public pages.
 
 > **Checked on 14 October 2026:** Current translation generation uses OpenAI Batch. The Copilot steps below remain as the June 2026 rollout record. The current diagrams and workflow now cover source protection and validation of every result before writing.
 
 ## Current workflow: protection, validation and PRs
+
+After retrieving a translation, compare the year, month and day with the source. If December 3 (12/3) has become March 12 (3/12), correct the translation and regenerate the HTML.
+
+> Updated 17 November 2026: At the time, new translations used OpenAI Responses Batch with `gpt-6.1-terra` and `medium` reasoning. In [actual collection PR #189](https://github.com/acecore-systems/acecore-systems/pull/189), seven locales used Batch output and five German dates were corrected against the source. Collection, validation, PR merge and publication are separate checks.
 
 After a Japanese article or UI change reaches main, Systems waits 15 minutes and runs [submission](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml) on the latest main. [Collection](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml) runs at minute 2 each hour. At minutes 17, 32 and 47 it skips collection if no submission workflow ran in the past 30 hours. We compare results with the Japanese source’s `sourceHash` before opening a PR. [Integration](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml) takes eligible PRs through CI and GitHub deployment. Track scheduling, Batch completion, merge and publication separately.
 

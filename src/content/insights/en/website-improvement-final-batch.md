@@ -2,7 +2,7 @@
 title: "Compare deferred loading in Astro: GA4, Pagefind, and PageSpeed tuning"
 description: "How to defer GA4 and Pagefind while retaining needed features. Uses March 29, 2026 all-category PageSpeed scores of 100, indexing changes, and rejected CSS splitting as comparison evidence."
 date: 2026-03-29T02:30
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Performance", "Accessibility", "SEO", "Website"]
 image: /uploads/acecore-generated/blog-website-improvement-final-batch.webp
@@ -274,4 +274,6 @@ As a continuation of the previous article, the final adjustment covered the foll
 - Eliminated missing icon rendering by standardizing on a shared SVG `Icon`
 - Rejected low-value extra optimizations and made the stopping point explicit
 
-At least from the perspective of Lighthouse and PageSpeed Insights, the Acecore site has been tuned to the point where it can legitimately aim for top-tier speed. At the same time, the score is not the goal, only the result. Going forward, I will keep both operations and improvements in place so this state does not regress.
+On March 29, 2026, all mobile and desktop categories scored 100. That score tells us little about the wait when someone first opens search.
+
+Clear the cache, open the page and click search immediately. Time how long it takes for the field to accept input and for the first results to appear for the same query. If only the second attempt is fast, check the Network panel to see whether the initial delay comes from the script or the index.

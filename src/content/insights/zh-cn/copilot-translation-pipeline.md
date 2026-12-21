@@ -2,7 +2,7 @@
 title: "用 Sveltia CMS 运营多语言博客的方法"
 description: "以日语正本生成8种语言静态页面，说明OpenAI Batch对数字、URL、代码的保护、全部结果验证后写入、翻译PR、CI及GitHub关联发布。"
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技术", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -82,13 +82,15 @@ faq:
 articleKind: implementation
 ---
 
-> 2026年11月17日更新：当时的新翻译使用 `gpt-6.1-terra`、`medium` 推理的OpenAI Responses Batch。[实际回收PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)中，7种语言使用Batch输出，德语的5处日期按原文修正。回收、验证、合并PR与发布分别确认。
-
 开始多语言博客流程时，先用代表文章的翻译文件生成各语言HTML，检查正文、title、description和内部链接。按照[Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions)仅关联存在的语言版本，并将翻译服务成功与公开页面完成分别验收。
 
 > **2026年10月14日确认：** 当前翻译使用OpenAI Batch。以下Copilot步骤保留为2026年6月的导入记录。现行图和流程已更新为保护原文、验证全部结果后再写入。
 
 ## 现行翻译：分别处理保护、验证和PR
+
+取回译文后，逐一核对原文和译文中的年、月、日。如果12月3日被译成了3月12日，请先修正译文，再重新生成 HTML。
+
+> 2026年11月17日更新：当时的新翻译使用 `gpt-6.1-terra`、`medium` 推理的OpenAI Responses Batch。[实际回收PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)中，7种语言使用Batch输出，德语的5处日期按原文修正。回收、验证、合并PR与发布分别确认。
 
 日文文章或界面文案合入 main 后，Systems 等待15分钟，在最新 main 上执行[提交任务](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)。[回收任务](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)通常在每小时第2分钟运行。第17、32、47分钟也会检查过去30小时的提交记录，若没有运行过提交任务则跳过回收。取得结果后，核对日文原稿的 `sourceHash` 并创建翻译 PR。[合并任务](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)让满足 CI 等条件的 PR 通过既有的 GitHub 集成发布。计划时间、Batch 完成、合并和上线要分别确认。
 

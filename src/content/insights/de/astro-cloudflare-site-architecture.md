@@ -2,7 +2,7 @@
 title: "Eine Astro + Cloudflare Website Schritt für Schritt erweitern"
 description: "Wie wir Astro und Cloudflare Pages mit AI-Kontaktchat, Sveltia CMS, mehrsprachigem Blog, Service-CTA, sicherem Markdown-Rendering und Kommentaren ohne externen Dienst kombiniert haben."
 date: 2026-06-07T19:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Cloudflare", "Website", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -102,6 +102,10 @@ articleKind: implementation
 
 Unterscheiden Sie vor CMS- oder Sucherweiterungen Redakteure, öffentliche Daten und nutzerabhängige Verarbeitung. Beginnen Sie mit statischen Artikeln und Functions für Eingaben oder externe APIs. Prüfen Sie nur erforderliche Verbindungen in [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/), um den Umfang zu begrenzen.
 
+**2026-12-21** [Speichern auf der offiziellen Website](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md) · Nur „Sofort veröffentlichen“ schreibt beim Speichern in `main`. Entwürfe und geplante Beiträge liegen in einem eigenen Branch. Entwürfe erscheinen nicht auf der Website. Die Veröffentlichung beginnt frühestens zum gewählten Zeitpunkt. Die Seite erscheint nach Abschluss des Builds.
+
+**Frühere Konfiguration**
+
 **Ergänzung vom 26. September 2026:** Dieser Beitrag dokumentiert die Architektur vom Juni 2026. Im späteren Quellcode werden CMS-Änderungen nach Prüfung von Berechtigungen, Inhalt und HEAD über eine GitHub App direkt in `main` gespeichert. Übersetzungen laufen über OpenAI Batch und Übersetzungs-PRs; die Kontakt-KI nutzt einen gemeinsamen Worker über ein Service Binding. Aussagen unten zu Copilot-Übersetzungen, CMS-Speicherung per PR und direkten KI-API-Aufrufen beschreiben den damaligen Stand. Einzelheiten stehen im [CMS-Leitfaden](/de/blog/cms-selection-and-turnstile/), [Übersetzungsleitfaden](/de/blog/copilot-translation-pipeline/) und [KI-Leitfaden](/de/blog/astro-ai-contact-chat/).
 
 Wer mit Astro und Cloudflare Pages startet, braucht oft zuerst nur schnelle und sichere statische Seiten.
@@ -131,7 +135,7 @@ AI-Chat und Kommentare folgen demselben Muster.
 
 Astro rendert die UI. Pages Functions bilden die API-Grenze. Secrets, D1 bindings, Turnstile, Origin checks und rate limits bleiben serverseitig.
 
-## CMS als Bearbeitungsoberfläche
+## Warum Speichern und Veröffentlichen im Juni 2026 getrennt waren
 
 Sveltia CMS ist keine Runtime-Datenbank. Es erzeugt Git-Änderungen.
 

@@ -2,7 +2,7 @@
 title: "Astro-Website verbessern: Geschwindigkeit, SEO und Barrierefreiheit messen"
 description: "CSS, Schriften, Bilder und externe Skripte messen sowie SEO und Bedienbarkeit verbessern. Die mobile PageSpeed-Messung mit 99 Punkten vom 25. März 2026 zeigt Auswahl und erneute Prüfung von Änderungen."
 date: 2026-03-25T15:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Leistung", "Barrierefreiheit", "SEO", "Website"]
 image: "/images/insights/covers/website-improvement-batches-cover-v2.webp"
@@ -181,10 +181,8 @@ Wir haben Skriptabbruch-Probleme gelöst, die durch View Transitions (ClientRout
 
 ---
 
-## Fazit
+## Verbesserungen auf derselben Seite prüfen
 
-PageSpeed Insights Mobile 99 zu erreichen, läuft darauf hinaus, das Prinzip „nichts senden, was nicht benötigt wird" konsequent zu befolgen. CSS-Lieferstrategie, Schriftart-Selbst-Hosting, Bildoptimierung, verzögertes Laden externer Skripte — jede Maßnahme ist für sich genommen einfach, aber in Kombination liefern sie erhebliche Wirkung.
+Am 25. März 2026 lag der mobile Leistungswert bei 99. Verwenden Sie dasselbe Gerät und denselben Cache-Zustand. Ändern Sie nur eine Sache, etwa ein Bild. Messen Sie vorher und nachher mehrfach die übertragenen Bytes und die Anzeigedauer und vergleichen Sie auch die Streuung.
 
-Durch parallele Verfolgung von SEO-, Barrierefreiheits- und UX-Verbesserungen werden hohe Bewertungen in allen vier Kategorien erreichbar. Statt sich auf 100 zu fixieren, ist ein stabiler Wert von 95+ ein realistischeres Ziel.
-
-Detaillierte Informationen zu den einzelnen Themen finden Sie in den Linkkarten oben. Informationen zum Verbesserungsworkflow und wie Änderungen im Code umgesetzt wurden, finden Sie auch im Artikel [Steuerfall mit gemeinsamen KI-Entscheidungsaufzeichnungen](/blog/tax-return-with-copilot/).
+Mir sind konstant mindestens 95 Punkte wichtiger als einmal 100. Prüfen Sie auch bei besseren Werten auf der Website, ob Sie per Tastatur das Menü öffnen und eine Anfrage absenden können.

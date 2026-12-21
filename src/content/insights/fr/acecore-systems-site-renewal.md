@@ -87,10 +87,8 @@ faq:
       answer: Vous pouvez nous consulter pour des systèmes métier, des applications web, des interfaces d’administration, des intégrations de données et de services externes ou l’amélioration de systèmes existants. Nous publions aussi des informations sur le conseil IT, l’adoption de l’IA, l’accompagnement au déploiement et l’ajout d’un CMS, d’une recherche ou de formulaires à un site web.
     - question: Puis-je vous consulter sans avoir encore décidé ce que je souhaite créer ?
       answer: Oui. Nous pouvons commencer par clarifier votre fonctionnement actuel, vos difficultés, vos utilisateurs, vos contraintes et vos priorités. Vous pouvez également nous solliciter avant que les besoins ou le périmètre de la commande soient arrêtés.
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 ---
-
-> Mise à jour de novembre 2026 : préparez configuration actuelle, objectif et contraintes, puis partagez-les via le [guide](/guide/) ou le [contact](/contact/). Cela ouvre une discussion sans garantir automatiquement délai ou résultat.
 
 Avant de choisir le design visuel d’un site d’entreprise, précisez qui cherche quelles informations et quelle décision elles permettent. Vérifiez le parcours d’une demande habituelle entre services, réalisations, tarifs et contact. Le cas Acecore Systems illustre cette démarche ; [Google: SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) traite aussi de la structure et de la visibilité dans les recherches.
 
@@ -169,5 +167,7 @@ Après la mise en ligne, nous continuons d’enrichir le site avec des informati
 La refonte du site d’Acecore Systems décline le thème de l’« infrastructure discrète » et la vision du travail en trois couches —terrain, système et exploitation— dans les textes, l’architecture de l’information, l’expression visuelle et le parcours de contact.
 
 Il n’est pas nécessaire d’avoir déjà décidé ce qu’il faut créer. Nous pouvons partir de situations telles que des ressaisies trop nombreuses, un système actuel difficile à utiliser ou des outils qui ne communiquent pas entre eux.
+
+Avant de nous contacter, consultez le [guide de mise en œuvre](/fr/guide/) et décrivez votre environnement et vos contraintes. Une demande ne garantit ni délai de livraison ni résultat précis.
 
 Commencez par consulter nos [services](/fr/services/) ou contactez-nous depuis [Systèmes métier et applications web](/fr/contact/?category=service&service=business-system&from=systems-insight&entry=acecore-systems-site-renewal#contact-form).

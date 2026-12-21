@@ -2,7 +2,7 @@
 title: "比较Astro延迟加载：GA4、Pagefind与PageSpeed最终调整"
 description: "介绍延迟加载GA4和Pagefind并保留必要功能的选择方法。以2026年3月29日PageSpeed全项100分、索引整理和未采用的CSS拆分作为比较依据。"
 date: 2026-03-29T02:30
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技术", "Astro", "性能", "无障碍", "SEO", "网站"]
 image: /uploads/acecore-generated/blog-website-improvement-final-batch.webp
@@ -274,4 +274,6 @@ Cloudflare Web Analytics 作为 privacy-first、轻量级的 RUM 工具本身是
 - 通过统一到共享 SVG `Icon` 组件解决了图标缺失显示问题
 - 明确放弃收益很低的追加优化，并整理出合理的停手标准
 
-至少从 Lighthouse 与 PageSpeed Insights 的角度来看，Acecore 站点已经打磨到了可以理直气壮冲击顶级速度的程度。不过分数本身不是目的，而只是结果。接下来，我也会继续在运营和改善两方面同时守住这个状态，避免它回退。
+2026年3月29日的移动端和桌面端各项得分都是100分。这些分数无法说明首次打开搜索时要等多久。
+
+清空缓存，打开页面后立即点击搜索。分别记录输入框可用的时间和同一关键词首次显示结果的时间。如果只有第2次快，请在网络面板中查看第一次是在等待脚本还是索引。

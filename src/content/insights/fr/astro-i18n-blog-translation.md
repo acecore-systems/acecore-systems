@@ -2,7 +2,7 @@
 title: "Comment rendre un blog Astro disponible en 9 langues : retour sur la traduction, les URL et hreflang"
 description: "Découvrez comment un blog Astro en 9 langues organise les fichiers de traduction et les URL par langue, réserve le sitemap aux articles traduits et relie les versions avec hreflang."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "i18n", "Site web"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -67,13 +67,15 @@ faq:
 articleKind: implementation
 ---
 
-> Mise à jour du 17/11/2026 : la [PR de traduction #189](https://github.com/acecore-systems/acecore-systems/pull/189) couvrait 8 langues. Nous avons repris les résultats de Batch pour 7 langues et corrigé 5 dates en allemand. Les nouvelles traductions utilisaient alors Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Voir le [pipeline de traduction](/insights/copilot-translation-pipeline/).
-
 Ce retour d'expérience s'adresse aux personnes qui souhaitent rendre un blog japonais Astro multilingue sans compromettre les URL des articles traduits, le changement de langue, le sitemap ou hreflang. Commencez par harmoniser le contenu, les métadonnées et le changement de langue pour un article représentatif, puis vérifiez que les utilisateurs ne sont pas dirigés vers des pages non traduites. Prenez [Astro: Internationalization Routing](https://docs.astro.build/en/guides/internationalization/) comme référence pour la conception des URL et développez progressivement les traductions de l'interface et des articles séparément. Les nombres et l'ancienne configuration du CMS ci-dessous correspondent à la mise en place initiale.
 
-> **Ajout du 26 septembre 2026 (mois 9) :** Astro 7.1.3, les nombres d'articles et la traduction par Copilot indiqués dans cet article correspondent à la situation au mois 7 de 2026. Les [déclarations actuelles des dépendances](https://github.com/acecore-systems/acecore-net/blob/main/package.json) indiquent Astro ^7.3.3 et Tailwind CSS 4.3.3. Le processus de traduction est présenté dans l'[article sur la mise à jour vers OpenAI Batch](/insights/copilot-translation-pipeline/). Avant d'utiliser les exemples ou les chiffres ci-dessous comme configuration actuelle, vérifiez le code source et les pages publiées actuels.
+Commencez par un article en japonais et en anglais. Sur chaque page, vérifiez que `hreflang` renvoie aux deux versions, y compris la page elle-même. Tant que la traduction française reste inédite, omettez son URL du sélecteur de langue et de `hreflang`.
+
+> **2026-09-26** Le nombre d’articles, Astro 7.1.3 et le processus Copilot datent de juillet 2026. Vérifiez les versions d’Astro et de Tailwind CSS dans les [dépendances du site](https://github.com/acecore-systems/acecore-net/blob/main/package.json), puis comparez les sources aux pages en ligne. Pour la traduction, consultez le [processus OpenAI Batch](/fr/insights/copilot-translation-pipeline/).
 
 ## Si seul le japonais change
+
+> Mise à jour du 17/11/2026 : la [PR de traduction #189](https://github.com/acecore-systems/acecore-systems/pull/189) couvrait 8 langues. Nous avons repris les résultats de Batch pour 7 langues et corrigé 5 dates en allemand. Les nouvelles traductions utilisaient alors Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Voir le [pipeline de traduction](/insights/copilot-translation-pipeline/).
 
 Pour un nouvel article, nous ajoutons les liens à mesure que les traductions arrivent. Pour un article publié, le japonais change en premier. Les autres langues gardent le texte et la date de révision précédents jusqu’à la nouvelle traduction.
 

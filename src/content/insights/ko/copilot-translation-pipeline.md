@@ -2,7 +2,7 @@
 title: "Sveltia CMS로 다국어 블로그를 운영하는 방법"
 description: "일본어 정본으로 8개 언어 정적 페이지를 운영하는 방법. OpenAI Batch의 숫자·URL·코드 보호, 전체 검증 후 쓰기, 번역 PR·CI·GitHub 연계 공개를 설명합니다."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["기술", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -82,13 +82,15 @@ faq:
 articleKind: implementation
 ---
 
-> 2026년 11월 17일 업데이트: 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 OpenAI Responses Batch를 사용했습니다. [실제 회수 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서는 7개 언어에 Batch 결과를 사용하고 독일어 날짜 5곳을 원문에 맞게 수정했습니다. 회수, 검증, PR 병합과 공개는 별도로 확인합니다.
-
 다국어 블로그 운영은 대표 글의 번역 파일로 언어별 HTML을 생성해 본문, title, description, 내부 링크를 확인하는 것부터 시작하세요. [Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions)에 따라 실제 있는 언어판만 연결하고 번역 서비스 성공과 공개 페이지 완성을 따로 검수하세요.
 
 > **2026년 10월 14일 확인:** 현재 번역 생성은 OpenAI Batch입니다. 아래 Copilot 절차는 2026년 6월 도입 기록으로 남깁니다. 현행 그림·운영은 원문 보호와 모든 결과 검증 후 쓰기로 갱신했습니다.
 
 ## 현행 번역 운영: 보호·검증·PR을 구분한다
+
+번역을 받은 뒤 원문과 연도, 월, 일을 대조합니다. 12월 3일이 3월 12일로 바뀌었다면 번역을 수정하고 HTML을 다시 생성하세요.
+
+> 2026년 11월 17일 업데이트: 당시 신규 번역은 `gpt-6.1-terra`, 추론 `medium`의 OpenAI Responses Batch를 사용했습니다. [실제 회수 PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)에서는 7개 언어에 Batch 결과를 사용하고 독일어 날짜 5곳을 원문에 맞게 수정했습니다. 회수, 검증, PR 병합과 공개는 별도로 확인합니다.
 
 Systems는 일본어 글이나 UI가 main에 반영되면 15분 뒤 최신 main에서 [제출 작업](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)을 실행합니다. [회수 작업](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)은 매시 2분에 실행합니다. 17분, 32분, 47분에도 최근 30시간의 제출 작업 이력을 살펴 실행 기록이 없으면 회수를 건너뜁니다. 결과를 일본어 원고의 `sourceHash`와 대조해 번역 PR을 만듭니다. [병합 작업](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)은 CI 등 조건을 충족한 PR을 기존 GitHub 연동으로 공개합니다. 예정 시각, Batch 완료, 병합, 공개는 따로 확인합니다.
 

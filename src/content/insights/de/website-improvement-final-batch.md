@@ -2,7 +2,7 @@
 title: "Verzögertes Laden in Astro: GA4, Pagefind und PageSpeed vergleichen"
 description: "GA4 und Pagefind verzögert laden und nötige Funktionen erhalten. Vergleicht PageSpeed-100-Messungen vom 29. März 2026, Indexbereinigung und verworfene CSS-Aufteilung."
 date: 2026-03-29T02:30
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Leistung", "Barrierefreiheit", "SEO", "Website"]
 image: /uploads/acecore-generated/blog-website-improvement-final-batch.webp
@@ -274,4 +274,6 @@ Als Fortsetzung des vorherigen Artikels wurden mit den letzten Anpassungen die f
 - Fehlende Icon-Darstellung durch Vereinheitlichung auf das gemeinsame SVG `Icon` beseitigt
 - Zusätzliche Optimierungen mit geringem Gegenwert verworfen und den sinnvollen Stoppunkt klar benannt
 
-Zumindest aus Sicht von Lighthouse und PageSpeed Insights wurde die Acecore-Website auf ein Niveau gebracht, das legitimerweise Spitzengeschwindigkeit anstreben kann. Gleichzeitig ist der Score nicht das Ziel, sondern nur das Ergebnis. Ich werde daher sowohl den Betrieb als auch weitere Verbesserungen fortführen, damit dieser Zustand nicht wieder verloren geht.
+Am 29. März 2026 erreichten alle Kategorien auf Mobilgeräten und Desktops 100 Punkte. Das sagt wenig über die Wartezeit beim ersten Öffnen der Suche aus.
+
+Leeren Sie den Cache, laden Sie die Seite und öffnen Sie sofort die Suche. Messen Sie die Zeit bis zur Eingabebereitschaft und bis zu den ersten Treffern für denselben Suchbegriff. Ist erst der zweite Versuch schnell, prüfen Sie im Netzwerk-Tab, ob das Skript oder der Index die Verzögerung verursacht.

@@ -2,7 +2,7 @@
 title: "用 Astro + Cloudflare 逐步扩展官网功能的整体设计"
 description: "整理 Acecore 官网如何以 Astro 和 Cloudflare Pages 为基础，组合咨询 AI、Sveltia CMS、多语言博客、服务 CTA、Markdown 安全渲染和 Cloudflare 评论功能。"
 date: 2026-06-07T19:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技术", "Astro", "Cloudflare", "网站", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -106,6 +106,10 @@ articleKind: implementation
 
 在Astro与Cloudflare上增加CMS或搜索前，先区分编辑者、公开数据与按用户执行的处理。从静态生成文章、Functions处理投稿或外部API调用的分工开始，通过[Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/)确认必要连接，控制实施范围。
 
+**2026-12-21** [官网的保存流程](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md)中，只有“立即发布”会在保存时写入 `main`。草稿和定时文章会保存到专用分支。草稿不会自动上线，定时文章会在指定时间或之后开始发布，构建完成后才能在网站上看到。
+
+**历史配置**
+
 **2026年9月26日补充：** 本文记录的是2026年6月的架构。后续源码中，CMS在检查权限、内容和HEAD后通过GitHub App直接提交到`main`；翻译使用OpenAI Batch与翻译PR；咨询AI通过Service Binding调用共享Worker。下文提到的Copilot翻译、CMS通过PR保存以及直接调用AI API，均属于当时的实现。各项代码路径请参阅[CMS指南](/zh-cn/blog/cms-selection-and-turnstile/)、[翻译指南](/zh-cn/blog/copilot-translation-pipeline/)和[AI指南](/zh-cn/blog/astro-ai-contact-chat/)。
 
 使用 Astro 和 Cloudflare Pages 做静态网站时，一开始只要能快速、安全地发布页面就足够了。
@@ -139,7 +143,7 @@ articleKind: implementation
 
 网站不会因此变成完整的应用服务器。它仍然以静态页面为主。
 
-## CMS 是编辑入口，不是运行时数据库
+## 2026年6月的架构为什么将保存和发布分开
 
 Sveltia CMS 的职责是让内容编辑变成 Git 差异。
 

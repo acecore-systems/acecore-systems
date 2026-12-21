@@ -87,10 +87,8 @@ faq:
       answer: 可以咨询业务系统、Web 应用、管理后台、数据与外部服务联动、现有系统改善等事项。目前网站还刊登了 IT 顾问、AI 导入、部署支持，以及为网站追加 CMS、搜索和表单功能等支持信息。
     - question: 还没有确定要做什么，也可以咨询吗？
       answer: 可以。我们可以从当前业务、遇到的问题、使用者、限制条件和优先级开始梳理。即使需求和委托内容尚未确定，也可以与我们联系。
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 ---
-
-> 2026年11月更新：咨询前可整理当前配置、目标和限制，通过[导入指南](/guide/)或[联系页面](/contact/)分享。这是讨论的入口，不会自动承诺期限或成果。
 
 企业网站改版时，先明确谁需要哪些信息、要做什么判断，再选择视觉设计。选取典型咨询，检查服务、案例、价格与联系入口之间的路径。下文以Acecore Systems为例；信息结构和搜索可发现性也可参考[Google: SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)。
 
@@ -169,5 +167,7 @@ lastUpdated: "2026-12-20T19:00:00+09:00"
 Acecore Systems 的网站焕新以“静默基座”为主题，将从“现场、机制与运营”三个层面理解业务的理念落实到文案、信息架构、视觉和咨询路径中。
 
 即使还没有确定应该制作什么也没关系。我们可以从重复录入较多、现有系统不易使用、工具之间没有连接等情况开始梳理。
+
+咨询前请先阅读[实施指南](/zh-cn/guide/)，并说明现有环境和限制条件。提交咨询并不代表交付日期或成果已经确定。
 
 欢迎先查看[服务内容](/zh-cn/services/)，或通过[咨询业务系统与 Web 应用](/zh-cn/contact/?category=service&service=business-system&from=systems-insight&entry=acecore-systems-site-renewal#contact-form)与我们联系。

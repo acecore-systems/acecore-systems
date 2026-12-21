@@ -2,7 +2,7 @@
 title: "Improve Astro site quality: measure speed, SEO, and accessibility"
 description: "Measure CSS, fonts, images, and external scripts, then improve SEO and usability. A March 25, 2026 mobile PageSpeed score of 99 illustrates how to choose changes and remeasure them."
 date: 2026-03-25T15:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Performance", "Accessibility", "SEO", "Website"]
 image: "/images/insights/covers/website-improvement-batches-cover-v2.webp"
@@ -181,10 +181,8 @@ We resolved script breakage issues caused by View Transitions (ClientRouter) acr
 
 ---
 
-## Conclusion
+## Check the improvement on the same page
 
-Achieving PageSpeed Insights mobile 99 comes down to rigorously following the principle of "don't send what's not needed." CSS delivery strategy, font self-hosting, image optimization, deferred external script loading — each is a simple measure on its own, but combined they deliver significant impact.
+On March 25, 2026, mobile performance scored 99. Keep device and cache conditions constant and change one thing, such as an image. Measure bytes transferred and display time several times before and after, comparing the spread as well.
 
-By pursuing SEO, accessibility, and UX improvements in parallel, high scores across all four categories become achievable. Rather than obsessing over 100, aiming for a stable 95+ is a more realistic goal.
-
-See the link cards above for detailed coverage of each topic. For information on the improvement workflow and how changes were reflected in code, also check out the [A tax-filing example of sharing AI decision records](/blog/tax-return-with-copilot/).
+I’d aim for a consistent 95 or higher over a single 100. Even if the score rises, use the keyboard to open the menu and complete an inquiry on the actual site.

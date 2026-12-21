@@ -2,7 +2,7 @@
 title: "提升Astro网站PageSpeed的实用技巧"
 description: "改善Astro的PageSpeed时，先找出慢页面的LCP元素与加载耗时构成，再处理图片、CSS或字体中占主导的等待时间。"
 date: 2026-03-15T00:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技术", "Astro", "性能"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -59,7 +59,7 @@ articleKind: implementation
 
 改善Astro的PageSpeed时，先找出慢页面的LCP元素与加载耗时构成，再处理图片、CSS或字体中占主导的等待时间。参考[web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)保持前后测量条件一致，选择适合自己网站的措施，而非复制全部配置。
 
-> **2026 年 9 月 26 日更新：** 除非另有说明，下文的“当前”指 2026 年 7 月 29 日。[当前依赖声明](https://github.com/acecore-systems/acecore-net/blob/main/package.json)使用 Astro ^7.3.3 和 Tailwind CSS 4.3.3。未经核对实现，不应把旧 UnoCSS 设置和当时的交付条件当作现行指南。请根据实际输出和可比较的测量结果判断。
+> **2026-09-26** 除另有说明外，以下配置以2026年7月29日为准。参考旧版 UnoCSS 示例前，请查看[官网的依赖声明](https://github.com/acecore-systems/acecore-net/blob/main/package.json)中的 Astro 和 Tailwind CSS 版本。在相同条件下比较实际构建结果。
 
 ## 前言
 
@@ -240,7 +240,7 @@ Google Analytics 4会在 `pointerdown`、`keydown`、`touchstart` 或 `scroll` �
 
 ## 缓存策略
 
-以下内容记录Cloudflare Pages `_headers` 的当前设置，并非适用于所有文件的通用建议。
+这是2026年7月29日的 Cloudflare Pages `_headers` 示例，当时所有搜索文件使用同一种策略。
 
 ```
 # 构建输出（带哈希的文件名）
@@ -257,10 +257,16 @@ Google Analytics 4会在 `pointerdown`、`keydown`、`touchstart` 或 `scroll` �
 ```
 
 - `/_astro/*` 文件名中包含哈希值，因此1年的immutable缓存是安全的
-- `/pagefind/*` 当前缓存1周 + 1天的stale-while-revalidate。固定名称的 `pagefind-entry.json` 会引用带哈希的metadata，为避免版本混用，应对entry/bootstrap文件进行revalidate，只对带哈希的chunk使用长期缓存
+- 当时 `/pagefind/*` 缓存1周，重新验证期间最多可继续使用旧响应1天。
 - HTML使用 `max-age=0, must-revalidate`，复用缓存前会重新验证
 
 ---
+
+## 更新后仍搜出旧文章怎么办
+
+**2026-12-21** 入口文件过期时，浏览器可能继续读取旧索引。[官网的缓存配置](https://github.com/acecore-systems/acecore-net/blob/main/public/_headers)会重新验证固定文件名的入口，并将 `/pagefind/filter/`, `/pagefind/fragment/`, `/pagefind/index/` 下文件名含哈希值的文件缓存1年。
+
+打开浏览器的网络面板，对比打开搜索时加载的 `pagefind-entry.json` 与输入关键词后获取的索引的 `Cache-Control`。如果固定名称的入口带有 `immutable`，请缩小长期缓存的路径范围。重新部署后，在之前打开过旧页面的浏览器中搜索新文章标题，确认更新生效。
 
 ## 性能优化检查清单
 

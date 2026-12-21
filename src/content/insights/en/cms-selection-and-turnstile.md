@@ -2,7 +2,7 @@
 title: "How to Add Sveltia CMS to Astro: Editing, Images and Authentication"
 description: "When adding Sveltia CMS to Astro, begin with frequently updated articles, then verify image storage, public URLs and conflict reloads."
 date: 2026-06-07T16:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technology", "CMS", "Astro", "Cloudflare", "Security"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -72,6 +72,18 @@ articleKind: implementation
 ---
 
 When adding Sveltia CMS to Astro, begin with frequently updated articles, then verify image storage, public URLs and conflict reloads. Separate the baseline in [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) from your site-specific authentication and save proxy. Historical OAuth instructions below differ from the current login method.
+
+## How to schedule a post with images
+
+**2026-12-21** Acecore added [its own scheduling feature](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md) to Sveltia CMS.
+
+1. Upload the image first, insert it and check the preview. You can’t schedule an image upload alongside the article or schedule file deletion.
+2. When saving the Japanese draft, select “Schedule publication” and enter the time in Japan Standard Time. Check the date displayed on the article separately.
+3. Check the copy and time under “Drafts and scheduled posts”. To cancel, choose “Revert to draft” before processing starts.
+
+“Publish now” starts a build after saving to `main`. Drafts and scheduled posts use a separate branch. Anyone can read that branch in a public repository, so keep embargoed material out of it.
+
+## Historical setup
 
 **Update, September 26, 2026:** The GitHub OAuth Worker login instructions below describe the original setup. In code merged in September, the company site checks the signed-in AcecoreID / Cloudflare Access identity, its linked GitHub ID, and repository write permission immediately before saving. A site-specific GitHub App still performs repository writes after path, content, and current HEAD checks, then commits directly to `main`. OpenAI Batch and translation PRs remain a separate path. See [merged PR #251](https://github.com/acecore-systems/acecore-net/pull/251) and read the older steps below in their historical context.
 

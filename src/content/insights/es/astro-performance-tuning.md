@@ -2,7 +2,7 @@
 title: "Técnicas prácticas para mejorar PageSpeed en sitios Astro"
 description: "Para mejorar PageSpeed en Astro, identifica el elemento LCP y el desglose de carga de la página lenta; aborda primero la espera dominante en imágenes, CSS o fuentes."
 date: 2026-03-15T00:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Rendimiento"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -59,7 +59,7 @@ articleKind: implementation
 
 Para mejorar PageSpeed en Astro, identifica el elemento LCP y el desglose de carga de la página lenta; aborda primero la espera dominante en imágenes, CSS o fuentes. Usa [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) para comparar condiciones equivalentes y elegir medidas adecuadas a tu sitio.
 
-> **Actualización del 26 de septiembre de 2026:** Salvo indicación contraria, «actual» en el texto siguiente significa 29 de julio de 2026. Las [dependencias actuales](https://github.com/acecore-systems/acecore-net/blob/main/package.json) usan Astro ^7.3.3 y Tailwind CSS 4.3.3. No use los ajustes antiguos de UnoCSS ni las condiciones de entrega como instrucciones actuales sin revisar la implementación. Decida con la salida real y mediciones comparables.
+> **2026-09-26** Salvo indicación contraria, la configuración es del 29 de julio de 2026. Antes de usar los ejemplos antiguos de UnoCSS, revise las versiones de Astro y Tailwind CSS en las [dependencias](https://github.com/acecore-systems/acecore-net/blob/main/package.json). Compare compilaciones reales en las mismas condiciones.
 
 ## Introducción
 
@@ -240,7 +240,7 @@ Google Analytics 4 se programa mediante `pointerdown`, `keydown`, `touchstart` o
 
 ## Estrategia de caché
 
-El bloque siguiente documenta la configuración actual de `_headers` en Cloudflare Pages. Estos valores no son una recomendación general para todos los archivos.
+Este ejemplo de `_headers` para Cloudflare Pages del 29 de julio de 2026 aplicaba la misma regla a todos los archivos de búsqueda.
 
 ```
 # Salida del build (nombres de archivo con hash)
@@ -257,10 +257,16 @@ El bloque siguiente documenta la configuración actual de `_headers` en Cloudfla
 ```
 
 - `/_astro/*` incluye hash en el nombre de archivo, por lo que un año de caché immutable es seguro
-- `/pagefind/*` tiene actualmente 1 semana de caché + 1 día de stale-while-revalidate. Como `pagefind-entry.json`, de nombre fijo, referencia metadata con hash, conviene revalidar los archivos entry/bootstrap para evitar generaciones mezcladas y reservar la caché larga para chunks con hash
+- Guardábamos `/pagefind/*` en caché una semana y permitíamos servir respuestas caducadas durante un día mientras se revalidaban.
 - HTML usa `max-age=0, must-revalidate` y se revalida antes de reutilizar la caché
 
 ---
+
+## Si la búsqueda sigue mostrando artículos antiguos
+
+**2026-12-21** Un archivo de entrada desactualizado puede apuntar al índice anterior. Las [reglas de caché del sitio](https://github.com/acecore-systems/acecore-net/blob/main/public/_headers) revalidan el archivo de entrada y conservan durante un año los archivos con hash en el nombre bajo `/pagefind/filter/`, `/pagefind/fragment/`, `/pagefind/index/`.
+
+En el panel Red del navegador, compare el `Cache-Control` de `pagefind-entry.json` al abrir la búsqueda con el del índice descargado tras escribir. Si el archivo de nombre fijo lleva `immutable`, limite las rutas de caché prolongada. Tras volver a desplegar, busque el título nuevo en un navegador que tuviera abierta la página antigua.
 
 ## Checklist de optimización de rendimiento
 

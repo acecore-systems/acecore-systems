@@ -2,7 +2,7 @@
 title: "Comparar carga adiada no Astro: GA4, Pagefind e ajustes PageSpeed"
 description: "Como adiar GA4 e Pagefind mantendo funções necessárias. Compara notas PageSpeed 100 em todas as categorias de 29 de março de 2026, indexação e divisão CSS rejeitada."
 date: 2026-03-29T02:30
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Desempenho", "Acessibilidade", "SEO", "Site"]
 image: /uploads/acecore-generated/blog-website-improvement-final-batch.webp
@@ -274,4 +274,6 @@ Como continuação do artigo anterior, o ajuste final fechou os seguintes pontos
 - Eliminar falhas de renderização de ícones ao padronizar no SVG compartilhado `Icon`
 - Descartar otimizações extras de baixo retorno e deixar claro o ponto razoável de parada
 
-Pelo menos do ponto de vista do Lighthouse e do PageSpeed Insights, o site da Acecore foi ajustado até um nível em que pode legitimamente mirar a faixa mais alta de velocidade. Ao mesmo tempo, a nota não é o objetivo, mas apenas o resultado. Daqui em diante, vou seguir mantendo tanto a operação quanto as melhorias para que esse estado não recue.
+Em 29 de março de 2026, todas as categorias atingiram 100 pontos em dispositivos móveis e computadores. A nota diz pouco sobre a espera ao abrir a busca pela primeira vez.
+
+Limpe o cache, carregue a página e abra a busca imediatamente. Meça o tempo até poder digitar e até os primeiros resultados para o mesmo termo. Se apenas a segunda tentativa for rápida, confira na aba Rede se a demora inicial vem do script ou do índice.

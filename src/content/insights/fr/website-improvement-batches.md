@@ -2,7 +2,7 @@
 title: "Améliorer un site Astro : mesurer vitesse, SEO et accessibilité"
 description: "Mesurez CSS, polices, images et scripts externes pour améliorer SEO et usage. Le score mobile PageSpeed de 99 du 25 mars 2026 illustre choix des modifications et nouvelles mesures."
 date: 2026-03-25T15:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags:
   ["Technologie", "Astro", "Performance", "Accessibilité", "SEO", "Site web"]
@@ -182,10 +182,8 @@ Résolution des problèmes d'arrêt de scripts causés par View Transitions (Cli
 
 ---
 
-## Conclusion
+## Vérifier le gain sur la même page
 
-Pour atteindre un score PageSpeed Insights mobile de 99, il est essentiel de suivre le principe « ne pas envoyer ce qui n'est pas nécessaire ». Stratégie de diffusion CSS, auto-hébergement des polices, optimisation des images, chargement différé des scripts externes — chaque mesure est simple individuellement, mais leur combinaison produit des résultats significatifs.
+Le 25 mars 2026, la performance mobile a obtenu 99 points. Gardez le même appareil et le même état du cache. Ne modifiez qu’un élément, par exemple une image. Mesurez plusieurs fois les octets transférés et le délai d’affichage avant et après. Comparez aussi la dispersion.
 
-En parallèle, en menant simultanément les améliorations SEO, accessibilité et UX, on peut atteindre des scores élevés sur les 4 critères. Plutôt que de viser le 100, l'objectif réaliste est de maintenir un score stable au-dessus de 95.
-
-Les détails de chaque thème sont accessibles via les cartes de liens ci-dessus. Pour l'approche d'amélioration et la mise en œuvre dans le code, consultez également le [Un cas fiscal de décisions partagées avec l’IA](/blog/tax-return-with-copilot/).
+Je préfère obtenir régulièrement au moins 95 points plutôt que 100 une seule fois. Même si la note progresse, vérifiez sur le site que vous pouvez ouvrir le menu et envoyer une demande au clavier.

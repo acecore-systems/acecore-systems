@@ -2,7 +2,7 @@
 title: "Practical Techniques for Improving PageSpeed on an Astro Site"
 description: "For Astro PageSpeed work, identify the slow page’s LCP element and loading breakdown, then address the dominant delay among images, CSS and fonts."
 date: 2026-03-15T00:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Performance"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -59,7 +59,7 @@ articleKind: implementation
 
 For Astro PageSpeed work, identify the slow page’s LCP element and loading breakdown, then address the dominant delay among images, CSS and fonts. Use [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) to compare changes under matching conditions and select improvements for your site instead of copying every setting.
 
-> **Update, September 26, 2026:** Unless stated otherwise, “current” in the text below refers to July 29, 2026. The [current dependency declaration](https://github.com/acecore-systems/acecore-net/blob/main/package.json) uses Astro ^7.3.3 and Tailwind CSS 4.3.3. Do not treat the old UnoCSS settings or delivery conditions as current instructions without checking the implementation. Base optimization decisions on actual output and comparable measurements.
+> **2026-09-26** Unless stated otherwise, the configuration below is from July 29, 2026. Check the Astro and Tailwind CSS versions in [the site dependencies](https://github.com/acecore-systems/acecore-net/blob/main/package.json) before using the older UnoCSS examples. Compare actual builds under the same conditions.
 
 ## Introduction
 
@@ -240,7 +240,7 @@ Google Analytics 4 is queued by `pointerdown`, `keydown`, `touchstart`, or `scro
 
 ## Cache Strategy
 
-The block below records the current Cloudflare Pages `_headers` settings. These values are not a blanket recommendation for every file.
+This Cloudflare Pages `_headers` example from July 29, 2026 applied one policy to all search files.
 
 ```
 # Build output (hashed filenames)
@@ -257,10 +257,16 @@ The block below records the current Cloudflare Pages `_headers` settings. These 
 ```
 
 - `/_astro/*` includes content hashes in filenames, making 1-year immutable cache safe
-- `/pagefind/*` currently gets a 1-week cache + 1-day stale-while-revalidate. Because the fixed-name `pagefind-entry.json` references hashed metadata, revalidate the entry/bootstrap files to avoid generation mismatches and reserve long caching for hashed chunks
+- We cached `/pagefind/*` for 1 week and allowed stale responses for 1 day during revalidation.
 - HTML uses `max-age=0, must-revalidate` and is revalidated before a cached response is reused
 
 ---
+
+## When search still returns old articles
+
+**2026-12-21** A stale entry file can point to an older index. The [site’s cache rules](https://github.com/acecore-systems/acecore-net/blob/main/public/_headers) revalidate the entry file and cache hashed files under `/pagefind/filter/`, `/pagefind/fragment/`, `/pagefind/index/` for 1 year.
+
+Open the browser’s Network panel. Compare `Cache-Control` for `pagefind-entry.json` when you open search and for the index loaded after you type. If the fixed entry file has `immutable`, narrow the paths covered by long-term caching. After redeploying, search for the new title in a browser that had the old page open.
 
 ## Performance Optimization Checklist
 
