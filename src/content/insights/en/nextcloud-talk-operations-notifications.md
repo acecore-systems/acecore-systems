@@ -2,7 +2,7 @@
 title: "Routing Operations Alerts to Nextcloud Talk: Separate Detection, Delivery, and Resolution"
 description: "A generalized design for routing order-processing exceptions and content requiring review to private Talk rooms and an admin interface, with minimal alerts, secret handling, connection tests, and clear acceptance limits."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Nextcloud", "Monitoring", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Receipt is not resolution"
   text: "Implementation, production deployment, activation, and receipt of a test notification were confirmed. End-to-end handling of a real incident in the admin interface and smartphone push delivery were not demonstrated."
+processFigure:
+  title: "Alert transitions"
+  steps:
+    - title: "Input"
+      description: 'previous = "ok"'
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Alert transitions"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "ok -> failed"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 An order-processing issue or a post that needs review can go unnoticed if the right person does not see it. This generalized case connects internal operations alerts to Nextcloud Talk without disclosing customer information, room URLs, or internal topology.
@@ -63,3 +76,25 @@ After implementation tests and CI, the database change, and production deploymen
 This case confirms receipt of a test message. It does not confirm end-to-end handling of a real operational issue or delivery of smartphone push notifications. A successful notification API response does not prove that a person read the message or completed the work.
 
 For notification practices in scheduled monitoring, see [Monitoring and incident investigation with OpenClaw](/insights/openclaw-monitoring-investigation/).
+
+## Alert transitions — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+let previous = "ok";
+for (const state of ["failed", "failed", "ok", "failed"]) {
+  if (state !== previous) console.log(previous, "->", state);
+  previous = state;
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+ok -> failed
+failed -> ok
+ok -> failed
+```
+
+Collapse repeated failures per target and keep recurrences after recovery. Persist pending notifications so failed deliveries can be retried.

@@ -2,7 +2,7 @@
 title: "用 Astro + Cloudflare 逐步扩展官网功能的整体设计"
 description: "整理 Acecore 官网如何以 Astro 和 Cloudflare Pages 为基础，组合咨询 AI、Sveltia CMS、多语言博客、服务 CTA、Markdown 安全渲染和 Cloudflare 评论功能。"
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Astro", "Cloudflare", "网站", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -101,6 +101,7 @@ linkCards:
     title: 只用 Cloudflare 添加博客评论
     description: 不使用外部评论服务，用 Pages Functions、D1 和 Turnstile 实现评论。
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 在Astro与Cloudflare上增加CMS或搜索前，先区分编辑者、公开数据与按用户执行的处理。从静态生成文章、Functions处理投稿或外部API调用的分工开始，通过[Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/)确认必要连接，控制实施范围。
@@ -234,6 +235,30 @@ Pages Functions 处理 GET/POST，D1 保存评论，Turnstile 验证提交，Ori
 4. 加入 AI 聊天和服务 CTA。
 5. 固化 Markdown 链接、表单 prefill、Origin 检查和 rate limit。
 6. 真正需要交流时，再在 Cloudflare 内加入评论功能。
+
+## 公开页面 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+如果草稿仍能搜到，请检查是否遗漏了删除步骤。删除前先确认环境并取完所有分页。
 
 ## 总结
 

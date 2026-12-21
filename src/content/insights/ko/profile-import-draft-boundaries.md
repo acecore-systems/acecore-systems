@@ -2,7 +2,7 @@
 title: "프로필 정보를 초안으로 가져오기: 비교·선택·게시 경계"
 description: "공개 프로필 URL에서 초안 후보를 가져오는 설계와 제한된 미디어, 재읽기 실패 시 보존, 본인의 저장·공개를 설명합니다."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "구현은 확인했고 실제 계정 수락은 남아 있습니다"
   text: "제한된 공개 URL·이미지·음성 가져오기는 구현 및 운영 배포되었습니다. 합성 조작과 일부 공개 미디어를 확인했습니다. 실제 본인의 권리 확인·저장·공개 수용 검증은 남아 있습니다. 공식 로그인은 제공 범위 밖이며 원본 제한을 우회하지 않습니다."
+processFigure:
+  title: "초안 변경"
+  steps:
+    - title: "입력"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "초안 변경"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 기존 프로필을 다른 편집기로 옮길 때는 값을 교체하기 전에 현재 값과 가져오기 후보를 비교해야 합니다. 이 익명 사례를 통해 데이터 가져오기와 프로필 게시의 경계를 설명합니다.
@@ -94,3 +107,35 @@ GIF 프로필 이미지와 알려진 링크 카드·공개 게시물의 작품 �
 제한된 URL·GIF·작품 이미지·음성의 구현, CI, 운영 배포와 합성 데이터 편집·취소, 일부 공개 파일 가져오기를 확인했습니다. POTOFU 원본 프로필의 429는 남아 있으며 CDN 파일 성공만으로 프로필 가져오기 성공을 뜻하지 않습니다. 실제 본인의 권리 확인부터 저장·공개까지의 전체 수용 검증은 미완료입니다. 확인일: 2026년 10월 14일.
 
 공개 CSS 경계는 [안전한 사용자 CSS와 버전 고정 공개 테마](/insights/user-css-versioned-theme-safety/), 로그인 경계는 [여러 서비스의 세션 수명 주기](/insights/multi-service-session-lifecycle/)를 참고하세요.
+
+## 초안 변경 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+빈 값과 같은 값은 제외합니다. 삭제는 별도 조작으로 처리하고 저장 전에 초안 버전을 확인하세요.

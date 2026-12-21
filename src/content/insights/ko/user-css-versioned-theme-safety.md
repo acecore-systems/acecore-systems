@@ -2,7 +2,7 @@
 title: "사용자 CSS와 공개 테마를 안전하게 다루기: 공유 원본, 렌더링 범위, 버전 고정"
 description: "GUI·수기 편집이 공유하는 CSS 정본, 안전한 렌더링, 고정판 스토어 테마의 즉시 적용. 페이지·목록 카드의 독립, 본인 미리보기, 초안 저장과 공개를 설명합니다."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/user-css-versioned-theme-safety-cover-v1.webp
 tags: ["CSS", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "구현 확인은 실제 사용자 전체 흐름 검증과 다릅니다"
   text: "CSS/GUI 편집, 고정판 스토어, 즉시 적용, 페이지·카드 독립, 본인 미리보기의 통합·운영 배포·공개 표시를 확인했습니다. 인증 조작은 합성 프로필로 검증했습니다. 실제 본인의 동의·적용·저장·공개 전체 수용 검증과 유료 판매는 미실증입니다."
+processFigure:
+  title: "테마 버전"
+  steps:
+    - title: "입력"
+      description: "releases"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "테마 버전"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "1 blue"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026년 11월 업데이트: 생성 테마가 공통 헤더·푸터 치수를 바꾸지 않도록 신뢰된 렌더링 규칙으로 치수를 유지하면서 색상 등의 장식은 남겼습니다. 프로필 본문 배치는 별도로 다루며 저장 CSS와 공개 snapshot을 다시 쓰지 않습니다. 공개·편집·생성 후보·스토어 미리보기를 여러 화면 폭에서 확인했습니다.
@@ -85,3 +98,27 @@ CSS/GUI 편집과 본인 미리보기 확장의 통합·CI·운영 배포를 확
 범위 밖 선택자·외부 통신·용량·저장 충돌·재전송·게시 종료·운영 정지·복원을 검사합니다. 고정판·CSS/GUI 편집·대상 독립·본인 미리보기의 운영 배포와 공개 카탈로그·실제 목록 카드를 확인했습니다. 인증 검증은 합성 프로필이며 실제 본인의 동의·적용·저장·공개는 미수용 상태입니다. 이용 조건은 배포 CSS의 완전한 복사 방지를 보장하지 않습니다. 확인일: 2026년 10월 14일.
 
 편집 입력 측은 [프로필 정보의 임시 저장 가져오기](/insights/profile-import-draft-boundaries/), CMS 운영은 [Sveltia CMS 안내](/insights/cms-selection-and-turnstile/)를 참고하세요.
+
+## 테마 버전 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const releases = new Map([
+  [1, "blue"],
+  [2, "green"],
+]);
+for (const pinned of [1, 2, 3]) {
+  console.log(pinned, releases.get(pinned) ?? "default");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+1 blue
+2 green
+3 default
+```
+
+버전 2가 나와도 1은 blue를 반환해야 합니다. 자동 전환을 피하고 로드 전에 CSS와 중지 상태를 확인하세요.

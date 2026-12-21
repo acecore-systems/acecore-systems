@@ -82,7 +82,8 @@ faq:
       answer: "按 post_slug 查询、按 created_at 排序、soft delete、重复检测和速率限制都很适合用 D1 处理。"
     - question: 只在前端放 Turnstile 可以吗？
       answer: "不可以。Pages Function 必须把 token 发送到 Cloudflare Siteverify，并在验证成功后再写入 D1。"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 是否自建博客评论，应依据能否承担审核与删除，而不只是存储选择。希望委托管理可选外部服务，需要独立UI和存储策略可考虑D1。首次投稿测试应按[Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)确认验证失败不会写入数据库。
@@ -161,6 +162,35 @@ Cloudflare Pages 文档也说明，使用 Wrangler 配置时，它会成为 Page
 评论区域标记为 `data-pagefind-ignore`，评论内容通过客户端读取。因此评论不会成为文章正文的一部分，也不会进入 Pagefind 索引。
 
 企业博客中，正文是审核过的内容，评论是互动内容。两者分开管理更安全。
+
+## 评论可见性 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+文章 a 只应显示评论 2。出现 1 时检查审核状态，出现 3 时检查文章筛选。两项都应在服务端执行。
 
 ## 总结
 

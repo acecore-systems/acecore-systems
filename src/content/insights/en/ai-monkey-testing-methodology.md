@@ -4,7 +4,7 @@ description: "To start exploratory testing with AI and Playwright, define the al
 date: 2026-03-25T14:00
 author: gui
 tags: ["Technology", "GitHub Copilot", "VS Code", "Astro", "Website"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "Yes. The same approach works for SPAs and SSR sites. However, pages requiring login authentication need a mechanism to securely manage test credentials."
     - question: Can the AI also fix bugs it discovers?
       answer: "In Agent Mode, file read/write is possible, so the entire flow from bug detection to fixing and build verification can be completed within a single session. In this article, we discovered 2 bugs and fixed them on the spot."
+articleKind: implementation
 ---
 
 To start exploratory testing with AI and Playwright, define the allowed browsing and form interactions, then record reproduction steps and expected results for each finding. Use [Playwright: Best Practices](https://playwright.dev/docs/best-practices) to turn findings into repeatable regression tests. Route and violation counts below are historical observations, not evidence of complete coverage.
@@ -339,6 +340,32 @@ AI monkey testing has several limitations:
 For CSS responsive design, we substituted by directly analyzing CSS files in the build output, confirming that `@media(min-width:768px)` media queries were correctly generated.
 
 ---
+
+## Crawl coverage — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+Separate unvisited pages from HTTP errors. Normalize trailing slashes before comparing the target list with the log.
 
 ## Summary
 

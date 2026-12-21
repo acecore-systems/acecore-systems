@@ -2,7 +2,7 @@
 title: "Arquitetura técnica para integrar um chat de IA para atendimento a um site Astro"
 description: "Arquitetura de referência válida em 2026/6. Projeto técnico para integrar um chat de IA para atendimento, usando a OpenAI Responses API, a um site estático com Astro + Cloudflare Pages. Organiza, em um formato fácil de adaptar a outros sites, os limites da API, o contexto do site, o controle de prompts, URLs por locale, verificação de Origin, limitação de taxa e renderização segura de links Markdown."
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "Cloudflare", "Sites", "IA", "Serviços"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: Não. O navegador apenas envia a pergunta para /api/ai-contact, e a chamada à OpenAI Responses API e o gerenciamento da chave de API são feitos pela Cloudflare Pages Function.
     - question: Os links nas respostas da IA podem ser exibidos sem restrições?
       answer: Não. São permitidos apenas caminhos internos, a mesma origin, acecore.net, o LINE oficial e, quando necessário, mailto e tel. Mesmo que haja espaços antes ou depois da URL de um link Markdown, ela é validada com trim para garantir a segurança.
+articleKind: implementation
 ---
 
 Para experimentar um chat de IA em um site estático, comece limitando-o a orientar os visitantes sobre o FAQ público e encaminhe os pedidos formais de orçamento ou atendimento ao formulário. Consulte [Vinculações do Cloudflare Pages](https://developers.cloudflare.com/pages/functions/bindings/) para configurar a conexão do lado do servidor. A validação de URLs descrita no texto é um exemplo simplificado da época; na implementação, use a análise sintática de URLs e uma lista de permissões, como explicado no artigo relacionado, em vez de permitir URLs apenas por correspondência de prefixo da string.
@@ -373,6 +374,32 @@ Isso acontece porque são assuntos diferentes.
 - CTA por serviço: levar ao formulário o contexto do serviço que o visitante está lendo
 
 O primeiro assunto envolve IA, fronteira da API, prompt e renderização segura. O segundo trata da experiência do formulário e do projeto dos caminhos de navegação. Separá-los facilita a leitura e a inclusão de links internos posteriormente.
+
+## Tamanho — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+O limite conta oito pontos de código Unicode. Peça um texto menor para evitar cortar condições importantes.
 
 ## Resumo
 

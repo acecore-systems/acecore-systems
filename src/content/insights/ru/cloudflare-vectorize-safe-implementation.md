@@ -2,7 +2,7 @@
 title: "Руководство по реализации Cloudflare Vectorize: безопасная синхронизация опубликованного HTML"
 description: "Подробное руководство по созданию corpus из опубликованного HTML, сохранению Pagefind и безопасной эксплуатации синхронизации Vectorize."
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Технологии", "Cloudflare", "Vectorize", "Workers AI", "Поиск по сайту"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -115,6 +115,7 @@ faq:
       answer: "Model, dimensions и metric — единый контракт между corpus, index, API и синхронизацией. Vectors с разными dimensions нельзя смешивать в одном index. Настройки index нельзя изменить после создания, поэтому перед созданием нужно проверить актуальную официальную спецификацию и реальную форму вывода."
     - question: В какой момент внедрение считается завершенным?
       answer: "Одного merge или локальных tests недостаточно. В Preview мы проверяем Pagefind и UI fallback; в Production — совпадение опубликованного commit и corpus, синхронизацию index, сходимость mutation, связанный поиск, rate limit и процедуру отключения, прежде чем фиксировать работу в Production."
+articleKind: implementation
 ---
 
 > После сбоя получения поискового текста Pages в публичном чате текст публичного корпуса сохранили в метаданных существующего Vectorize с прежними ограничениями источника, языка и числа результатов. Область ограничена публичным контентом. Проверка ответов JSON и SSE и оценка качества ответов выполняются отдельно. [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -504,6 +505,38 @@ Pages Preview
 ```
 
 Необязательно сразу добавлять генерацию ответа LLM. Сначала стоит создать поиск, который «безопасно возвращает связанные страницы» и допускает оценку качества. Даже при добавлении генерации ответа исходный текст, URL для цитирования и условия отказа от ответа нужно оформить отдельным контрактом.
+
+## Ответы поиска — Локальная проверка
+
+В пустой папке сохраните код как `check.mjs` и выполните `node check.mjs`. Достаточно встроенных средств Node.js 24.24.0.
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**Результат запуска (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+При lookup загрузите опубликованный текст, при empty пересмотрите вопрос, при error проверьте получение данных. При неполной выборке сохраните прежний индекс.
 
 ## Итог
 

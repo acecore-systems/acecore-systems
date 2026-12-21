@@ -2,10 +2,23 @@
 title: "处理Discord会议音频：录音、转录与停止时的确认"
 description: "介绍如何分别设计从音频接收到转录的处理流程，以及同意、保留和停止时的完成确认。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "音频", "运维"]
+processFigure:
+  title: "会议决定"
+  steps:
+    - title: "输入"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "会议决定"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 在根据会议音频生成会议纪要的系统中，除了确保能够接收音频，还需要设计如何向参与者说明情况、音频的发送目的地，以及停止时尚未完成的处理。本文不展示实际对话或音频，而是介绍经过验证的处理边界。
@@ -42,3 +55,33 @@ tags: ["Discord", "音频", "运维"]
 ## 从合成音频开始测试
 
 使用虚构的短音频测试静音、连续发言、处理容量已满以及停止前的片段。分别确认接收、转换、发送和保存完成到了哪一步，并确定失败时的重试和删除方法。在实际会议中启用之前，应先向参与者说明并取得同意，确认权限和保存期限。确认日期：2026年11月17日。
+
+## 会议决定 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+即便星期正确，引用最初提议也应退回。实际会议中请人工标注最终决定。

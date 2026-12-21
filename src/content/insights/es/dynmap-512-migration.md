@@ -2,7 +2,7 @@
 title: "Migrar Dynmap a teselas de 512px: verificación pública y limpieza de R2"
 description: "Cómo comprobar área de renderizado, imágenes normales y de zoom, y almacenamiento R2. Un ejemplo de ocho servidores y 89 mapas explica controles antes del borrado y condiciones para comparar costes."
 date: "2026-09-27T22:40:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/dynmap-512-migration.webp
 tags: ["Tecnología", "Cloudflare"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Alcance de la verificación"
   text: "Una auditoría de producción del 11 de septiembre de 2026 confirmó la migración y la eliminación de imágenes antiguas. No hemos verificado la factura ni una tasa de ahorro en operación normal."
+processFigure:
+  title: "Mapas"
+  steps:
+    - title: "Entrada"
+      description: "511 / 512 / 513 / 1024 px"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Mapas"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "511 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Cambiamos el formato de las imágenes de un Dynmap que distribuye mapas desde Cloudflare R2 y limpiamos los datos antiguos. El alcance fue de ocho servidores y 89 mapas. El orden era esencial: comprobar las imágenes nuevas en público antes de borrar las antiguas.
@@ -76,3 +89,24 @@ Solo entonces eliminamos 11.707.356 objetos de imágenes y archivos hash antiguo
 En dos periodos consecutivos de 24 horas que incluían trabajos de migración, los PutObject correctos bajaron de 240.835 a 90.423. Como ambos periodos incluían la migración, no representan una tasa de reducción durante el uso normal ni una estimación del coste mensual. La factura sigue sin verificarse.
 
 En migraciones similares, consulte por separado las [métricas de operaciones y almacenamiento de R2](https://developers.cloudflare.com/r2/platform/metrics-analytics/) y verifique el mapa público, las imágenes actuales y los datos antiguos en ese orden. Defina el alcance del borrado y cómo recuperar los datos antes de eliminarlos.
+
+## Mapas — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+for (const width of [511, 512, 513, 1024]) {
+  console.log(width, Math.ceil(width / 512));
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+511 1
+512 1
+513 2
+1024 2
+```
+
+A 513px incluye la última columna parcial. Suma el desplazamiento izquierdo antes de redondear hacia arriba. Calcula almacenamiento y zoom aparte.

@@ -1,8 +1,8 @@
 {
-  "sourceHash": "ac9884249ec4b875d8384ccb1ec34086c8fb70de8503291a5a955b6e588252af",
+  "sourceHash": "7eaa5af96c1d219c467477bce6adda8fe1e06a3692be6979896f42b1b90acdf6",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "ac9884249ec4b875d8384ccb1ec34086c8fb70de8503291a5a955b6e588252af",
+    "sourceHash": "7eaa5af96c1d219c467477bce6adda8fe1e06a3692be6979896f42b1b90acdf6",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -84,74 +84,74 @@
         "lastUpdated": "2026-12-20T19:00:00+09:00"
       },
       "src/content/insights/ai-chat-markdown-link-safety.md": {
-        "source": "7745ba7c677629333ff3e5200dd745933cbfbef1ba513cc63c9d18039d2809b2",
-        "translations": "750ae03ca71d2abb79c90a4e73f0dd92b6b5790fcdc8779867f4f25f7e6d8985",
-        "lastUpdated": "2026-11-12T00:00:00+09:00"
+        "source": "45fbfdbfa2873834458b2ccfb7ba9d65fbe25d18f2a27a623a82c8d8ffab3e21",
+        "translations": "88f299fdd0768b54b113c6654eb35af9faf1754fe69d1d0bf6aeed798f983a35",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/ai-monkey-testing-methodology.md": {
-        "source": "94b96604a06da531989df69271d7ec556c1cfc61babd3fcb80a4c5e1890bbabd",
-        "translations": "d8d8044f4146b1eb6accce1bda18b4281af663adf711e3ce78fb70a2115f588d",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "2b065c04835c90815d8725a66591563c4aa9a4d31159072239cfd102fec3dccf",
+        "translations": "c8c3f732a7c4164e54bd80721a20718b97f428e115464ec2d0ac02e34d76ebe9",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/ai-reply-capability-guardrails.md": {
-        "source": "fb7304c11acb3a90df0a44ab1fb9bfedc05d33b3d1a4521cfca7a3aa62159d13",
-        "translations": "d1ca26851103dd87d9a20ce9b1cc68466cfd316ff71beb73cef08b7482268ad0",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "93de09b6d5f52683c7a20b5c6124641f95ea30ff7333ac4836c2a05ac596d6c6",
+        "translations": "e30f1836e35b4797cd0e592a1f5c74f22b1cc3ed908ccffea08a23665849fc89",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/alpha-lore-evidence-review.md": {
-        "source": "12ca1d3d967ec15e7566a2ee88b8b1189042f895fa73a540a621e1289bf755f5",
-        "translations": "ac0c284dec28c524c9a7d9b29465fa1801011601705a1a6e424c95c4e13c479b",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "5a284f57ca62453ac5f9fecf13171ef2d1f3cfccac149e317767aff5e8440643",
+        "translations": "0e07e1f20a84a3de42699e4a025df6b3ea19a30021b76373a634d7c76b2a873b",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-accessibility-guide.md": {
-        "source": "fd973b0d44861610b534b762ef65ee31c2deb5dd4f6cfacf19d2fe30cbd4cbb9",
-        "translations": "a7fb6ec7bc470a7cdb02bbf65d50c33692789d1cc7c258de25756e5335953384",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "5140d8d00a80e98e1638696ebf49c72d41f9ef93b1473093ffec85e9aeeab3a7",
+        "translations": "08f33599b9cfffdfa4c19317008dc92b2b8d59baec8e1e57a6c457d723cee071",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-ai-contact-chat.md": {
-        "source": "270acb4d7b1282229f0bfea4c5fca70687b75bbc60a1e48611aeed44e01a7c60",
-        "translations": "356632925fa0c47c370529bd791dbea0d6c3454334ea96ae2164db3f9845c474",
-        "lastUpdated": "2026-11-12T00:00:00+09:00"
+        "source": "2db5ea56817880044b47e4dcd8ce8b74d94329d2aeaa1a92344afc8e9b0d22c3",
+        "translations": "1a2c9ba8516c3a21f413eaf7c35ccb8f1d99d47f5bc2815c07e808f9e6ff6efd",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-cloudflare-site-architecture.md": {
-        "source": "e7ac9ff3d22d1c114a7f1ad36575e32f3ce69addb12ca8dea1b98adc6731f8f9",
-        "translations": "e4e47ab64c2ece8fd408b6c674f8da82332565ceee6084abfa7d40927104375d",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "832b8db31b19c10f4ab757ea87c252a9a133f15a3c37ec7afccf1e84713c056b",
+        "translations": "19e102ac40b92a6bb889f91f5d3cec90500730b654f1d97affd6321a6983296a",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-i18n-blog-translation.md": {
-        "source": "a0221b51dd0e9d2175ff2a09d8d9f44dd22fd2b7764801751f60df4139bec722",
-        "translations": "8f7e9e06ca1c26e93257dc70b7e1d8ff1eca616c93b46ef71c3d3184a86f3e98",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "57b923e942a121abeffc955108b88447019e763a9deef7fcef4133a773cb7cd7",
+        "translations": "6464a883c3da401a76774e5e336844e6218c3822b1d3b8ca8075f971adeb490c",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-performance-tuning.md": {
-        "source": "8e8269da759a4de135a1af9e99cc2133d7105db5fa7be4d89556959189129fc3",
-        "translations": "250d70d154ccdbd26e8c5ea164abc4892ca9dfc2c1613e608f93ff27dd6aca8f",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "291f6555504e138c7f7f070571d335fec4442172cfaff563ba0aa995e786b0a5",
+        "translations": "5c05c6136865795d7ab142074fbc9b4ffa1effc29ca73cdd924cab18d583d71e",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-seo-and-structured-data.md": {
-        "source": "7a3051356af8adafe0929442806c0f3796b5d020e1ce6ef8a32a9ca74e040d52",
-        "translations": "45be58eb569c2eb747760bfb9d9a60f0689e09a8f2a9bf8803a54ac756d7cdc7",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "0d3ddb70eafc97a058bd07118c602c5ef5519b3a8c4d2ace0c6882aef4f38855",
+        "translations": "52ebab2cebfb35b480cbfbe935dba43d222ed0e9fe5e0b8bde7eb92224faa8b9",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/astro-ux-and-code-quality.md": {
-        "source": "5ce3074b0d90feb83edd1b04aca39ffb1832026ee4c0b77400982269dddb8f16",
-        "translations": "d1480f9cb170759d449104539e41f39f61bf43ca9766bda82bdfed45c556c056",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "48b34883db69d0060cdd9c5a03b299a0f36592243f08753d87cbf893113166c5",
+        "translations": "5efe0a087b126c66279946561be5d1e35fe6a13606854db741d1758fbd7cbdda",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/cloudflare-only-blog-comments.md": {
-        "source": "48183e75289f238429970c1213d0372667429b8f26ea6ed88cfe3eb762e0fd9b",
-        "translations": "cb1a6309cf9d4985a6728d4924e407333bb2ff1336a099940d13dc7f1877d755",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "6bfd333af4d9ac9470ffedde8d944b1eca4a12cc4316e5b93e4040a40275f7f2",
+        "translations": "ed516743467352ef0873e3ea6a2129887900fae439cc6e392e184b04a3b86e35",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/cloudflare-pages-security.md": {
-        "source": "95b2a04ed417058c94c3fe90cd61c032728087ca08374f58f70d95e682b5b4d7",
-        "translations": "60767eb908f187252301a47a51d242225b90eab4b94e3c635af92a36d18c6fd1",
-        "lastUpdated": "2026-10-20T09:59:18Z"
+        "source": "829d7b1a358ea46aca3f3a66bbcb8fc1c647b50512c1eb5e29ebc06c90b2bda8",
+        "translations": "aa3d554637ff6dfd9cbdce3bad719c956ae666b1abdae754ceb6bd46b94db447",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/cloudflare-payment-event-boundaries.md": {
-        "source": "ad7c27dc7210068b1ba88e392c991284c0cc9940fdf8429e2cb7b91c7a496395",
-        "translations": "8e0f9d3754a85dfd6b62e844fc0faec90934b9e12011954f8c9b714a303693f0",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "ceddefeaee7f9455b8ccca1d054a6ce9e08ff967b9359799ae901d36c896a862",
+        "translations": "79461b8809e59b4a418fcfa31633a56816a9a0ed4f1a4b83b8e8a5f208fb7542",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/cloudflare-ssl-advanced-certificate-manager.md": {
         "source": "933afcdd8bf465497062609448ee5a82b0b884c8c02c23d8ba3677b4e4376f79",
@@ -164,54 +164,54 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/cloudflare-vectorize-safe-implementation.md": {
-        "source": "0f26a81c04c0779aa64d4988188451f7dd88d2eaad070de1e93d632f06b6124f",
-        "translations": "b5b9a814029cbd827c52aa94910aabce273e469664a92be57aff91bf74135b3b",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "2a6d85da6ac7de88d0038e5ad21c46cd4c87a87c2025f20bb958d60a6d7ca10d",
+        "translations": "06882dadaed44a4c6269fa7e067145435e4463c2aed08e6d8e00e2f617572ea9",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/cms-selection-and-turnstile.md": {
-        "source": "8eba13e314302d6d96bfc02cf7ed06e799faed0f03b9b6b3ba2202aaf3293c58",
-        "translations": "8866321e232a3c68f9a88974c63e6abbb638f479be74f0c859c97e3ff0d3c6e8",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "adb539d0eb1c6fdc5e8eb7e23a60c10b232ccdb5b99b172fce89f9af3f32e5ac",
+        "translations": "92567b917e6188a601dcad4618eb12ba1f52951524480634024baf269674dbad",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/codex-task-routing-design.md": {
-        "source": "7f4265bfe3b94cee24eee1680fa2b4d299c61cd34f18a773c9b121053b6ec722",
-        "translations": "b193fbf86ceec6b86ff64df56c62226f78f21586844c2feb771d7aa1ac49e724",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "0bef184c900cd18b38e2349ad816b87415e02b401525346a2ffe797fd51911d5",
+        "translations": "69674910ee61c844128886e7d60862a039e1f71807e09cc28ec543174e3781a1",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/commerce-state-readback.md": {
-        "source": "431394f237fe113a75e13f0b89a7f1d63b0d348c3cefc2a09e143f70feed4027",
-        "translations": "129ab473614c7e55063ebd4651d1ecfa4690033687bae8d5bab6c88da7f9279b",
-        "lastUpdated": null
+        "source": "643f104bd58c26a431710952c07e18fbf94757dd71f54dcf082c424186fa37e0",
+        "translations": "ad4613ccabf2296bca678bfaf41a17e8db2e5c1ffd8af577f30441ab806493aa",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/copilot-translation-pipeline.md": {
-        "source": "e66a27718b6fb8352ad8b090b51aaf27dd01e272c28cedc862e595135326ccd2",
-        "translations": "4901432790b899cd4a63b71764e41e66f2ad458a8cfab334e6cddccacb2eb495",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "7a39280619e2bbd51273372e4cfc04b96811e6cadd29511dd70a4996a564045d",
+        "translations": "0f4aeed1a4c4cc6573d1af971bcdab6943de7c26df3bc1204dce7056d1dc258f",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/desktop-automation-shared-lock.md": {
-        "source": "0f94357bfdc58878f0211e1e4b1b405cbf4c628e8626ad20b51549f8057abada",
-        "translations": "845b28d85dc7a47b258d3ef8980cac9e805f4d5b368a8153580630b2bea7619e",
-        "lastUpdated": null
+        "source": "e1ed6dc176f41d3ea5346333db18bcc058840b169675358e8945814f418a93bb",
+        "translations": "7348e2df089283d110ec7552c5dac27fbf42948243a69c24b87ca1f6b0d0c12d",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/discord-audio-processing-boundaries.md": {
-        "source": "7bb531676c9a75ae4974ff8bbcd9f20c522c9e5c482bf7fbd6fd917c0dcc95df",
-        "translations": "c649a26d41598b8d67685c109b87e82ac293ed026637ed4d74737e19f1358ba7",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "bd4002dd0c36ef3a3558ce8e8808e7906b186b8e22753bab6898f757df3cca4f",
+        "translations": "c80e61f7b86fe671ca4fdd64ac42e27f65951ba3c2b38ab0ab1daefa98b2b202",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/dynmap-512-migration.md": {
-        "source": "d11a91ca0db3ae98de592351ff6ab62a19b18e9f5a1c5c62a445012065e087b2",
-        "translations": "1dd42d5487ea71a9ce053112f85d46b10666745aeb88ebfa5e9c20955db200b0",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "3f35ac7cbb823ad65cc8cfceb3d8cbcb10b511ec45815f3a33ab01f4c8deed9f",
+        "translations": "ebec5ef3b6714608149c4a41f44939e4b7e43d444c49ab86f70a5e9251ec1c48",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/git-dvc-creative-restore.md": {
-        "source": "3baf6ff382741f5d3be887055923f708d3a001b1f3093f38f82f1069bd62e36f",
-        "translations": "24713c7ac25ab3a4dc4eac1b5ff9b2bac410f8061d0ee5817039726a50062286",
-        "lastUpdated": null
+        "source": "d57f2704968c20d70b5169f270e8dd1232a27d8d396823e9d160ab620b27fd14",
+        "translations": "81c7a40e52dbcec4cecaa54814bc51099b4b507609cf082574882561f4d8c5f4",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/gradle-cache-ci-measurement.md": {
-        "source": "b9aea84ec9bc23ff00db0f460ab8a85e98ddacd7d2ef950a608cb46d7e15f3e0",
-        "translations": "9627e3ee1f36fa89ae7bc10a6725e31740be895fb2f44e41263fd07464ce83ea",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "ed32e9852a3672013482fb7f8d1b34941104cdb81dff9d60462ab23f89c4a45f",
+        "translations": "0785690b085b60bd72f53ba3de96074dbe70e04b93bbc54dc42a8dfbccd30585",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/hatt-homepage-launch.md": {
         "source": "0669db3652f546090c8a6ade675a26c3e112d87b6433b9ceb4b10b2142341c26",
@@ -229,14 +229,14 @@
         "lastUpdated": "2026-11-17T00:00:00+09:00"
       },
       "src/content/insights/multi-service-session-lifecycle.md": {
-        "source": "48f3147941f160194ef2dacf8938518440f59c694733c36c486eac64864a1cde",
-        "translations": "a9d4661686af8771ed28edf4b26940a02074d776af57284ff93159a6f9870014",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "bb11205afe930563c67beb8eb081d9fd411642bc0a0411d65de1b93686bdb3d2",
+        "translations": "61f1068a41c94a3d920394afc95392e43561bbabad7a70bbb30bfbc1bb48f4bd",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/nextcloud-talk-operations-notifications.md": {
-        "source": "81ba8e59865d9bf9e6b9e15d78f27e684c146ef7ab983a64d9afa4c8ffd667bf",
-        "translations": "21493211a1f0df6441c1bb92c816454cbe9ce1c3acdadd93aa74745eeb59d88b",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "e9b67e24ec5102960ff836b89f07f4473b7edc4a0a2b9b84ecff1aebb0750041",
+        "translations": "660202247177962fcf6cef305b99351f5c198cbdcdee6509dd57cf96d6ac7d15",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/openai-decisions-api-adoption.md": {
         "source": "8f33195b78518523d12a493e10a5f85580b834faab59b66c31ce355111df3de2",
@@ -244,34 +244,34 @@
         "lastUpdated": "2026-10-09T13:51:13+09:00"
       },
       "src/content/insights/openclaw-monitoring-investigation.md": {
-        "source": "787f1e6930ae18f901741442d7d25f9163d3e238e0acc42dab606e1f4a7433b0",
-        "translations": "e7377bd226dcc2f554c382f4b26a8d0407046766daf7680528319a3592a38a4a",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "31a2ea48dcd946269a938a69dccb1f5203aea924c7d3dcf99f254a7e64988d77",
+        "translations": "ab603058927dd873d64a12f4c8e1ef14a9aef37ccfaabc6a78286c3f9aea908e",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/private-dashboard-access-and-aggregation.md": {
-        "source": "fee301ae5726e4acaaac2cd379dcc396617a5da51760f6371645e85460c3cb6e",
-        "translations": "208847a4aea86deae7841124e8cc019b53f477677222c3981f405a606b1aeb48",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "1ef87749ca3c75f81197179d2d4f567ad16d1bf128ca50385958af9a375b1f1b",
+        "translations": "8a7d1f8556a14f182e7740d7e4beaa1796eac4ad22669242c0a0f528337df5fc",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/profile-import-draft-boundaries.md": {
-        "source": "494d8f23cf31a9db564bc353dc1f3026fed377d3fe7a4b4b0c5e16a9c4e568d6",
-        "translations": "d3f3d6b291bcce0936dbd6679da6338241ea3dad5316e1bc21f416af10f17018",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "fc1799eed1ce078d1e848d0a0a096b30b6b51b5a17db459d143946547195dc4f",
+        "translations": "5313b88dc0c2cf12ffa0ba04b6ba334bef3a4c55558aa342ef9c8e788e0240fc",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/public-image-cache-and-api-rate-limits.md": {
-        "source": "eb9b27c574e7a69c975cb4c63ba50a360bb4a8f5ce9b5a6f9da8c8c8c0f9c029",
-        "translations": "7e340e5bac497dac3a26e5650e3542cf6858473b7574e7222b7ea3d8ff1f49d8",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "7c8fd666efdefde438dfaccc3a3ad5409e17c58d7b0cae46e1ad8af0221080c2",
+        "translations": "3d857aafaa0862a5de4a9f08f079f589f1d3047ef3d138d09328d58d1b4f104f",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/public-register-snapshot-review.md": {
-        "source": "3adfffa2f5d2959e1bcc758d07515b32d3c04ab1ff0a7fea85359fe9d834dbb8",
-        "translations": "51573d05ba16bd80a35a4472327af3919a9794075eb23f71706e69271e155d84",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "7dd497139c40539b53bc0d34681dec46789ce4056677a5f121e967747ae128d6",
+        "translations": "c407ad83a5fcb5456c68fa9f378de06e3190a0bddf2899c38dbbff9f664adb32",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/restic-r2-backup-verification.md": {
-        "source": "7c70c10cbab671a67311a8281da2246a22fcefbcb575cfe2bd1d2354727c3bc6",
-        "translations": "f16dfde15318463876a2b9e57494cd41b5d7ba2a177e932a53c96b0ef99d4575",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "8b7db89d9bcf6dde0143013442a3368119b15e61a144f949ad04de6d20c1bdb5",
+        "translations": "fd1560284df1bdde6b785f04a1a717b6dc2534eb412642a3a8a2cf34e5b94d7d",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/search-console-editorial-evaluation.md": {
         "source": "c4aef402b0245c1aa338cdf99312554c114b84a7b482104e1a481d9a5db99bbf",
@@ -279,29 +279,29 @@
         "lastUpdated": null
       },
       "src/content/insights/service-cta-contact-prefill.md": {
-        "source": "959583a0665276b728f2645bd8efa8018ef875af253dd0872fbab2e87a69b194",
-        "translations": "e84a78151ab9f358088bdef6b17a368814e80312b4cfdfe50bc20c8978569881",
-        "lastUpdated": "2026-12-20T19:00:00+09:00"
+        "source": "513347563dbaadab7c9bd7323fee1d08daced0352c4e2c697881205579035824",
+        "translations": "9e6e3c1b33cc5c7b44afe47eeed629dc0d6e0618e2b04e7421a99aee6c436952",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/tax-return-with-copilot.md": {
-        "source": "e87689dc372281404d1afc7bf1c1a2b982aa17a90fef52af4766c3f26633d764",
-        "translations": "4bd0236c322ad9ce2b11c5e97c385d8c3aee16e2c8bb6b8833f689f2b3a60633",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "efa921589bf07834f99914485a7b39a33ae75e00dda22b6edae32e24ec1b6d4c",
+        "translations": "fb34853d1fe37c2ec05f9ec254a3a82474181fa52aaf8c494bde52bec96f1453",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/ubuntu26-lts-upgrade-recovery.md": {
-        "source": "6c19257e88647a011c92d7f81257ab52bd8355cda6be534edf5302fee6aa00d1",
-        "translations": "23b60c13df7385f0d1ae5b19e3f2174215c5c198421e81308a328ab19e40bf3d",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "d1ba29e63443ab8f0c7fe29256966922998012d71354f7927515d91274a335c4",
+        "translations": "050d81635d0080cef2ce8ad2a52d9ffb67ac298012a9989de01292fad020f6c2",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/user-css-versioned-theme-safety.md": {
-        "source": "a96c9e64f4bde07d7879ac012f43d6aab1e782e5e80347adeb264daab30ac45e",
-        "translations": "473b2a83c8de8758bcd51c1f73335a7a46a85947abdc722c9139fabf37523457",
-        "lastUpdated": "2026-11-17T00:00:00+09:00"
+        "source": "33dfb6b2f1bdf2edcbe59e4a4a3dfd182bd263f8cd1466464fc23cb2be9e8770",
+        "translations": "34c0a81bd79f5977742d174ed0316b7b59e51014a6e8b709dd5de72841299c25",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/vitepress-to-starlight-migration.md": {
-        "source": "167c6312397dae2b7d1eef280be034efbdfabeea525a77650cfde199c9aa55be",
-        "translations": "876152a85b59ff0649fab9f127a6849a4cfd264df4b43f14eed1b9b9cd795040",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "fa3dedd88ace45032ef56b26221dd0d152ba923f3f46a4e40e7f24d71d23b8a0",
+        "translations": "3c5462d0bbe9c77a8886e54c31ee4134e0b2ec88d5a75f42c13ba914d63f1b86",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/website-improvement-batches.md": {
         "source": "7d851bfcca9e72a4e3aac0608de5ee13a3368d34335f4f9c321d548fe42bf840",
@@ -314,9 +314,9 @@
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
       "src/content/insights/zoho-to-kagoya-mail-migration.md": {
-        "source": "532255c8dd5f51d55f9e811c579be1778953aa34c9ea0fef24ce9b1afdd5273a",
-        "translations": "3cef493a1c30eb4cdc65e122ddfbeba296e09ea4da15d0b59f3230274f9b32ef",
-        "lastUpdated": "2026-10-09T15:00:00+09:00"
+        "source": "912bf034bd45d9f291e513b313398ab072310e287da3f6532a3332a624e536a3",
+        "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
+        "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
   }

@@ -82,7 +82,8 @@ faq:
       answer: "Für post_slug-Abfragen, Sortierung, Soft Delete, Rate Limits und Duplikate passt D1 gut."
     - question: Reicht Turnstile im Browser?
       answer: "Nein. Die Pages Function muss den Token per Siteverify prüfen, bevor sie in D1 schreibt."
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Entscheiden Sie über eigene Kommentare anhand Ihrer Kapazität für Freigabe und Löschung, nicht nur des Speichers. Externe Dienste erlauben delegierte Moderation; D1 eigene UI und Speicherregeln. Prüfen Sie mit [Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), dass fehlgeschlagene Validierung keinen Datenbankeintrag erzeugt.
@@ -153,6 +154,35 @@ Rate Limits laufen im Speicher und zusätzlich persistent über D1. Der Client w
 Kommentare werden clientseitig geladen und der Bereich nutzt `data-pagefind-ignore`. Sie werden also nicht als Hauptinhalt indexiert.
 
 Für einen Unternehmensblog ist diese Trennung sinnvoll.
+
+## Kommentare — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+Für Artikel a ist nur 2 sichtbar. Bei 1 die Freigabe, bei 3 den Artikelfilter prüfen. Beides serverseitig filtern.
 
 ## Fazit
 

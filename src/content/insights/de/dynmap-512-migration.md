@@ -2,7 +2,7 @@
 title: "Dynmap auf 512px-Tiles migrieren: öffentliche Prüfung und R2-Bereinigung"
 description: "Renderbereiche, normale und Zoom-Bilder sowie R2-Speicher bei einer 512px-Migration prüfen. Ein Beispiel mit acht Servern und 89 Karten erklärt Kontrollen vor dem Löschen und Bedingungen für Kostenvergleiche."
 date: "2026-09-27T22:40:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/dynmap-512-migration.webp
 tags: ["Technologie", "Cloudflare"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Geprüfter Umfang"
   text: "Eine Produktionsprüfung am 11. September 2026 bestätigte die Umstellung und Löschung alter Bilder. Rechnungsbetrag und Kostensenkung im Normalbetrieb sind nicht verifiziert."
+processFigure:
+  title: "Kartenkacheln"
+  steps:
+    - title: "Eingabe"
+      description: "511 / 512 / 513 / 1024 px"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Kartenkacheln"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "511 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wir änderten das Bildformat einer Dynmap-Installation, die Karten über Cloudflare R2 ausliefert, und räumten alte Daten auf. Betroffen waren acht Server und 89 Karten. Entscheidend war die Reihenfolge: erst die neuen Bilder öffentlich prüfen, dann die alten löschen.
@@ -76,3 +89,24 @@ Erst danach löschten wir 11.707.356 alte Bild- und Hash-Objekte, rund 51,71 GB.
 In zwei aufeinanderfolgenden 24-Stunden-Zeiträumen mit Migrationsarbeiten sanken erfolgreiche PutObject-Aufrufe von 240.835 auf 90.423. Beide Zeiträume enthalten die Umstellung und belegen daher weder eine Verringerung im Normalbetrieb noch eine monatliche Kostenersparnis. Der Rechnungsbetrag wurde nicht geprüft.
 
 Bei ähnlichen Umstellungen sollten [R2-Metriken zu Vorgängen und Speicher](https://developers.cloudflare.com/r2/platform/metrics-analytics/) getrennt betrachtet und öffentliche Anzeige, aktuelle Bilder und alte Daten nacheinander geprüft werden. Löschumfang und Wiederherstellungsweg müssen vorab feststehen.
+
+## Kartenkacheln — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+for (const width of [511, 512, 513, 1024]) {
+  console.log(width, Math.ceil(width / 512));
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+511 1
+512 1
+513 2
+1024 2
+```
+
+Bei 513px die angebrochene Spalte mitzählen. Vor dem Aufrunden den linken Versatz addieren. Speicherbedarf und Zoomstufen separat berechnen.

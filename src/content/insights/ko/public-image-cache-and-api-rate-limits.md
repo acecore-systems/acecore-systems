@@ -2,7 +2,7 @@
 title: "공개 이미지의 엣지 캐시와 API 요청 제한을 분리하기"
 description: "반복해서 탐색할 때 콘텐츠 API와 이미지 요청이 같은 제한을 공유했던 사례입니다. 공개 이미지 재사용, 정상 응답 검증, WAF와 애플리케이션의 경계, 프로덕션 확인을 다룹니다."
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "캐시와 요청 제한을 각각 확인하기"
   text: "이 사례에서는 구현, CI, GitHub 연동을 통한 프로덕션 배포와 대표 이미지의 콘텐츠 및 캐시 상태 대조를 확인했습니다. 모든 데이터 센터의 캐시 적중률이나 고부하에서의 성능 개선율을 측정한 결과는 아닙니다."
+processFigure:
+  title: "공개 이미지"
+  steps:
+    - title: "입력"
+      description: "id + version + width"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "공개 이미지"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "1 320 true"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 이미지가 포함된 일기나 카탈로그에서는 날짜나 페이지를 바꿀 때마다 콘텐츠 API와 이미지 요청이 함께 발생합니다. 반복 탐색 중 이미지가 멈춘 사례를 운영 URL, 내부 경로, 제한값을 공개하지 않고 설명합니다.
@@ -74,3 +87,29 @@ callout:
 캐시 상태 표시만으로 올바른 이미지가 반환됐다고 증명할 수는 없습니다. 콘텐츠 가져오기, 이미지 가져오기, WAF 설정, UI에서의 탐색 결과를 각각 확인합니다. 이 기록은 대표 이미지 전달 확인까지이며 모든 사용자·데이터 센터의 연속 탐색이나 고부하 성능 개선율을 입증하지는 않습니다.
 
 사이트의 정적·동적 영역 구분은 [Astro와 Cloudflare 전체 설계](/insights/astro-cloudflare-site-architecture/)를, 이미지·CSS 등 리소스 전달 최적화는 [Astro 성능 조정](/insights/astro-performance-tuning/)을 참고하세요.
+
+## 공개 이미지 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+교체할 때 키도 바꿔 이전 이미지가 남지 않게 합니다. 비공개 이미지의 권한은 따로 시험하세요.

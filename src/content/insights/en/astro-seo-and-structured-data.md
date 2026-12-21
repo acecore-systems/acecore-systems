@@ -4,7 +4,7 @@ description: "A step-by-step guide to properly implementing JSON-LD structured d
 date: 2026-03-25T11:00
 author: gui
 tags: ["Technology", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px is recommended. This ratio is optimal for X (Twitter) when using summary_large_image."
     - question: Does sitemap priority affect SEO?
       answer: "Google ignores `priority` and `changefreq`. There is no SEO benefit in inventing values for them."
+articleKind: implementation
 ---
 
 Start Astro SEO implementation by checking a representative article’s generated title, description, canonical and JSON-LD against its visible content. Validate required fields with [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) and check Search Console after publication. Correct syntax does not guarantee rich results or rankings.
@@ -197,6 +198,28 @@ Finally, here's a summary of the key points to verify for Astro site SEO improve
 These settings provide a foundation for conveying public content to search engines. Rankings are not determined by content quality and update frequency alone, and configuration completion does not prove traffic growth. Use post-publication queries, impressions and click-through rates to improve answers to reader needs.
 
 ---
+
+## Canonical URLs — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+Compare mainEntityOfPage with the canonical URL after resolving relative paths. Check trailing slashes against the final redirect target.
 
 ## Series This Article Belongs To
 

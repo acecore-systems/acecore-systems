@@ -2,7 +2,7 @@
 title: "Praktische Verbesserungen der Barrierefreiheit für eine Astro-Website"
 description: "Priorisieren Sie Barrierefreiheit in Astro anhand einer konkreten Aufgabe, etwa eines Kontaktformulars."
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Barrierefreiheit"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: 'Nein. Wenn die HTML-Semantik korrekt ist, ist aria unnötig. aria-Attribute sollen „Informationen ergänzen, die HTML allein nicht vermitteln kann." Übermäßige Verwendung kann die Screenreader-Ausgabe zu ausführlich machen.'
     - question: Bedeutet ein PageSpeed-Accessibility-Score von 100 WCAG-Konformität?
       answer: "Auch ein Score von 100 garantiert keine vollständige WCAG-Konformität. Lighthouse hat begrenzte Prüfpunkte, und einige Kriterien können nur manuell überprüft werden (logische Lesereihenfolge, angemessener Alt-Text usw.). Sowohl automatisierte als auch manuelle Tests sind notwendig."
+articleKind: implementation
 ---
 
 Priorisieren Sie Barrierefreiheit in Astro anhand einer konkreten Aufgabe, etwa eines Kontaktformulars. Prüfen Sie Eingabe, Fehlerkorrektur und Abschluss per Tastatur sowie Beschriftungen und Meldungen anhand von [W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/). Bewerten Sie den Aufgabenabschluss getrennt von automatisierten Punkten.
@@ -265,6 +266,27 @@ Die ID des Titelelements mit `aria-labelledby` auf `<dialog>`-Elementen referenz
 Wenn das Kopieren in die Zwischenablage erfolgreich ist, `aria-label` dynamisch auf „Kopiert" aktualisieren, um Screenreader über die Statusänderung zu informieren.
 
 ---
+
+## Feldbeschriftungen — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+Genau ein Treffer ist richtig. Sonst for und id gemeinsam korrigieren und per Klick und Screenreader testen.
 
 ## Zusammenfassung
 

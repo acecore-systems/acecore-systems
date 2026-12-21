@@ -4,7 +4,7 @@ description: "Para iniciar pruebas exploratorias con IA y Playwright, delimita l
 date: 2026-03-25T14:00
 author: gui
 tags: ["Tecnología", "GitHub Copilot", "VS Code", "Astro", "Sitio web"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "Sí. El mismo enfoque es posible con sitios SPA o SSR. Sin embargo, para páginas que requieren autenticación, es necesario contar con un mecanismo para gestionar credenciales de prueba de forma segura."
     - question: ¿Se puede dejar que la IA también corrija los bugs encontrados?
       answer: "En el modo agente es posible leer y escribir archivos, por lo que se puede completar todo el flujo desde la detección del bug hasta la corrección y verificación del build en una sola sesión. En este artículo se descubrieron 2 bugs y se corrigieron en el momento."
+articleKind: implementation
 ---
 
 Para iniciar pruebas exploratorias con IA y Playwright, delimita la navegación y los formularios permitidos, y registra pasos de reproducción y resultados esperados. Usa [Playwright: Best Practices](https://playwright.dev/docs/best-practices) para crear pruebas de regresión repetibles. Los recuentos de rutas e infracciones son observaciones históricas, sin demostrar cobertura completa.
@@ -339,6 +340,32 @@ El monkey testing con IA tiene algunas restricciones:
 La compatibilidad responsive de CSS se sustituyó analizando directamente el archivo CSS de la salida del build y confirmando que los media queries `@media(min-width:768px)` se generaban correctamente.
 
 ---
+
+## Cobertura — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+Separa páginas sin visitar de errores HTTP. Unifica las barras finales antes de comparar la lista con el registro.
 
 ## Resumen
 

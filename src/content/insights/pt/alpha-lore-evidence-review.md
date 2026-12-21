@@ -2,10 +2,23 @@
 title: "Verificar se a IA contradiz os registros: revisão do cânone que distingue informações ausentes de acontecimentos diferentes"
 description: "Como distinguir informações ausentes, contradições e cenas diferentes ao comparar textos gerados com os registros? Apresentamos a avaliação e os limites do conjunto fixo de 31 casos de Alpha-kun."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["IA", "Verificação", "Operação"]
+processFigure:
+  title: "Participantes"
+  steps:
+    - title: "Entrada"
+      description: "diary"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Participantes"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "guests match"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Quando a IA gera textos com base em histórias existentes ou registros de trabalho, classificar como contradição tudo o que não está escrito nos registros pode levar à rejeição até mesmo de novas formas de expressão. Por outro lado, é importante não deixar passar textos que contrariem informações explícitas sobre o mesmo acontecimento. Usando a revisão de candidatos ao cânone de Alpha-kun como exemplo, examinamos os fundamentos das decisões e o escopo da avaliação.
@@ -38,3 +51,38 @@ No registro interno de alterações da revisão, foram avaliados 29 casos fixos 
 Mantemos os resultados esperados e as entradas fixos para comparar as versões antiga e nova e acrescentamos os exemplos que falharam para verificar regressões. Nesse processo, quando não for possível relacionar uma citação do registro à afirmação do candidato, é importante permitir que uma pessoa confira o caso como evidência insuficiente. As [melhores práticas de avaliação da OpenAI](https://platform.openai.com/docs/guides/evaluation-best-practices) também são uma referência para criar conjuntos de avaliação de IA.
 
 Para começar, prepare um pequeno número de registros reais que possam ser publicados e casos fictícios de controle. Depois, peça a uma pessoa que escreva as classificações esperadas: «mesma cena», «cena diferente», «informação ausente» e «contradição explícita». Data de verificação: 17/11/2026.
+
+## Participantes — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const diary = new Map([
+  ["weather", "rain"],
+  ["guests", 0],
+]);
+for (const [key, value] of [
+  ["guests", 0],
+  ["weather", "sun"],
+  ["food", "rice"],
+]) {
+  console.log(
+    key,
+    !diary.has(key)
+      ? "unknown"
+      : diary.get(key) === value
+        ? "match"
+        : "conflict",
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+guests match
+weather conflict
+food unknown
+```
+
+Zero é um valor informado. Compare apenas registros do mesmo evento, local e data.

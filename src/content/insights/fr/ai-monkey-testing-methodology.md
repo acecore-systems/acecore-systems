@@ -4,7 +4,7 @@ description: "Pour commencer des tests exploratoires avec l’IA et Playwright, 
 date: 2026-03-25T14:00
 author: gui
 tags: ["Technologie", "GitHub Copilot", "VS Code", "Astro", "Site web"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "Oui. La même approche est possible pour les SPA et les sites SSR. Cependant, pour les pages nécessitant une authentification, un mécanisme de gestion sécurisée des identifiants de test est nécessaire."
     - question: "Peut-on aussi confier la correction des bugs découverts à l'IA ?"
       answer: "Le mode agent permet la lecture et l'écriture de fichiers, ce qui permet de compléter l'ensemble du processus — de la détection du bug à sa correction et à la vérification du build — au sein d'une même session. Dans cet article, nous avons découvert 2 bugs et les avons corrigés sur-le-champ."
+articleKind: implementation
 ---
 
 Pour commencer des tests exploratoires avec l’IA et Playwright, délimitez la navigation et les formulaires autorisés, puis notez reproduction et résultat attendu. Appuyez-vous sur [Playwright: Best Practices](https://playwright.dev/docs/best-practices) pour créer des tests de régression reproductibles. Les nombres de routes et de violations sont des observations historiques, sans preuve d’exhaustivité.
@@ -339,6 +340,32 @@ Le monkey testing IA présente certaines contraintes.
 La compatibilité responsive du CSS a été vérifiée en analysant directement les fichiers CSS de la sortie de build pour confirmer que les media queries `@media(min-width:768px)` sont correctement générées.
 
 ---
+
+## Couverture du parcours — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+Séparez pages ignorées et erreurs HTTP. Harmonisez les barres finales avant de comparer le journal à la liste.
 
 ## Conclusion
 

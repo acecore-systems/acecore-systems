@@ -2,7 +2,7 @@
 title: "Comment gérer un blog multilingue avec Sveltia CMS"
 description: "Publier huit traductions statiques du japonais : protection des nombres, URL et code dans OpenAI Batch, validation complète avant écriture, PR, CI et publication liée à GitHub."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -79,6 +79,7 @@ faq:
       answer: "Le problème n'est pas l'IA elle-même, mais la publication massive de pages sans valeur. Terminologie, faits, liens et naturel doivent être relus."
     - question: Les pages traduites sont-elles du contenu dupliqué ?
       answer: "Google indique que des pages localisées ne sont considérées comme doublons que si le contenu principal n'est pas traduit. Il faut relier les variantes avec hreflang."
+articleKind: implementation
 ---
 
 > Mise à jour du 17 novembre 2026 : les nouvelles traductions utilisaient alors OpenAI Responses Batch avec `gpt-6.1-terra` et le raisonnement `medium`. Dans le [PR de collecte réel #189](https://github.com/acecore-systems/acecore-systems/pull/189), sept langues ont utilisé Batch et cinq dates allemandes ont été corrigées selon la source. Collecte, validation, fusion et publication sont vérifiées séparément.
@@ -229,6 +230,32 @@ Localize:
 - Le slug doit rester identique entre les langues.
 - Les liens internes doivent respecter la locale du lecteur.
 - L'IA accélère la traduction, mais la relecture reste nécessaire.
+
+## Liens traduits — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+Comptez les occurrences pour accepter les permutations et détecter omissions ou doublons. Associez d’abord les URL locales aux articles.
 
 ## Références
 

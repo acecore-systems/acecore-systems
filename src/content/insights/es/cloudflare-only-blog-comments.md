@@ -82,7 +82,8 @@ faq:
       answer: "Para leer por post_slug, ordenar por created_at, ocultar con deleted_at, limitar por cliente y detectar duplicados, D1 encaja bien."
     - question: ¿Turnstile en el cliente es suficiente?
       answer: "No. La Function debe validar el token con Siteverify antes de escribir en D1."
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Decide si crear comentarios propios según tu capacidad para aprobar y eliminar, además del almacenamiento. Un servicio externo facilita delegar moderación; D1 permite UI y políticas propias. En la primera prueba, sigue [Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) y verifica que una validación fallida no escriba en la base de datos.
@@ -157,6 +158,35 @@ También combina límites en memoria con límites persistentes en D1. El identif
 Los comentarios se cargan en cliente y la sección usa `data-pagefind-ignore`. Por tanto, no se indexan como contenido principal.
 
 Para un blog corporativo, esto es razonable: el artículo es contenido revisado; los comentarios son interacción.
+
+## Comentarios — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+Solo corresponde 2 al artículo a. Si aparece 1 revisa la aprobación y si aparece 3 revisa el artículo. Filtra en el servidor.
 
 ## Resumen
 

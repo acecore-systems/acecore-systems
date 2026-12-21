@@ -2,7 +2,7 @@
 title: "Handling Payment and Refund Webhooks Safely: State Reconciliation in Workers"
 description: "An implementation example that separates signature checks, duplicate and delayed events, refund state, and external API responses. It also explains rechecking authorization before administrative actions."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["Cloudflare Workers", "Stripe", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Separate implementation evidence from real transaction actions"
   text: "Implementation, tests, production deployment, and read-only reconciliation with external APIs were verified in this anonymized case. No customer refund, cancellation, or point adjustment was performed for testing, and the article does not claim end-to-end verification of every payment path."
+processFigure:
+  title: "Webhook delivery"
+  steps:
+    - title: "Input"
+      description: "evt1 × 2"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Webhook delivery"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "evt1 pending"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 For payment webhooks on Workers, test duplicate delivery and reordered events in a test environment, verifying business state is not updated twice. Check external API redirect handling against [Cloudflare Workers: Request](https://developers.cloudflare.com/workers/runtime-apis/request/) and the runtime, and record receipt, external-state confirmation and follow-up processing separately.
@@ -65,3 +78,25 @@ Testing an external fetch only in Node can miss behavior in Workers. In this cas
 Database changes, dependent processing, and the management UI were rolled out in sequence. Tests, CI, read-only production screens, and consistency with provider API reads were checked. No customer money operation was run as a test. CSV exports also treat cells that could be interpreted as formulas as text, and do not replace unknown fees with zero.
 
 For the management login boundary, see [Session design across multiple services](/insights/multi-service-session-lifecycle/).
+
+## Webhook delivery — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const ledger = new Map();
+for (const id of ["evt1", "evt1", "evt2"]) {
+  if (!ledger.has(id)) ledger.set(id, "pending");
+}
+ledger.set("evt2", "done");
+for (const [id, state] of ledger) console.log(id, state);
+```
+
+**Observed output (2026-12-21)**
+
+```text
+evt1 pending
+evt2 done
+```
+
+Two deliveries of evt1 leave one pending job. After signature verification, persist a unique event ID and completion state separately.

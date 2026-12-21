@@ -4,7 +4,7 @@ description: "用AI与Playwright开展探索测试时，先限定浏览和表单
 date: 2026-03-25T14:00
 author: gui
 tags: ["技术", "GitHub Copilot", "VS Code", "Astro", "网站"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "可以。SPA和SSR网站也可以采用相同的方法。但对于需要登录认证的页面，需要建立安全管理测试认证信息的机制。"
     - question: 测试中发现的Bug也能交给AI修复吗？
       answer: "在智能体模式下可以读写文件，因此从Bug检测到修复、构建确认的整个流程都可以在同一会话内完成。本文中也发现了2个Bug并当场修复。"
+articleKind: implementation
 ---
 
 用AI与Playwright开展探索测试时，先限定浏览和表单操作范围，为问题记录复现步骤与预期结果。参考[Playwright: Best Practices](https://playwright.dev/docs/best-practices)将发现转为可重复的回归测试。下文的路由与违规数量是当时的观察记录，并不证明完整覆盖。
@@ -339,6 +340,32 @@ AI猴子测试存在一些局限：
 CSS的响应式适配通过直接分析构建输出的CSS文件，确认 `@media(min-width:768px)` 的媒体查询正确生成来替代验证。
 
 ---
+
+## 抓取覆盖范围 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+将未访问的页面与 HTTP 错误分开处理。对照清单和日志前，先统一路径末尾的斜杠。
 
 ## 总结
 

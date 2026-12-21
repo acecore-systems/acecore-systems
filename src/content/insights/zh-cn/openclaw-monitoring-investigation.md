@@ -2,7 +2,7 @@
 title: "用OpenClaw连接监控与故障调查：检测、证据和判断的边界"
 description: "介绍定期检查与受限的OpenClaw调查如何配合，并区分已验证的运行与尚未验证的故障恢复。"
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "验证范围"
   text: "本文将内部运维案例一般化。已检查定期运行、受控调查和超时后的部分证据保留；尚未证明真实故障中的诊断准确率或自动恢复效果。"
+processFigure:
+  title: "缺失采样"
+  steps:
+    - title: "输入"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "缺失采样"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026年11月更新：监控迁移时区分执行主机，并在新环境确认不发送通知的演练和定期监控成功。另一条响应路径仅测试合成响应，未确认真实Discord消息的验收成功。
@@ -84,3 +97,25 @@ callout:
 入queue、发送尝试、API结果、实际接收分别记录。连接测试实收见[Talk通知](/insights/nextcloud-talk-operations-notifications/)，目标数据恢复见[restic](/insights/restic-r2-backup-verification/)，保存等待分析见[Minecraft延迟调查](/insights/minecraft-latency-investigation/)。
 
 记录还包括通知测试、每日失败趋势、定期复核及隔离数据恢复测试。各自保留目标和结果，不将其视作故障工单关闭、整个产品受验或自动修复完成。
+
+## 缺失采样 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+数据缺失时保留上次确认的故障状态。显示观测时间，操作前重新检查过期数据。

@@ -2,7 +2,7 @@
 title: "Monitoring mit OpenClaw verbinden: Erkennung, Belege und Entscheidungen"
 description: "Regelmäßige Prüfungen und begrenzte Untersuchungen verbinden und geprüften Betrieb von unbewiesener Wiederherstellung trennen."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Prüfumfang"
   text: "Verallgemeinerter interner Betriebsfall. Regelmäßige Läufe, kontrollierte Untersuchungen und Belegerhalt bei Zeitüberschreitung wurden geprüft. Diagnosegenauigkeit bei echten Störungen und automatische Wiederherstellung sind nicht belegt."
+processFigure:
+  title: "Messlücken"
+  steps:
+    - title: "Eingabe"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Messlücken"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Aktualisierung November 2026: Beim Umzug der Überwachung wurde der ausführende Host unterschieden und am Ziel ein Test ohne Benachrichtigung sowie die periodische Überwachung bestätigt. Ein anderer Antwortweg wurde mit synthetischen Antworten geprüft; die Annahme einer echten Discord-Nachricht ist nicht bestätigt.
@@ -84,3 +97,25 @@ Bei der Backup-Überwachung wurde das Verhalten so angepasst, dass ein vorüberg
 Auch das Einstellen einer Benachrichtigung in die Warteschlange, der Sendeversuch, das API-Ergebnis und der tatsächliche Empfang werden getrennt erfasst. Der Empfang des Verbindungstests wird im [Artikel zu Talk-Benachrichtigungen](/insights/nextcloud-talk-operations-notifications/) beschrieben, die Wiederherstellung der Zieldaten im [restic-Artikel](/insights/restic-r2-backup-verification/) und die Analyse der Speicherwartezeit in der [Minecraft-Latenzuntersuchung](/insights/minecraft-latency-investigation/).
 
 Weitere Betriebsbeispiele erfassen tägliche Fehlertendenzen, regelmäßige Reviews und Wiederherstellungstests mit isolierten Daten. Umfang und Ergebnis bleiben jeweils festgehalten; das bedeutet weder, dass ein Incident geschlossen oder das Gesamtprodukt abgenommen wurde, noch dass eine automatische Reparatur nachgewiesen ist.
+
+## Messlücken — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+Bei fehlenden Messungen bleibt der letzte Fehler bestehen. Zeitpunkt anzeigen und veraltete Werte vor Eingriffen prüfen.

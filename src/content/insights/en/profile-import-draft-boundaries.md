@@ -2,7 +2,7 @@
 title: "Import Profile Details as a Draft: Compare, Select, and Publish Deliberately"
 description: "Import candidates from a public profile URL into a draft, with limited media retrieval, recovery from reread failure, and owner-controlled saving and publication."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Verified implementation; real-account acceptance remains"
   text: "Limited public URL, image and audio imports are implemented and deployed. Synthetic interactions and selected public media were checked. Real-owner rights review, saving and publication remain unaccepted. Official login is outside the scope, and source restrictions are not bypassed."
+processFigure:
+  title: "Draft changes"
+  steps:
+    - title: "Input"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Draft changes"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 When moving an existing profile into another editor, compare the current values with the import candidates before replacing anything. This anonymized example explains the boundaries between importing data and publishing a profile.
@@ -94,3 +107,35 @@ The related forms also remove an unnecessary title field for collaboration avail
 Implementation, CI and production delivery cover limited URLs, GIFs, portfolio images and audio. Checks include synthetic editing and undo, and retrieval of selected public files. The source POTOFU profile still returns 429; retrieving a CDN file does not prove profile retrieval. Real-owner acceptance from rights review through saving and publication remains incomplete. Checked on 14 October 2026.
 
 For boundaries around published CSS, see [Safe user CSS and versioned public themes](/insights/user-css-versioned-theme-safety/). For login boundaries, see [Session lifecycles across services](/insights/multi-service-session-lifecycle/).
+
+## Draft changes — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+Ignore blank and unchanged fields. Require explicit deletion and verify the draft revision before saving a proposed change.

@@ -2,7 +2,7 @@
 title: "Guia de implementação do Cloudflare Vectorize: sincronize HTML público com segurança"
 description: "Um guia detalhado para criar o corpus a partir do HTML público, manter o Pagefind disponível e operar a sincronização do Vectorize com segurança."
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags:
   ["Tecnologia", "Cloudflare", "Vectorize", "Workers AI", "Pesquisa interna"]
@@ -116,6 +116,7 @@ faq:
       answer: "Model, dimensions e metric são um contrato compartilhado entre corpus, index, API e sincronização. Nunca misture vectors com dimensions diferentes no mesmo index. Como a configuração do index não pode ser alterada depois da criação, confira a especificação oficial atual e o shape real da saída antes de criar o index."
     - question: Em que momento a implementação é considerada concluída?
       answer: "Não consideramos merge ou testes locais suficientes. Em Preview verificamos Pagefind e o fallback da interface; em Production verificamos a correspondência entre commit publicado e corpus, a sincronização do index, a convergência das mutations, a pesquisa relacionada, o rate limit e o procedimento de interrupção antes de registrar a operação."
+articleKind: implementation
 ---
 
 > Quando a obtenção do texto do Pages falhou no chat público, o texto do corpus público foi salvo nos metadados do Vectorize existente, mantendo limites de fonte, idioma e quantidade. O escopo é apenas conteúdo público. Verificar respostas JSON e SSE e avaliar a qualidade são etapas distintas. [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -505,6 +506,38 @@ Pages Preview
 ```
 
 Não é necessário incluir geração de respostas por LLM desde o início. Primeiro, crie uma pesquisa que “retorne páginas relacionadas com segurança” e possa ser avaliada. Mesmo ao acrescentar geração de respostas, trate o texto obtido, as URLs que podem ser citadas e as condições em que não se deve responder como contratos separados.
+
+## Respostas da busca — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+Para lookup recupere o texto publicado, para empty reveja a pergunta e para error investigue a consulta. Preserve o índice anterior se a paginação parar.
 
 ## Resumo
 

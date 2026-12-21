@@ -27,7 +27,8 @@ processFigure:
       description: "Comprueba la conexión desde el exterior, el inicio automático, la restauración de la configuración original y una nueva copia de seguridad."
       icon: i-lucide-shield-check
       accent: emerald
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Al actualizar un servidor Ubuntu en funcionamiento, además de instalar versiones nuevas de los paquetes, hay que detener los servicios y contar con un procedimiento para devolver el sistema a la operación tras el reinicio. Problemas como la pérdida de la conexión SSH, incompatibilidades entre la configuración de autenticación y la nueva especificación, o la imposibilidad de recuperar una copia de seguridad también pueden aparecer después de que termine el comando de actualización.
@@ -280,3 +281,28 @@ Realiza las comprobaciones no solo desde el propio host actualizado, sino tambi�
 Después de restablecer la admisión, comprueba que no queden unidades ni reglas temporales de mantenimiento. Para los sistemas con copias de seguridad activas, vuelve a guardar el estado final y restaura y verifica esa **nueva versión de la copia de seguridad**. No uses el éxito de una restauración anterior a la actualización como prueba de la copia posterior. Si una copia de seguridad estaba detenida intencionadamente, conserva ese estado.
 
 En el registro final del trabajo, anota los cambios realizados, los resultados de los comandos, las operaciones adicionales de recuperación, el alcance de las comprobaciones y las tareas pendientes. Si no se han probado el inicio de sesión de un usuario real o las operaciones principales, registra esos puntos como no verificados. Distingue también entre haber podido recuperar parte de una copia de seguridad y haber restaurado el servicio completo en otro entorno.
+
+## Aceptación — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const required = ["login", "web", "job"];
+for (const result of [
+  { login: true },
+  { login: true, web: true, job: false },
+  { login: true, web: true, job: true },
+]) {
+  console.log(required.filter((k) => result[k] !== true));
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+[ 'web', 'job' ]
+[ 'job' ]
+[]
+```
+
+Iniciar sesión deja pendientes las tareas de fondo. Compara los registros con el estado previo a la actualización.

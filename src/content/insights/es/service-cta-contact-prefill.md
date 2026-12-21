@@ -2,7 +2,7 @@
 title: "Diseño técnico para trasladar el contexto de una CTA de servicio al formulario de contacto"
 description: "Diseño de implementación para llevar al formulario el contexto que el usuario estaba leyendo en una página de servicio. Incluye mini CTA en Astro, el contrato de parámetros URL, la selección inicial de categoría, el prefill del asunto, URL multilingües, medición con GA y comprobaciones del HTML generado."
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Sitio web", "Servicios", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: Un service key desconocido hace fallback a consultas generales. El valor enviado se selecciona entre los option del formulario, de modo que el valor de la URL no se usa directamente.
     - question: ¿Cómo debe tratarse en un sitio multilingüe?
       answer: Genere el destino de la CTA para cada locale y traduzca las etiquetas visibles del formulario. Mantener los valores enviados en nombres de clasificación japoneses estables ayuda a conservar una operación receptora uniforme.
+articleKind: implementation
 ---
 
 > **Actualización de septiembre de 2026:** Los ejemplos `ServiceSectionActions` y `service=web` documentan el diseño del sitio corporativo en junio de 2026. Hoy, los [CTA de servicios de Acecore Systems](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro) pasan `category`, `service`, `from` y `entry`; el [formulario](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro) valida claves breves y preselecciona categoría y asunto. También usa campos ocultos para medición e integración; no copies la antigua decisión de prescindir de ellos como contrato actual. Sigue siendo necesario mapear los valores de URL a opciones permitidas.
@@ -437,6 +438,37 @@ Este recorrido combina bien con el [diseño técnico del chat de consultas con I
 El chat es útil cuando el usuario todavía duda. Si ya terminó la página y decidió consultar ese servicio, enviarlo directamente al formulario sin otra conversación es más natural.
 
 Al aumentar los recorridos, no se les debe dar la misma función. Conversación, CTA y formulario se usan según el estado del usuario.
+
+## Contacto — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+Si el valor se repite o es desconocido, permite elegir. Compara la clave del enlace con las opciones del formulario.
 
 ## Resumen
 

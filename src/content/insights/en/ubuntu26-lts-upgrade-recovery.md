@@ -27,7 +27,8 @@ processFigure:
       description: "Check external connectivity, automatic startup, restoration of the original configuration, and a new backup."
       icon: i-lucide-shield-check
       accent: emerald
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 When updating an Ubuntu server that is already in service, the work involves more than installing newer packages: you also need a procedure for stopping services and returning the server to operation after reboot. Problems such as SSH becoming unreachable, authentication settings no longer matching the new behavior, or being unable to retrieve a backup can occur even after the update command completes.
@@ -280,3 +281,28 @@ Test operation not only from within the updated host, but also from another host
 After restoring request handling, confirm that no temporary unit or firewall rule remains. For items covered by backups, save the completed state again and restore that **new backup generation** for verification. Do not use a successful pre-update restore as evidence for the post-update backup. If a backup was intentionally disabled, leave it in its original disabled state.
 
 In the final work log, record what changed, command exit results, additional recovery actions, what was verified, and any remaining holds. If you did not test an actual user login or a key operation, leave it marked as unverified. Also record separately whether you could retrieve some backup data and whether you could restore the entire service in another environment.
+
+## Upgrade acceptance — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const required = ["login", "web", "job"];
+for (const result of [
+  { login: true },
+  { login: true, web: true, job: false },
+  { login: true, web: true, job: true },
+]) {
+  console.log(required.filter((k) => result[k] !== true));
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+[ 'web', 'job' ]
+[ 'job' ]
+[]
+```
+
+A successful login leaves background jobs unverified. Compare service logs with the pre-upgrade baseline for each failed check.

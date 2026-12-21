@@ -2,7 +2,7 @@
 title: "Astro 사이트에 문의 AI 채팅을 통합하는 기술 설계"
 description: "2026년6월 기준 참고 설계입니다. Astro + Cloudflare Pages 구성의 정적 사이트에 OpenAI Responses API를 사용하는 문의 AI 채팅을 통합하기 위한 기술 설계입니다. API 경계, 사이트 내 컨텍스트, 프롬프트 제어, locale별 URL, Origin 확인, 요청 제한, 안전한 Markdown 링크 렌더링까지 다른 사이트에서도 재사용하기 쉬운 형태로 정리합니다."
 date: 2026-06-07T12:00
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Cloudflare", "웹사이트", "AI", "서비스"]
 image: "/images/insights/covers/astro-ai-contact-chat-cover-v2.webp"
@@ -78,6 +78,7 @@ faq:
       answer: 노출되지 않습니다. 브라우저는 /api/ai-contact로 질문만 보내고, OpenAI Responses API 호출과 API 키 관리는 Cloudflare Pages Function 측에서 처리합니다.
     - question: AI 답변의 링크를 자유롭게 표시할 수 있나요?
       answer: 자유롭게 표시하지 않습니다. 내부 경로, 동일 origin, acecore.net, 공식 LINE, 필요할 때의 mailto와 tel만 허용하고, Markdown 링크 URL 앞뒤에 공백이 있더라도 trim한 뒤 안전성을 판정합니다.
+articleKind: implementation
 ---
 
 정적 사이트에서 AI 채팅을 시험해 본다면 먼저 공개 FAQ 안내만 대상으로 삼고, 정식 견적이나 접수는 폼으로 넘깁니다. 서버 측 연결은 [Cloudflare Pages: 바인딩](https://developers.cloudflare.com/pages/functions/bindings/)에서 확인하세요. 본문의 URL 판정은 당시의 간략한 예시이므로, 구현 시에는 관련 글에서 다룬 URL 구문 분석과 허용 목록을 사용하고 문자열 접두사 일치만으로 허용하지 않도록 합니다.
@@ -373,6 +374,32 @@ AI 연동은 1번 질문해 답이 돌아오면 끝나는 게 아닙니다. 예�
 - 서비스별 CTA: 읽고 있는 서비스의 맥락을 폼에 전달한다
 
 전자는 AI, API 경계, 프롬프트, 안전한 렌더링에 관한 내용입니다. 후자는 폼 UX와 경로 설계에 관한 내용입니다. 분리하는 편이 읽기 쉽고 나중에 내부 링크도 추가하기 편합니다.
+
+## 입력 길이 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+function accept(body) {
+  if (typeof body !== "string") return "invalid";
+  const size = Array.from(body.trim()).length;
+  return size > 0 && size <= 8 ? "ok" : "reject";
+}
+for (const value of ["見積もり", "   ", "12345678", "123456789", null])
+  console.log(accept(value));
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+ok
+reject
+ok
+reject
+invalid
+```
+
+유니코드 코드 포인트 여덟 개를 기준으로 합니다. 조건이 잘리지 않도록 더 짧게 다시 입력하도록 안내하세요.
 
 ## 정리
 

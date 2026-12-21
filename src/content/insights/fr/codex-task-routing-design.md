@@ -9,16 +9,20 @@ callout:
   type: note
   title: "Ce qui a été vérifié"
   text: "Code public, tests et installation isolée ont été contrôlés. Un enfant Sol direct a envoyé une requête réelle à Temporary Chat Pro, récupéré et accepté la réponse via Browser plugin sous Windows. Cela ne démontre pas tous les hôtes, le backend, l’authentification réelle ni des gains mesurés."
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
-> Mise à jour du 17 novembre 2026 : les conditions et l’expérience 0.14.0 ci-dessous sont historiques. Vérifiez la [politique publique](https://github.com/acecore-systems/codex-task-routing) 0.34.0 et les permissions de l’hôte. Le [PR #78](https://github.com/acecore-systems/codex-task-routing/pull/78) demande de vérifier disponibilité, autorisation et résultat des opérations GitHub par dépôt dans le chat temporaire Pro. Une écriture GitHub depuis un vrai chat Pro après ce changement reste non vérifiée.
+> 2026-11-17 — L’essai 0.14.0 et la [politique](https://github.com/acecore-systems/codex-task-routing) 0.34.0 sont historiques. Vérifiez version et droits par dépôt selon la [PR #78](https://github.com/acecore-systems/codex-task-routing/pull/78). L’écriture en conversation temporaire Pro reste à tester.
 
 Testez la délégation Codex sur des recherches ou revues vérifiables indépendamment, en précisant l’intégration par le parent. Transmettez fichiers, références, preuves et inconnues ; appliquez aux outils les privilèges minimaux de [OWASP: Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/). Déléguer ne démontre pas à lui seul une amélioration de qualité ou de coût.
 
 Pour mener plusieurs travaux avec Codex, choisir un modèle n'est qu'une partie de la décision. Il faut aussi définir quelle étape peut être isolée, quel contexte transmettre et comment vérifier le résultat. Acecore a publié [Codex Task Routing](https://github.com/acecore-systems/codex-task-routing) pour expliciter ces choix.
 
 ![Quatre étapes de vérification : version de la politique, critères de transfert, preuves d'exécution et résultats mesurés](/images/insights/codex-task-routing-evidence.webp)
+
+## Transmission du travail
+
+Demandez à Sol de trier les ex æquo du plus récent au plus ancien en limitant les modifications au comparateur et aux tests. Reproduisez le défaut et vérifiez les scores distincts. Consultez Pro sans publier.
 
 ## Le parent décide, le responsable poursuit l’unité complète
 

@@ -2,7 +2,7 @@
 title: "Fallstricke und Lösungen für Astro View Transitions — Ein Leitfaden zur Verbesserung von UX und Code-Qualität"
 description: "Ein praktischer Leitfaden mit Lösungen für Skriptprobleme bei Astro View Transitions, Einführung der Pagefind-Volltextsuche, Verbesserung der TypeScript-Typsicherheit, Zentralisierung von Konstanten und mehr zur Verbesserung von UX und Code-Qualität."
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Website"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefind ist für statische Websites konzipiert und arbeitet auch bei Tausenden von Seiten schnell. Der Suchindex wird zur Build-Zeit generiert und läuft im Browser, sodass keine Serverlast entsteht."
     - question: Funktioniert der Code noch, wenn ich TypeScript-Typfehler ignoriere?
       answer: "Er wird funktionieren, aber Typfehler sind Anzeichen für potenzielle Bugs. Besonders wenn Astros Content-Schemas typsicher gemacht werden, ermöglicht dies IDE-Autovervollständigung für Eigenschaftszugriffe innerhalb von Templates, was die Entwicklungseffizienz erheblich verbessert."
+articleKind: implementation
 ---
 
 Versagen Menü oder Suche nur nach Navigation, vergleichen Sie Direktaufruf und ClientRouter-Wechsel und prüfen Sie den Initialisierungszeitpunkt. Ordnen Sie Ereignisse gemäß dem Lebenszyklus in [Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/) und prüfen Sie doppelte Ausführung sowie Vor- und Zurücknavigation.
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## Doppelte Klicks — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+clicks 1
+```
+
+Zweimal initialisieren und einmal klicken. Ohne abort laufen zwei Handler. Ersetzte Elemente nach dem Seitenwechsel neu auswählen.
 
 ## Zusammenfassung
 

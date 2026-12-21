@@ -2,7 +2,7 @@
 title: "Ein geschütztes Betriebs-Dashboard mit Cloudflare Pages und D1"
 description: "Ein anonymisiertes Design, das den Zugang mit Cloudflare Access schützt und Betriebsaggregate über Pages Functions aus D1 liest. Es trennt geprüfte Produktivbereitstellung, authentifizierte Oberfläche und Indexnutzung von nicht getesteten Punkten."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Cloudflare Pages", "Cloudflare D1", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Implementierung, Produktivoberfläche und Indexprüfung getrennt betrachten"
   text: "In diesem anonymisierten Fall wurden eine durch Access geschützte Pages-Oberfläche und schreibgeschützte D1-Aggregate umgesetzt. GitHub-verbundene Produktivbereitstellung, authentifizierte Oberfläche und Indexnutzung durch eine Produktivabfrage wurden bestätigt. Große Lasten und die Leistung über mehrere Organisationen hinweg wurden nicht getestet."
+processFigure:
+  title: "Datensätze"
+  steps:
+    - title: "Eingabe"
+      description: "rows"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Datensätze"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "a 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wenn Betriebsinformationen über Protokolle und Datenbanken verteilt sind, kann es für das Team schwierig sein, den aktuellen Zustand sicher zu prüfen. Dieses anonymisierte Dashboard-Beispiel erläutert, wie Zugriff, Aggregation und Bereitstellung überprüft werden. Domains, Konten, Beitragsinhalte und aktuelle Betriebszahlen werden nicht offengelegt.
@@ -56,3 +69,30 @@ Betriebsansichten filtern häufig die jüngsten Zeiträume; ihr Aussehen allein 
 Stellen Sie Pages über die GitHub-Integration in der Produktion bereit und prüfen Sie den erfolgreichen Deploy des vorgesehenen Commits sowie den aktiven Status der benutzerdefinierten Domain. Prüfen Sie anschließend, ob die Seite vor der Anmeldung geschützt ist und die Dashboard-Daten nach dem Login erscheinen. CI oder ein erfolgreicher Deploy allein beweisen nicht, dass authentifiziertes Betriebspersonal die Produktivoberfläche sehen kann.
 
 Dieser anonymisierte Fall bestätigte Zugriffsschranke, Produktivansicht und Indexnutzung durch die D1-Aggregatabfrage in einer Betriebsumgebung. Rechteaufteilung zwischen mehreren Organisationen, Last bei mehr Nutzern und Penetrationstests für alle Authentifizierungskonfigurationen wurden nicht geprüft. Die übergreifende Pages-Site-Architektur beschreibt [Cloudflare-Pages-Site-Architektur](/insights/astro-cloudflare-site-architecture/).
+
+## Datensätze — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const rows = [
+  { owner: "a", open: true },
+  { owner: "b", open: true },
+  { owner: "a", open: false },
+];
+function count(owner) {
+  if (!owner) return "denied";
+  return rows.filter((r) => r.owner === owner && r.open).length;
+}
+for (const id of ["a", "c", null]) console.log(id, count(id));
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+a 1
+c 0
+null denied
+```
+
+Fehlende Anmeldung von null Treffern trennen. Identität serverseitig bestimmen. Bei zwei Treffern für a Besitzer und Status prüfen.

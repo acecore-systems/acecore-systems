@@ -2,7 +2,7 @@
 title: "将公开图片的边缘缓存与 API 速率限制分开"
 description: "一个在连续浏览时，内容 API 与图片请求共用同一限制额度的案例。介绍公开图片的复用、成功响应的验证、WAF 与应用的边界，以及生产环境检查。"
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "分别验证缓存与速率限制"
   text: "本案例确认了实现、CI、通过 GitHub 集成进行的生产部署，以及对代表性图片内容和缓存状态的核对。它并未测量所有数据中心的缓存命中率，也未测量高负载下的性能提升。"
+processFigure:
+  title: "公开图片"
+  steps:
+    - title: "输入"
+      description: "id + version + width"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "公开图片"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "1 320 true"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 在带图片的日记或目录中，每次切换日期或页面都会同时请求正文 API 和图片。本文介绍连续浏览时图片停止加载的案例，不公开运维 URL、内部路由或限制值。
@@ -74,3 +87,29 @@ callout:
 仅显示缓存状态无法证明返回的是正确图片。我们分别核对正文获取、图片获取、WAF 配置和 UI 中的浏览结果。本记录确认了代表性图片的交付，不代表已经验证所有用户和数据中心的连续浏览，也不代表测得了高负载下的性能提升。
 
 关于站点静态与动态部分的划分，请参阅[Astro 与 Cloudflare 的整体设计](/insights/astro-cloudflare-site-architecture/)。关于图片、CSS 等资源的传输优化，请参阅[Astro 性能调优](/insights/astro-performance-tuning/)。
+
+## 公开图片 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+替换图片时更新缓存键，避免继续显示旧图。私有图片的访问控制需要单独测试。

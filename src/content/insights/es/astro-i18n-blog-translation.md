@@ -2,7 +2,7 @@
 title: "Cómo adaptar un blog de Astro a 9 idiomas: implementación de traducciones, URL y hreflang"
 description: "Descubre cómo un blog de Astro en 9 idiomas organiza las traducciones y las URL de cada idioma, incluye solo artículos traducidos en el sitemap y enlaza las versiones con hreflang."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "i18n", "Sitios web"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -64,6 +64,7 @@ faq:
       answer: "No se genera la URL del artículo para los idiomas que no tienen archivo de traducción. La versión japonesa sigue publicada en su URL original y, al cambiar de idioma, se accede a la lista del blog del idioma seleccionado."
     - question: ¿Es necesario traducir cada artículo nuevo?
       answer: "La traducción no es obligatoria para publicar la versión japonesa. Si se añade una traducción, basta con colocar un archivo Markdown con el mismo nombre en el directorio del idioma correspondiente para que se generen la URL del artículo, el sitemap y hreflang de ese idioma."
+articleKind: implementation
 ---
 
 > Actualización del 17/11/2026: el [PR de traducción #189](https://github.com/acecore-systems/acecore-systems/pull/189) abarcó 8 idiomas. En 7 usamos el resultado de Batch y en alemán corregimos 5 fechas. Las traducciones nuevas usaban entonces Responses Batch con `gpt-6.1-terra` y razonamiento `medium`. Consulta el [flujo de traducción](/insights/copilot-translation-pipeline/).
@@ -453,6 +454,31 @@ export const getStaticPaths = () =>
 ```
 
 `<link rel="alternate" type="application/rss+xml">` de `BaseLayout.astro` también configura automáticamente la URL RSS correspondiente al locale.
+
+## Idiomas — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+Cada versión publicada enlaza a ambas. Verifica el identificador común y el head generado. Excluye fr sin publicar.
 
 ## Resumen
 

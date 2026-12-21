@@ -2,7 +2,7 @@
 title: "Superviser restic sur R2 : du stockage réussi à la restauration vérifiée"
 description: "Séparer fraîcheur, intégrité et restauration avec R2/restic : version PostgreSQL après mise à jour OS, runtime Samba isolé, contrôles DB/LDAP et conditions de reprise complète."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "La reprise complète exige une vérification distincte"
   text: "Sauvegardes périodiques, supervision, rétention et extraction/intégrité de données sélectionnées ont été effectuées. Le démarrage de toutes les applications et la reprise avec identifiants séparés ne sont pas démontrés."
+processFigure:
+  title: "Restauration"
+  steps:
+    - title: "Entrée"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Restauration"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Mise à jour de novembre 2026 : un autre essai a restauré données web et base depuis un snapshot chiffré dans un environnement isolé, puis vérifié leur intégrité. La protection indépendante du stockage externe exige un contrôle distinct. Récupération et chargement de la base ne prouvent ni le démarrage de toutes les applications ni une reprise complète.
@@ -85,3 +98,33 @@ Une modification supplémentaire vérifie l’activité des processus sur le mê
 Les données sont extraites avec <code>restore --verify</code> dans un répertoire temporaire isolé. Après vérification des fichiers nécessaires et de leur intégrité, la correspondance entre l’instantané vérifié et la configuration est consignée. La restauration des données visées est confirmée en premier, puis les éléments à conserver sont revus avant prune. La fraîcheur des sauvegardes est évaluée à partir d’un instantané réellement réussi, et non du démarrage du processus ou de ses nouvelles tentatives.
 
 La restauration vérifiée des données visées reste distincte d’une récupération complète incluant le démarrage de toutes les applications et la récupération des identifiants. Pour le traitement des fenêtres de maintenance et des échecs de collecte, consultez aussi [Surveillance et investigation des incidents](/insights/openclaw-monitoring-investigation/).
+
+## Restauration — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+Repérez les fichiers absents ou anciens. Vérifiez date et destination de la sauvegarde, droits et démarrage de la base.

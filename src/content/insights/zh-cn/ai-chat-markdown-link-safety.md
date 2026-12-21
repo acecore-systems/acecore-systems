@@ -2,7 +2,7 @@
 title: "安全渲染 AI 聊天回答中的 Markdown 链接：实现设计"
 description: "这是一份将 AI 聊天回答中包含的 Markdown 链接安全转换为 HTML 的实现笔记。通过分别考虑 URL 前后的空白、trim、允许列表、DOM 生成、回退和测试用例，可以构建便于移植到其他网站的渲染器。"
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "网站", "AI", "安全", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: 关键不在于本身是否允许空白，而在于 trim 后允许什么。只要用允许列表检查 trim 后的 href，就能在适应模型表述差异的同时确保安全。
     - question: 无法通过允许列表的 URL 应该删除吗？
       answer: 很多时候，与其删除，不如以文本显示，这样更便于调试，也能为用户保留回答上下文。不过，如果运营上希望完全隐藏可疑字符串，也可以选择移除整个链接。
+articleKind: implementation
 ---
 
 如果 AI 回答中的链接仍然只是字符串，首先将相同输入依次交给解析、URL 验证和 DOM 渲染，并找出失败的阶段。对于显示文本，使用诸如[MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent)这样的文本 API，并将是否转换为链接与 HTML 解释分开处理，这是将该做法应用到现有聊天界面的起点。
@@ -240,6 +241,34 @@ AI 聊天中使用的 Markdown 可以限制在有限范围内。
 如果还要支持表格、图片、HTML、脚注和深层级标题，渲染器的职责就会突然变得复杂得多。对于聊天 UI，只要能够清晰易读地提供引导就足够了。
 
 有需要时，也可以选择使用成熟的 Markdown 库。不过，即便如此，“是否允许 HTML”“如何限制 URL”“外部链接要附加什么属性”仍然需要单独决定。
+
+## 链接目标 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+遇到 skip 时显示纯文本。开头两个斜杠可能改变主机。如果普通相对链接也被拦截，请检查基准 URL。
 
 ## 总结
 

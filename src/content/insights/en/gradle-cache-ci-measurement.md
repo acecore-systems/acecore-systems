@@ -2,10 +2,23 @@
 title: "Reduce duplicate GitHub Actions runs and Gradle build times separately"
 description: "Review CI triggers duplicated across pushes and PRs, and compare Android Gradle caching on the same commit. We cover decision criteria and the limits of the measurements."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Operations"]
+processFigure:
+  title: "Cache costs"
+  steps:
+    - title: "Input"
+      description: "cold = 120"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Cache costs"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "saved 40"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 If your Android CI repeats the same work on every run, a comparison that includes cache restoration time can help you decide whether to adopt caching. Using a same-commit test of the DaysChat Android job, we explain how we checked speed and reproducibility.
@@ -51,3 +64,28 @@ This 1 pair of runs was measured using a PR-specific cache. In the final configu
 Limit which actors can save the cache, and configure it so that untrusted changes cannot update the shared cache. [GitHub Actions dependency caching](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching) has access restrictions and usage considerations. Do not use the cache to store secrets; monitor its size, save and restore times, and total job duration together.
 
 First, limit the trial to 1 job and record artifacts and timings for the initial run and rerun of the same commit. Even if you see a reduction, separately verify that builds succeed with different changes and when the cache is missing. Checked on: 2026-11-17.
+
+## Cache costs — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+With a 70-second build, restoring for over 50 seconds loses the benefit here. Include save time and use identical changes and runners.

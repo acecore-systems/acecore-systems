@@ -2,7 +2,7 @@
 title: "Connecting monitoring to OpenClaw investigations: detection, evidence and decisions"
 description: "How scheduled checks and bounded OpenClaw investigations fit together, with a clear distinction between verified operation and untested incident recovery."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Verification scope"
   text: "This is a generalized internal operations case. Scheduled runs, controlled investigations and partial evidence retention on timeout were checked. Real-incident diagnostic accuracy and automatic recovery were not demonstrated."
+processFigure:
+  title: "Missing samples"
+  steps:
+    - title: "Input"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Missing samples"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > November 2026 update: During the monitoring host move, the execution host was identified and a no-notification dry run and scheduled monitoring were confirmed at the destination. A separate response-path test used synthetic responses; successful acceptance of an actual Discord message was not confirmed.
@@ -84,3 +97,25 @@ Backup monitoring was changed to avoid immediately alerting on transient acquisi
 Queueing, sending attempts, API results, and actual receipt are separate stages. See [Talk notifications](/insights/nextcloud-talk-operations-notifications/) for connection-test receipt, [restic](/insights/restic-r2-backup-verification/) for target-data restoration, and [Minecraft latency investigation](/insights/minecraft-latency-investigation/) for save-wait diagnosis.
 
 The records also include notification tests, daily failure trends, periodic reviews, and isolated-data recovery tests. Record each target and result; these do not establish closure of an incident ticket, acceptance of an entire product, or automatic repair.
+
+## Missing samples — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+A missing observation retains the last failure. Show its timestamp and investigate stale readings before taking recovery action.

@@ -2,7 +2,7 @@
 title: "How to Add Sveltia CMS to Astro: Editing, Images and Authentication"
 description: "When adding Sveltia CMS to Astro, begin with frequently updated articles, then verify image storage, public URLs and conflict reloads."
 date: 2026-06-07T16:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "CMS", "Astro", "Cloudflare", "Security"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -68,6 +68,7 @@ faq:
       answer: A PAT can be used for local testing, but should not be shared for production editing. In Acecore's current setup, the signed-in AcecoreID / Cloudflare Access user and linked GitHub identity are checked, repository write permission is verified before saving, and a site-specific GitHub App handles file operations. The OAuth Worker steps below describe the earlier setup.
     - question: Should every locale be editable in the CMS?
       answer: For a small team, it is safer to edit only the Japanese source in the CMS and update translations through pull requests. Exposing every locale makes review and stale-translation detection harder.
+articleKind: implementation
 ---
 
 When adding Sveltia CMS to Astro, begin with frequently updated articles, then verify image storage, public URLs and conflict reloads. Separate the baseline in [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) from your site-specific authentication and save proxy. Historical OAuth instructions below differ from the current login method.
@@ -449,6 +450,34 @@ collections:
 ```
 
 From there, add author relations, tag relations, uploaded images, source JSON editing, synchronous direct-publish validation, and translation PR tasks in that order.
+
+## CMS scope — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const paths = [
+  "src/content/blog/news.md",
+  "src/content/blog/en/news.md",
+  "src/pages/home.astro",
+];
+for (const path of paths) {
+  console.log(
+    path,
+    /^src\/content\/blog\/[a-z0-9-]+\.md$/.test(path) ? "article" : "review",
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+src/content/blog/news.md article
+src/content/blog/en/news.md review
+src/pages/home.astro review
+```
+
+Inspect normalized Git paths. If translations or templates appear, narrow the CMS collection and enforce authorization separately.
 
 ## References
 

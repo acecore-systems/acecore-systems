@@ -4,7 +4,7 @@ description: "Eine Schritt-für-Schritt-Anleitung zur korrekten Implementierung 
 date: 2026-03-25T11:00
 author: gui
 tags: ["Technologie", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px wird empfohlen. Dieses Verhältnis ist optimal für X (Twitter) bei Verwendung von summary_large_image."
     - question: Beeinflusst die Sitemap-Priorität die SEO?
       answer: "Google ignoriert `priority` und `changefreq`; erfundene Werte bringen keinen SEO-Vorteil."
+articleKind: implementation
 ---
 
 Beginnen Sie Astro-SEO mit title, description, canonical und JSON-LD im generierten HTML eines repräsentativen Artikels und gleichen Sie diese mit sichtbaren Inhalten ab. Prüfen Sie Pflichtfelder anhand von [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) und nach Veröffentlichung die Search Console. Korrekte Syntax garantiert weder Rich Results noch Rankings.
@@ -197,6 +198,28 @@ Abschließend eine Zusammenfassung der wichtigsten Punkte zur Überprüfung für
 Diese Einstellungen vermitteln öffentliche Inhalte an Suchmaschinen. Rankings hängen nicht allein von Qualität und Aktualisierungshäufigkeit ab; fertige Konfiguration beweist keinen Traffic-Zuwachs. Nutzen Sie Suchanfragen, Impressionen und Klickraten nach Veröffentlichung, um Leserfragen besser zu beantworten.
 
 ---
+
+## Kanonische URL — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+mainEntityOfPage nach Auflösung relativer Pfade mit der kanonischen URL vergleichen. Den letzten Schrägstrich am Weiterleitungsziel prüfen.
 
 ## Zugehörige Serie
 

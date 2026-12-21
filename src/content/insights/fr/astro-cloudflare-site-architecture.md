@@ -2,7 +2,7 @@
 title: "Concevoir un site Astro + Cloudflare qui grandit fonctionnalité par fonctionnalité"
 description: "Comment nous avons combiné Astro et Cloudflare Pages avec un chat IA, Sveltia CMS, un blog multilingue, des CTA de services, un rendu Markdown sécurisé et des commentaires sans service externe."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Cloudflare", "Site web", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -97,6 +97,7 @@ linkCards:
     title: Commentaires de blog avec Cloudflare seulement
     description: Commentaires sans service externe, avec Pages Functions, D1 et Turnstile.
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 Avant d’ajouter CMS ou recherche à Astro et Cloudflare, distinguez éditeurs, données publiques et traitements par utilisateur. Partez d’articles statiques et de Functions pour les envois ou API externes, puis vérifiez les seules connexions nécessaires dans [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) pour maîtriser le périmètre.
@@ -222,6 +223,30 @@ Pour un site similaire, l'ordre pratique est :
 4. Ajouter le guidage par chat IA et les CTA de services.
 5. Verrouiller les liens Markdown, le prefill de formulaire, les Origin checks et les rate limits.
 6. Ajouter les commentaires dans Cloudflare seulement quand ils deviennent nécessaires.
+
+## Pages publiées — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+Si des brouillons restent visibles, vérifiez les retraits. Confirmez l’environnement et la fin de la pagination avant toute suppression.
 
 ## Conclusion
 

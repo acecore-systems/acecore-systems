@@ -2,7 +2,7 @@
 title: "Aligning login expiry across services: session renewal and reauthentication"
 description: "A generalized design for consistent login expiry across web services, separating explicit sign-in, server enforcement, cookies and identity-provider settings."
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Generalized internal case"
   text: "This draws on records of policy changes and production rollout across services. Exact durations and internal settings are omitted; long-term behavior for every user and comprehensive security are not demonstrated."
+processFigure:
+  title: "Session expiry"
+  steps:
+    - title: "Input"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Session expiry"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > November 2026 update: A normal login may reuse a valid identity-provider session and consent. Do not treat a newly issued token as a new authentication: verify its signature and other claims, then check the original `auth_time` and expiry. Browsing or token reissue must not extend the original expiry; design additional authentication for sensitive actions separately.
@@ -88,3 +101,29 @@ Check the same contract for sign-in, registration, adding or removing providers,
 Check additional authentication factors, identity-provider sign-in, the access gate, and protected application writes separately. A limited write canary does not replace all formal OIDC paths or rejection tests for suspended accounts. Registration, initial setup, change screens, and APIs share input rules; test rejection and acceptance at their boundaries. No particular character count is presented as a general standard.
 
 Separate sign-in and registration screens and callback guidance. Display and health checks do not establish actual external account creation and consent acceptance. When retiring a provider, inventory buttons, callbacks, configuration, guidance, and tests together, and check for remaining paths.
+
+## Session expiry — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+Activity at minute 55 cannot extend the absolute cutoff at 60. Check units and equality at the boundary before testing the server.

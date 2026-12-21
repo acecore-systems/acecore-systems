@@ -2,10 +2,23 @@
 title: "Discord 회의 음성 처리하기: 녹음·문자 변환·중지 시 확인"
 description: "음성 수신부터 문자 변환까지의 처리와 동의, 보관, 중지 시 완료 확인을 분리해 설계하는 방법을 소개합니다."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Discord", "음성", "운영"]
+processFigure:
+  title: "회의 결정"
+  steps:
+    - title: "입력"
+      description: "lines"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "회의 결정"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "review / ok"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 회의 음성으로 회의록을 만드는 시스템에서는 음성을 수신할 수 있는지뿐 아니라 참가자에게 제공할 설명, 음성 전송 대상, 중지 시 남아 있는 처리도 설계해야 합니다. 실제 대화나 음성을 공개하지 않고 검증한 처리 경계를 소개합니다.
@@ -42,3 +55,33 @@ tags: ["Discord", "음성", "운영"]
 ## 합성 음성으로 시험 시작하기
 
 가상의 짧은 음성을 사용해 무음, 연속 발화, 처리 가능 용량이 가득 찬 상태, 중지 직전 구간을 시험합니다. 수신·변환·전송·저장 중 어디까지 완료됐는지 각각 확인하고 실패 시 재시도 및 삭제 방법을 정합니다. 실제 회의에 도입하기 전에 참가자에게 설명하고 동의를 얻은 뒤 권한과 보관 기간을 확인합니다. 확인일: 2026년 11월 17일.
+
+## 회의 결정 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const lines = [
+  [1, "水曜"],
+  [8, "保留"],
+  [12, "金曜"],
+];
+const [id, day] = lines.at(-1);
+for (const [ref, value] of [
+  [1, "水曜"],
+  [1, "金曜"],
+  [12, "金曜"],
+]) {
+  console.log(ref, value, ref === id && value === day ? "ok" : "review");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+1 水曜 review
+1 金曜 review
+12 金曜 ok
+```
+
+요일이 맞아도 첫 제안을 근거로 들면 반려합니다. 실제 회의에서는 사람이 최종 결정을 표시하세요.

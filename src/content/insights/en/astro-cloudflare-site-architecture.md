@@ -2,7 +2,7 @@
 title: "Designing an Astro + Cloudflare Website That Can Grow Feature by Feature"
 description: "How we combined Astro and Cloudflare Pages with an AI contact chat, Sveltia CMS, multilingual blog publishing, service CTA handoff, safe Markdown rendering, and Cloudflare-only comments as one extensible website architecture."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Cloudflare", "Website", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -105,6 +105,7 @@ faq:
       answer: "No. The AI contact chat uses the OpenAI API. The point is to keep delivery, API boundaries, storage, and bot protection inside a clear Cloudflare-centered architecture, while being deliberate about outside services."
     - question: Is this necessary for a small site?
       answer: "Not all at once. But if a site may later add CMS editing, localization, contact automation, or comments, it helps to decide URLs, storage, preview behavior, and search indexing early."
+articleKind: implementation
 ---
 
 Before adding CMS or search to Astro and Cloudflare, distinguish editors, public data and per-user processing. Start with static article rendering and Functions for submissions or external APIs, then check only the connections you need in [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) to keep scope manageable.
@@ -279,6 +280,30 @@ For a similar site, the practical order is:
 4. Add AI chat guidance and service CTAs.
 5. Lock down Markdown links, form prefill, Origin checks, and rate limits.
 6. Add comments inside Cloudflare only when comments are actually needed.
+
+## Published pages — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**Observed output (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+If drafts remain searchable, check removals. Confirm the environment and complete pagination before deleting anything.
 
 ## Summary
 

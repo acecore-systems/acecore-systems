@@ -2,10 +2,23 @@
 title: "分别减少GitHub Actions重复运行和Gradle构建时间"
 description: "重新审视push和PR中重复的CI触发条件，并在同一提交上比较Android的Gradle缓存。整理决策条件和实测结果的局限。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "运维"]
+processFigure:
+  title: "缓存开销"
+  steps:
+    - title: "输入"
+      description: "cold = 120"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "缓存开销"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "saved 40"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 如果Android CI每次都重复相同的处理，那么将缓存恢复所需时间也纳入比较，可以为是否引入缓存提供决策依据。本文通过DaysChat Android作业在同一提交上的测试，介绍如何确认速度和可复现性。
@@ -51,3 +64,28 @@ tags: ["GitHub Actions", "Android", "运维"]
 限制能够保存缓存的执行主体，确保不受信任的变更无法更新共享缓存。[GitHub Actions依赖关系缓存](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching)有访问范围和使用注意事项。不要将缓存用作存储敏感信息的场所，应同时观测缓存大小、保存和恢复时间以及作业总耗时。
 
 首先将范围限定在1个作业，记录同一提交首次运行和重新运行的产物与耗时。即使观察到耗时缩短，也要另行确认在不同变更或缓存缺失时仍能正常构建。确认日期：2026年11月17日。
+
+## 缓存开销 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+构建耗时 70 秒时，恢复超过 50 秒就失去收益。计入保存时间，固定代码改动和运行环境。

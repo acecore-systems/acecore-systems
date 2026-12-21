@@ -2,9 +2,23 @@
 title: "读取并核对电商系统的联动状态：区分商品、发货和广告审核"
 description: "介绍如何分别确认商店DB、制造商和Merchant Center的状态，避免混淆提交受理与商品发布、发货和广告投放。"
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["电商", "API", "运维"]
+processFigure:
+  title: "订单核对"
+  steps:
+    - title: "输入"
+      description: "expected = 3"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "订单核对"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "3 matched"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 在电商业务中，商品注册、向制造商下单、配送和向外部发送商品信息分别进行。仅凭一个系统中的成功记录，无法确定其他系统的当前状态。本文梳理通过读取进行核对的思路。
@@ -37,3 +51,31 @@ tags: ["电商", "API", "运维"]
 ## 不要重复执行结果未知的写入操作
 
 如果创建或提交的响应丢失，认定操作失败并重新发送可能导致重复。应先通过读取目标对象和查看历史记录来核对状态，无法确定时则暂缓处理。核对发货时，也不要将包含个人信息的真实订单或追踪信息输出到公开日志，只允许必要的负责人员查看。请先使用虚构订单测试正常、延迟、未获取和不一致这4种情况。确认日期：2026年11月17日。
+
+## 订单核对 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const expected = 3;
+for (const quantity of [3, 0, null]) {
+  console.log(
+    quantity,
+    quantity == null
+      ? "unknown"
+      : quantity === expected
+        ? "matched"
+        : "reconcile",
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+3 matched
+0 reconcile
+null unknown
+```
+
+零表示数量不符，读取失败则数量未知。两种情况都先核对订单号和版本，避免直接重发。

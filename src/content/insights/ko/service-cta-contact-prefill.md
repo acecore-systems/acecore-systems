@@ -2,7 +2,7 @@
 title: "서비스 CTA의 문맥을 문의 폼으로 이어 주는 기술 설계"
 description: "서비스 페이지에서 읽던 문맥을 문의 폼으로 전달하는 구현 설계입니다. Astro 사이트의 미니 CTA, URL 파라미터 계약, 폼 분류 초기 선택, 제목 prefill, 다국어 URL, GA 측정, 생성 HTML 확인까지 다른 사이트에도 적용할 수 있게 정리합니다."
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "웹사이트", "서비스", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: 알 수 없는 service key는 서비스 일반 문의로 fallback합니다. 전송 값은 폼의 option에서 선택하므로 URL 값을 그대로 수신 값으로 사용하지 않습니다.
     - question: 다국어 사이트에서는 어떻게 처리하나요?
       answer: CTA 링크를 locale별로 생성하고 폼 표시 라벨도 번역합니다. 반면 수신 값은 안정적인 일본어 분류명으로 통일하면 수신 측 운영이 흔들리지 않습니다.
+articleKind: implementation
 ---
 
 > **2026년 9월 업데이트:** 아래 `ServiceSectionActions`와 `service=web` 예시는 2026년 6월 회사 사이트의 설계 기록입니다. 현재 [Acecore Systems 서비스 CTA](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro)는 `category`, `service`, `from`, `entry`를 전달하고 [문의 양식](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro)은 짧은 서비스 키를 검증해 분류와 제목을 초기화합니다. 계측과 연동을 위한 hidden 필드도 사용하므로 이전의 “hidden 필드 없음” 선택을 현행 계약으로 복사하지 마세요. URL 값은 허용된 양식 선택지에 매핑해야 합니다.
@@ -437,6 +438,37 @@ rg -n "相談対象サービス" dist\contact\index.html
 AI 채팅은 사용자가 아직 고민하는 단계에 강합니다. 서비스 페이지를 다 읽고 해당 서비스에 상담하기로 정한 사용자에게는 대화 없이 폼으로 보내는 편이 자연스럽습니다.
 
 동선을 늘릴 때 모두 같은 역할을 주지 마세요. 사용자 상태에 따라 대화, CTA, 폼을 구분합니다.
+
+## 문의 양식 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+값이 중복되거나 알 수 없으면 직접 선택할 수 있게 합니다. 링크 키와 양식 선택지를 비교하세요.
 
 ## 정리
 

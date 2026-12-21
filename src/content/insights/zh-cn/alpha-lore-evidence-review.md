@@ -2,10 +2,23 @@
 title: "检查AI是否与记录矛盾：区分未记载内容与不同事件的正史审查"
 description: "将生成的文章与记录对照时，如何区分未记载、矛盾和不同场景？本文介绍阿尔法君固定31个案例的评估及其局限。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "验证", "运营"]
+processFigure:
+  title: "人数记录"
+  steps:
+    - title: "输入"
+      description: "diary"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "人数记录"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "guests match"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 当AI根据现有故事或业务记录生成文章时，如果把记录中未写明的内容一律判定为矛盾，就可能连新的表述也一并否决。反过来，我们也不希望漏掉推翻同一事件明确记载内容的文章。本文以阿尔法君正史候选内容的审查为例，梳理判定依据和评估范围。
@@ -38,3 +51,38 @@ tags: ["AI", "验证", "运营"]
 固定预期结果和输入，比较旧版与新版，并加入失败案例来检查回归。此时，如果无法将记录中的引文与候选内容的主张关联起来，重要的是将其标记为依据不足，以便由人工确认。制作AI评估集时，也可以参考[OpenAI评估最佳实践](https://platform.openai.com/docs/guides/evaluation-best-practices)。
 
 首先，请准备少量实际可公开的记录和虚构对照案例，由人工写出“同一场景”“不同场景”“未记载”“明确矛盾”的预期判定。确认日期：2026年11月17日。
+
+## 人数记录 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const diary = new Map([
+  ["weather", "rain"],
+  ["guests", 0],
+]);
+for (const [key, value] of [
+  ["guests", 0],
+  ["weather", "sun"],
+  ["food", "rice"],
+]) {
+  console.log(
+    key,
+    !diary.has(key)
+      ? "unknown"
+      : diary.get(key) === value
+        ? "match"
+        : "conflict",
+  );
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+guests match
+weather conflict
+food unknown
+```
+
+零也是有效记录。只有日期、地点和事件相同，比较人数才有意义。

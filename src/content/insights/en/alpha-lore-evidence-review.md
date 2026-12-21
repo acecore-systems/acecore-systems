@@ -2,10 +2,23 @@
 title: "Checking Whether AI Contradicts the Record: A Canon Review That Separates Omissions from Different Events"
 description: "How can omissions, contradictions, and different scenes be distinguished when checking generated text against a record? We examine the evaluation and limitations of Alpha-kun's fixed 31-case set."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Verification", "Operations"]
+processFigure:
+  title: "Event counts"
+  steps:
+    - title: "Input"
+      description: "diary"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Event counts"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "guests match"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 When AI generates text based on an existing story or business record, treating everything not mentioned in the record as a contradiction risks rejecting new expressions as well. Conversely, we do not want to overlook text that overturns what is explicitly stated about the same event. Using the review of proposed additions to Alpha-kun's canon as an example, we examine the basis for decisions and the scope of the evaluation.
@@ -38,3 +51,38 @@ In an internal review change log, we evaluated a total of 31 cases—the existin
 Keep the expected results and inputs fixed when comparing the old and new versions, and add failed examples to check for regressions. When a quotation in the record cannot be linked to a claim in the candidate, it is important to flag the insufficient evidence for human review. [OpenAI's evaluation best practices](https://platform.openai.com/docs/guides/evaluation-best-practices) can also help when creating AI evaluation sets.
 
 Start with a small number of real records that can be published and fictional controls, and have people write down the expected judgments: “same scene,” “different scene,” “not recorded,” and “explicit contradiction.” Reviewed: 2026-11-17.
+
+## Event counts — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const diary = new Map([
+  ["weather", "rain"],
+  ["guests", 0],
+]);
+for (const [key, value] of [
+  ["guests", 0],
+  ["weather", "sun"],
+  ["food", "rice"],
+]) {
+  console.log(
+    key,
+    !diary.has(key)
+      ? "unknown"
+      : diary.get(key) === value
+        ? "match"
+        : "conflict",
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+guests match
+weather conflict
+food unknown
+```
+
+Zero is a reported count. Compare only the same event, date and place before deciding whether records disagree.

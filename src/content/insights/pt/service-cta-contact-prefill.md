@@ -2,7 +2,7 @@
 title: "Projeto técnico para levar o contexto de um CTA de serviço ao formulário de contato"
 description: "Projeto de implementação para levar ao formulário o contexto lido em uma página de serviço. Abrange mini CTAs em Astro, contrato de parâmetros de URL, seleção inicial da categoria, prefill do assunto, URLs multilíngues, medição com GA e verificação do HTML gerado."
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "Site", "Serviços", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: Um service key desconhecido faz fallback para consultas gerais. O valor enviado é escolhido entre os option do formulário, portanto o valor da URL não é usado diretamente.
     - question: Como tratar isso em um site multilíngue?
       answer: Gere o destino do CTA para cada locale e traduza os rótulos exibidos no formulário. Manter os valores enviados em classificações japonesas estáveis ajuda a evitar variação na operação receptora.
+articleKind: implementation
 ---
 
 > **Atualização de setembro de 2026:** Os exemplos `ServiceSectionActions` e `service=web` registram o projeto do site corporativo em junho de 2026. Hoje, os [CTAs de serviço da Acecore Systems](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro) passam `category`, `service`, `from` e `entry`; o [formulário](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro) valida chaves curtas e pré-seleciona categoria e assunto. Ele também usa campos ocultos para medição e integração; não copie a antiga escolha de dispensá-los como contrato atual. Valores de URL ainda precisam ser mapeados para opções permitidas.
@@ -437,6 +438,37 @@ Esta jornada combina com o [projeto técnico do chat de atendimento com IA](/blo
 O chat é forte quando o usuário ainda está indeciso. Para quem já terminou a página e decidiu consultar aquele serviço, ir diretamente ao formulário é mais natural.
 
 Ao adicionar jornadas, não dê a todas o mesmo papel. Use conversa, CTA e formulário conforme o estado do usuário.
+
+## Contato — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+Em caso de valor repetido ou desconhecido, permita a escolha manual. Compare a chave do link com as opções.
 
 ## Resumo
 

@@ -51,7 +51,7 @@ faq:
       answer: Die wichtigste Voraussetzung sind täglich über Cloud-Buchhaltungssoftware wie MoneyForward angesammelte Buchungsdaten. Copilot übernimmt die Organisation und Überprüfung der angesammelten Daten und kann daher ohne Daten nicht funktionieren.
     - question: Wie wurden Buchungsinkonsistenzen erkannt?
       answer: Copilot erhielt das Richtliniendokument (Kontokategorieregeln) und das Buchungsjournal zum Abgleich und erkannte mechanisch Einträge, die nicht den Regeln entsprachen. Von 837 Einträgen wurden 8 Unstimmigkeiten gefunden und korrigiert.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
 > **Ergänzt am 26. September 2026:** Dieser Beitrag dokumentiert eine persönliche Steuererklärung vom März 2026. KI-Klassifizierung und Eingabe gewährleisten keine steuerliche Richtigkeit. Die erklärende Person muss Belege, Erklärung und Übermittlungsergebnis prüfen und die Regeln des betreffenden Jahres bei der [japanischen Steuerbehörde](https://www.nta.go.jp/taxes/shiraberu/shinkoku/kakutei.htm) nachlesen.
@@ -87,7 +87,7 @@ Dank dieser Synchronisierung lagen zum Zeitpunkt des Abschlusses bereits **837 B
 
 - **[VS Code](https://code.visualstudio.com/)** — Editor, Browser, Terminal und Chat-Oberfläche. Alles passierte hier
 - **[GitHub Copilot](https://github.com/features/copilot) Agent Mode ([Claude Opus 4.6](https://www.anthropic.com/claude))** — Das Hauptmodell für dieses Projekt. Es kombinierte autonom Dateibearbeitung (Lesen und Schreiben von Markdown), Terminalbefehlsausführung und Weboperationen über Simple Browser
-- **[Simple Browser](https://code.visualstudio.com/docs/editor/simple-browser) (VS Codes eingebauter Browser)** — Copilot liest das DOM über [MCP (Model Context Protocol)](https://modelcontextprotocol.io/)-Tools, klickt Buttons und Links mit `click_element`, füllt Formulare mit `type_in_page` und erhält den vollständigen Seitentext mit `read_page`. Er dient als Copilots „Augen und Hände"
+- **Browseraktionen** — Hier dienten [MCP](https://modelcontextprotocol.io/)-Werkzeuge zum Lesen, Anklicken und Ausfüllen. Verbindung und Rechte bestimmen die verfügbaren Aktionen.
 
 ### Webdienste
 

@@ -2,7 +2,7 @@
 title: "避免 AI 回复做出无法兑现的承诺"
 description: "防止AI擅自承诺担当者行为的回复设计，说明上下文、实测人数、新鲜度与获取失败、人格一致的公告、相似文抑制及发送前检查。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "一般化案例，不公开具体会话"
   text: "本文讨论策略与分类调整、发送前检查、测试、发布及有限的运营观察。不会包含他人的帖子或账号，也不保证能够防止所有形式的错误承诺。"
+processFigure:
+  title: "操作回执"
+  steps:
+    - title: "输入"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "操作回执"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026年11月更新：原发帖人的明确请求与对拟发文案的批准是两个步骤。发送前检查状态和重复；结果不明时先核对，不自动重发。批准与实际发布成功也不同。
@@ -85,3 +98,28 @@ callout:
 该案例修改了分类和发送前检查，运行了回归测试，检查了生成的草稿，并在发布后进行了有限的运营观察。这不代表已证明所有会话、改写表达或模型变更都安全。对外发送除内容检查外，还需要运营层面的权限与批准。上文的检索停止条件只经过代码和 PR 审查；其生产运行情况仍未验证。
 
 关于搜索输入边界，请参阅[使用 Vectorize 安全同步公开 HTML](/zh-cn/insights/cloudflare-vectorize-safe-implementation/)；关于内容呈现，请参阅[安全呈现 AI 聊天回复中的 Markdown 链接](/zh-cn/insights/ai-chat-markdown-link-safety/)。
+
+## 操作回执 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+从执行服务取得回执。即使有回执，越权操作也必须暂停。review 仍需人工复核才能发送。

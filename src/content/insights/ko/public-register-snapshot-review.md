@@ -2,10 +2,23 @@
 title: "공개 대장을 CRM 후보로 활용하기: 출처와 차이를 남겨 사람이 확인하기"
 description: "공개 데이터의 원본과 관측 시점을 분리하고, 후보의 중복·소실·변경을 기존 회사 정보에 자동 반영하지 않는 설계를 소개합니다."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["데이터", "CRM", "운영"]
+processFigure:
+  title: "명부 가져오기"
+  steps:
+    - title: "입력"
+      description: "seen"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "명부 가져오기"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: '["A",1] new'
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 공개 대장에서 CRM 후보를 만들 때 이름이 같은 시설이 반드시 같은 사업자의 시설인 것은 아닙니다. 원본 데이터의 갱신이나 행의 소실을 기존 회사 정보의 갱신이나 폐업과 직접 연결하지 않고, 사람이 출처와 차이를 확인할 수 있도록 합니다.
@@ -40,3 +53,32 @@ tags: ["데이터", "CRM", "운영"]
 ## 처음 시도하는 절차
 
 작은 가상 CSV를 2개 버전으로 준비하고, 동일한 행, 변경된 행, 소실된 행, 이름이 같은 2개 행을 넣습니다. 원본과 관측 시각을 저장하고 후보만 표시하여 기존 데이터가 변경되지 않는지 확인합니다. 취득에 실패하거나 이용 조건이 변경되면 중지하고, 사람이 원본 데이터를 확인한 후 재개합니다. 보존 기간과 삭제 방법도 운영 전에 정하세요. 확인일: 2026년 11월 17일.
+
+## 명부 가져오기 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+출처와 고정 ID를 조합합니다. 정렬하면 행 번호가 바뀝니다. 합치기 전에 같은 회사인지 확인하세요.

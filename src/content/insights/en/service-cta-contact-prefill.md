@@ -2,7 +2,7 @@
 title: "Technical design for carrying service CTA context into a contact form"
 description: "An implementation design for carrying the context a visitor was reading on a service page into the contact form. It covers mini CTAs in an Astro site, the URL parameter contract, initial form-category selection, subject prefill, multilingual URLs, GA measurement, and generated-HTML checks in a reusable form."
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Website", "Services", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: An unknown service key falls back to general service inquiries. Because the submitted value is selected from the options in the form, the URL value itself is never used directly as a submitted value.
     - question: How should this work on a multilingual site?
       answer: Generate CTA destinations for each locale and translate the labels displayed in the form. Meanwhile, keeping submitted values aligned to stable Japanese classification names helps the receiving operation remain consistent.
+articleKind: implementation
 ---
 
 > **September 2026 update:** The `ServiceSectionActions` and `service=web` examples below document the corporate site’s June 2026 design. Today, [Acecore Systems service CTAs](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro) pass `category`, `service`, `from`, and `entry`; the [contact form](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro) validates short service keys and preselects a category and subject. It also uses hidden fields for measurement and integration, so do not copy the earlier “no hidden fields” choice as the current contract. Mapping untrusted URL values to allowed form options remains important.
@@ -437,6 +438,37 @@ This journey works well with the [technical design for the inquiry AI chat](/blo
 The AI chat is strong when visitors are still uncertain. By contrast, once someone has finished reading a service page and decided to ask about that service, sending them directly to the form without another conversation is more natural.
 
 When adding journeys, do not give all of them the same role. Use conversation, CTAs, and forms according to the visitor's state.
+
+## Contact presets — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+Web制作
+未選択
+未選択
+```
+
+Leave the choice open for duplicate or unknown values. Compare the link key with the form options if the preset fails.
 
 ## Summary
 

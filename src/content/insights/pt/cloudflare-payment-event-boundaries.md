@@ -2,7 +2,7 @@
 title: "Como tratar webhooks de pagamento e reembolso com segurança: reconciliação de estado nos Workers"
 description: "Um exemplo de implementação que separa verificação de assinatura, eventos duplicados ou atrasados, estado do reembolso e respostas de APIs externas. Também mostra a revalidação de permissões antes de ações administrativas."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["Cloudflare Workers", "Stripe", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Separar a evidência da implementação das operações reais"
   text: "Neste caso anonimizado, foram verificadas a implementação, os testes, a publicação em produção e a reconciliação somente de leitura com APIs externas. Nenhum reembolso, cancelamento ou ajuste de pontos de cliente foi executado como teste, e não se afirma a verificação completa de todos os fluxos de pagamento."
+processFigure:
+  title: "Eventos"
+  steps:
+    - title: "Entrada"
+      description: "evt1 × 2"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Eventos"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "evt1 pending"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Para webhooks de pagamento no Workers, teste entrega duplicada e eventos fora de ordem em ambiente de teste, evitando atualizar o estado duas vezes. Confira redirecionamentos de APIs externas com [Cloudflare Workers: Request](https://developers.cloudflare.com/workers/runtime-apis/request/) e o runtime; registre recebimento, confirmação externa e processamento posterior separadamente.
@@ -65,3 +78,25 @@ Testar um fetch externo apenas no Node pode deixar passar diferenças do runtime
 As alterações no banco de dados, o processamento dependente e a interface de gestão foram publicados em sequência. Foram verificados testes, CI, telas de produção somente para leitura e a consistência com consultas às APIs dos provedores. Nenhuma operação financeira de cliente foi executada para teste. A exportação CSV também trata como texto células que poderiam ser interpretadas como fórmulas e não substitui tarifas desconhecidas por zero.
 
 Para entender o limite de login administrativo, consulte [Projeto de sessões entre vários serviços](/insights/multi-service-session-lifecycle/).
+
+## Eventos — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const ledger = new Map();
+for (const id of ["evt1", "evt1", "evt2"]) {
+  if (!ledger.has(id)) ledger.set(id, "pending");
+}
+ledger.set("evt2", "done");
+for (const [id, state] of ledger) console.log(id, state);
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+evt1 pending
+evt2 done
+```
+
+Duas entregas de evt1 deixam uma tarefa pendente. Após verificar a assinatura, grave separadamente o identificador único e a conclusão.

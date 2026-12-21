@@ -2,10 +2,23 @@
 title: "Doppelte GitHub-Actions-Ausführungen und Gradle-Build-Zeiten unabhängig voneinander reduzieren"
 description: "Startbedingungen für doppelte CI-Ausführungen bei Push und PR überprüfen und den Android-Gradle-Cache mit demselben Commit vergleichen. Entscheidungskriterien und Grenzen der Messung im Überblick."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Betrieb"]
+processFigure:
+  title: "Cachekosten"
+  steps:
+    - title: "Eingabe"
+      description: "cold = 120"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Cachekosten"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "saved 40"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Wenn die Android-CI bei jeder Ausführung dieselben Schritte wiederholt, kann ein Vergleich einschließlich der Zeit für die Cache-Wiederherstellung als Entscheidungsgrundlage für die Einführung eines Caches dienen. Anhand eines Tests mit demselben Commit im Android-Job von DaysChat zeigen wir, wie Geschwindigkeit und Reproduzierbarkeit überprüft wurden.
@@ -51,3 +64,28 @@ Der [Gradle-Build-Cache](https://docs.gradle.org/current/userguide/build_cache.h
 Beschränken Sie, welche Ausführungen speichern dürfen, und konfigurieren Sie den gemeinsamen Cache so, dass nicht vertrauenswürdige Änderungen ihn nicht aktualisieren können. Für den [Abhängigkeits-Cache von GitHub Actions](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching) gelten Einschränkungen beim Zugriff und Hinweise zur Nutzung. Verwenden Sie den Cache nicht zur Speicherung von Geheimnissen und beobachten Sie Größe, Speicher- und Wiederherstellungszeit sowie die Gesamtdauer des Jobs gemeinsam.
 
 Beschränken Sie den Umfang zunächst auf 1 Job und erfassen Sie Artefakte und Zeiten bei der ersten und der erneuten Ausführung desselben Commits. Auch wenn eine Zeitersparnis sichtbar ist, prüfen Sie separat, ob der Build bei anderen Änderungen und bei fehlendem Cache ordnungsgemäß funktioniert. Überprüft am: 2026-11-17.
+
+## Cachekosten — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+Bei 70 Sekunden Bauzeit entfällt der Vorteil bei über 50 Sekunden Wiederherstellung. Speicherzeit einrechnen und gleiche Runner und Änderungen verwenden.

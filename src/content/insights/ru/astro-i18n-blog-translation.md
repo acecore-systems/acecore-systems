@@ -2,7 +2,7 @@
 title: "Как добавить поддержку 9 языков в блог на Astro: перевод, URL и hreflang"
 description: "На примере блога на Astro на 9 языках показываем, как разместить файлы переводов, задать URL для каждого языка, включить в карту сайта только переведённые статьи и связать версии через hreflang."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Технологии", "Astro", "i18n", "Веб-сайт"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -64,6 +64,7 @@ faq:
       answer: "URL статьи не создаётся для локалей, в которых отсутствует файл перевода. Японская версия остаётся доступной по исходному URL, а при переключении языка пользователь переходит к списку статей блога для выбранной локали."
     - question: Нужно ли переводить каждую новую статью?
       answer: "Для публикации японской версии перевод не обязателен. Чтобы добавить перевод, поместите одноимённый файл Markdown в каталог соответствующего языка — тогда URL статьи, sitemap и hreflang для этого языка будут созданы."
+articleKind: implementation
 ---
 
 > Обновление от 17/11/2026. В [PR перевода #189](https://github.com/acecore-systems/acecore-systems/pull/189) вошли версии на 8 языках. Для 7 языков мы использовали результаты Batch, а в немецком переводе исправили 5 дат. Новые переводы тогда использовали Responses Batch с `gpt-6.1-terra` и рассуждением `medium`. См. [конвейер перевода](/insights/copilot-translation-pipeline/).
@@ -453,6 +454,31 @@ export const getStaticPaths = () =>
 ```
 
 В `<link rel="alternate" type="application/rss+xml">` компонента `BaseLayout.astro` также автоматически устанавливается URL RSS для соответствующей локали.
+
+## Языковые ссылки — Локальная проверка
+
+В пустой папке сохраните код как `check.mjs` и выполните `node check.mjs`. Достаточно встроенных средств Node.js 24.24.0.
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**Результат запуска (2026-12-21)**
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+Обе опубликованные версии ссылаются на себя и друг на друга. Проверьте общий идентификатор и head. Исключите неопубликованную fr.
 
 ## Итоги
 

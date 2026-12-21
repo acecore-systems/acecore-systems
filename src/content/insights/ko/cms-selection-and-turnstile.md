@@ -2,7 +2,7 @@
 title: "Astro에 Sveltia CMS 도입하기: 편집·이미지·인증 설계"
 description: "Astro에 Sveltia CMS를 도입할 때는 자주 갱신하는 글부터 collection으로 만들고 이미지 저장 위치, 공개 URL, 충돌 시 재로드를 확인하세요."
 date: 2026-06-07T16:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "CMS", "Astro", "Cloudflare", "보안"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -68,6 +68,7 @@ faq:
       answer: 로컬 테스트에는 사용할 수 있지만 운영 편집용 PAT를 여러 사람과 공유해서는 안 됩니다. 현재 Acecore는 AcecoreID / Cloudflare Access 로그인 사용자와 연결된 GitHub ID를 확인하고, 저장 직전에 저장소 쓰기 권한을 검사합니다. 파일 작업은 사이트 전용 GitHub App이 담당합니다. 아래 OAuth Worker 절차는 이전 구성의 기록입니다.
     - question: 다국어 사이트는 모든 언어를 CMS에서 편집해야 하나요?
       answer: 작은 팀에서는 일본어 source만 CMS에서 편집하고 번역은 PR로 반영하는 편이 안전합니다. 모든 언어를 노출하면 리뷰와 오래된 번역 감지가 어려워집니다.
+articleKind: implementation
 ---
 
 Astro에 Sveltia CMS를 도입할 때는 자주 갱신하는 글부터 collection으로 만들고 이미지 저장 위치, 공개 URL, 충돌 시 재로드를 확인하세요. [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start)의 기본 구성과 사이트 고유 인증·저장 proxy를 따로 설계하세요. 아래 이전 OAuth 절차는 현재 로그인 방식과 다릅니다.
@@ -325,6 +326,34 @@ public/admin/runtime-config.js
 ```
 
 그 다음 작성자 relation, 태그 relation, 이미지, source JSON, 동기 direct publish 검증, 번역 PR task 순서로 넓히면 됩니다.
+
+## 편집 범위 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const paths = [
+  "src/content/blog/news.md",
+  "src/content/blog/en/news.md",
+  "src/pages/home.astro",
+];
+for (const path of paths) {
+  console.log(
+    path,
+    /^src\/content\/blog\/[a-z0-9-]+\.md$/.test(path) ? "article" : "review",
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+src/content/blog/news.md article
+src/content/blog/en/news.md review
+src/pages/home.astro review
+```
+
+정규화된 Git 경로를 확인합니다. 번역이나 템플릿이 포함되면 CMS 컬렉션을 좁히고 권한은 별도로 검사하세요.
 
 ## 참고 링크
 

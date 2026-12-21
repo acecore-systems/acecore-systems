@@ -2,7 +2,7 @@
 title: "Como adicionar Sveltia CMS ao Astro: edição, imagens e autenticação"
 description: "Ao adicionar Sveltia CMS ao Astro, comece pelos artigos frequentes e confira armazenamento de imagens, URLs públicas e recarga após conflitos."
 date: 2026-06-07T16:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "CMS", "Astro", "Cloudflare", "Segurança"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -68,6 +68,7 @@ faq:
       answer: Um PAT pode servir para testes locais, mas não deve ser compartilhado na edição em produção. Hoje a Acecore verifica o usuário autenticado por AcecoreID / Cloudflare Access e a identidade GitHub vinculada, além da permissão de escrita no repositório antes de salvar. Uma GitHub App específica do site executa as operações de arquivos. As etapas do OAuth Worker abaixo registram a configuração anterior.
     - question: Devo editar todos os idiomas no CMS?
       answer: Em uma equipe pequena, é mais seguro editar apenas a fonte japonesa e atualizar traduções por PR. Expor todos os idiomas dificulta revisão e detecção de traduções desatualizadas.
+articleKind: implementation
 ---
 
 Ao adicionar Sveltia CMS ao Astro, comece pelos artigos frequentes e confira armazenamento de imagens, URLs públicas e recarga após conflitos. Separe a base de [Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start) da autenticação e proxy de gravação próprios. As instruções OAuth históricas diferem do login atual.
@@ -325,6 +326,34 @@ public/admin/runtime-config.js
 ```
 
 Depois adicione relations de autores e tags, imagens, JSON fonte, validação síncrona de direct publish e tarefas de tradução.
+
+## Escopo do CMS — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const paths = [
+  "src/content/blog/news.md",
+  "src/content/blog/en/news.md",
+  "src/pages/home.astro",
+];
+for (const path of paths) {
+  console.log(
+    path,
+    /^src\/content\/blog\/[a-z0-9-]+\.md$/.test(path) ? "article" : "review",
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+src/content/blog/news.md article
+src/content/blog/en/news.md review
+src/pages/home.astro review
+```
+
+Confira caminhos Git normalizados. Se aparecerem traduções ou modelos, restrinja a coleção e verifique as permissões separadamente.
 
 ## Referências
 

@@ -8,7 +8,20 @@ date: 2026-03-15T00:00
 author: gui
 tags: ["Технологии", "Cloudflare", "Безопасность"]
 image: "/images/insights/covers/cloudflare-pages-security-cover-v2.webp"
-lastUpdated: "2026-10-20T09:59:18Z"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+processFigure:
+  title: "Заголовки"
+  steps:
+    - title: "Вход"
+      description: "Headers"
+      icon: i-lucide-inbox
+    - title: "Проверка"
+      description: "Заголовки"
+      icon: i-lucide-settings
+    - title: "Результат"
+      description: "default-src 'self'"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Если в Cloudflare Pages не применяются настройки CSP или кеширования, сначала выясните, является ли ответ статическим ресурсом или ответом Pages Functions. В этой статье рассматриваются области применения `_headers` и `Response` функции, где проверить текущую конфигурацию и что проверить после публикации. Проверяйте заголовки не только успешных ответов, но и ответов с ошибками: это помогает обнаружить пропущенные настройки после добавления API.
@@ -51,3 +64,26 @@ lastUpdated: "2026-10-20T09:59:18Z"
 Официальный сайт публикует ветку `main` через Cloudflare Pages, подключённый к GitHub. [Текущая версия Node](https://github.com/acecore-systems/acecore-net/blob/main/.node-version) указана в `.node-version`, а команды сборки — в `package.json`; CI проверяет проект с помощью `npm run build`. Таблица из марта 2026 года «Node.js 22 / npx astro build» не описывает текущую процедуру публикации.
 
 При проверке публикации отдельно проверяйте предпросмотр PR, сборку `main`, производственное развёртывание Pages, а также заголовки и содержимое по публичному URL. В [официальной документации Cloudflare Pages о заголовках](https://developers.cloudflare.com/pages/configuration/headers/) описана настройка `_headers`.
+
+## Заголовки — Локальная проверка
+
+В пустой папке сохраните код как `check.mjs` и выполните `node check.mjs`. Достаточно встроенных средств Node.js 24.24.0.
+
+```js
+for (const raw of [
+  { "Content-Security-Policy": "default-src 'self'" },
+  { "Content-Security-Policy-Report-Only": "default-src 'self'" },
+]) {
+  const headers = new Headers(raw);
+  console.log(headers.get("content-security-policy") ?? "missing");
+}
+```
+
+**Результат запуска (2026-12-21)**
+
+```text
+default-src 'self'
+missing
+```
+
+Режим только для отчётов даёт missing. Проверьте маршрут ответа. Действие политики проверяйте отдельно.

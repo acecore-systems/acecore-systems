@@ -2,7 +2,7 @@
 title: "Building an Access-Protected Operations Dashboard with Cloudflare Pages and D1"
 description: "An anonymized design for protecting the entry point with Cloudflare Access and reading operational aggregates from D1 through Pages Functions. It separates verified production delivery, authenticated UI, and database-index use from items not tested."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Cloudflare Pages", "Cloudflare D1", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Separate implementation, production UI, and index verification"
   text: "This anonymized case implements an Access-protected Pages interface and read-only D1 aggregates. GitHub-connected production delivery, the authenticated UI, and index use by a production query were verified. Large-scale load and multi-organization performance were not tested."
+processFigure:
+  title: "Record ownership"
+  steps:
+    - title: "Input"
+      description: "rows"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Record ownership"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "a 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 When operational information is scattered across logs and databases, it can be hard for staff to check the current state safely. This anonymized dashboard example explains how to verify access, aggregation, and delivery. It omits domain names, accounts, post content, and live operational figures.
@@ -56,3 +69,30 @@ Operations screens repeatedly filter recent time ranges, so their appearance alo
 Deploy Pages to production through GitHub integration, then verify deployment success for the intended commit and that the custom domain is active. Afterward, check that the page is protected before authentication and that the dashboard data renders after sign-in. CI or a successful deployment alone does not prove that an authenticated operator can see the production UI.
 
 This anonymized case verified the access boundary, production screen, and use of an index by the D1 aggregation query in one operations environment. It did not test permissions across multiple organizations, load at higher user volumes, or penetration scenarios across all authentication settings. For the broader Pages site architecture, see [Cloudflare Pages site architecture](/insights/astro-cloudflare-site-architecture/).
+
+## Record ownership — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const rows = [
+  { owner: "a", open: true },
+  { owner: "b", open: true },
+  { owner: "a", open: false },
+];
+function count(owner) {
+  if (!owner) return "denied";
+  return rows.filter((r) => r.owner === owner && r.open).length;
+}
+for (const id of ["a", "c", null]) console.log(id, count(id));
+```
+
+**Observed output (2026-12-21)**
+
+```text
+a 1
+c 0
+null denied
+```
+
+Distinguish unauthenticated access from zero results. Resolve identity on the server. If a sees two rows, check owner and status.

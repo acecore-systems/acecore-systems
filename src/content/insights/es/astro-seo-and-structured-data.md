@@ -4,7 +4,7 @@ description: "Resumen de los pasos para implementar correctamente datos estructu
 date: 2026-03-25T11:00
 author: gui
 tags: ["Tecnología", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px es lo recomendado. Al mostrar con summary_large_image en X (Twitter), esta proporción es óptima."
     - question: ¿El priority del sitemap afecta al SEO?
       answer: "Google ignora `priority` y `changefreq`; inventar valores no aporta ventajas de SEO."
+articleKind: implementation
 ---
 
 Empieza el SEO de Astro revisando title, description, canonical y JSON-LD del HTML generado de un artículo representativo frente al contenido visible. Valida campos obligatorios con [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) y revisa Search Console tras publicar. La sintaxis correcta no garantiza resultados enriquecidos ni posiciones.
@@ -197,6 +198,28 @@ Finalmente, resumimos los puntos a verificar en la mejora SEO de un sitio Astro.
 Estos ajustes permiten transmitir contenido público a los buscadores. Las posiciones no dependen solo de calidad y frecuencia de actualización, y configurar no demuestra más tráfico. Usa consultas, impresiones y tasas de clic posteriores para mejorar respuestas a las necesidades del lector.
 
 ---
+
+## URL canónica — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+Compara mainEntityOfPage con la URL canónica tras resolver rutas relativas. Comprueba la barra final después de la redirección.
 
 ## Serie a la que pertenece este artículo
 

@@ -2,7 +2,7 @@
 title: "Implementierungsdesign für die sichere Darstellung von Markdown-Links in KI-Chat-Antworten"
 description: "Ein Implementierungsvermerk dazu, wie Markdown-Links in KI-Chat-Antworten sicher in HTML umgewandelt werden. Indem man Leerzeichen vor und nach URLs zulässt, aber trim, Allowlist, DOM-Erstellung, Fallback und Testfälle getrennt betrachtet, entsteht ein Renderer, der sich leicht auf andere Websites übertragen lässt."
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technik", "Websites", "KI", "Sicherheit", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: Entscheidend ist nicht das Zulassen von Leerzeichen an sich, sondern was nach dem trim erlaubt wird. Wird das getrimmte href anhand einer Allowlist geprüft, bleibt die Sicherheit gewahrt und zugleich werden unterschiedliche Schreibweisen des Modells besser abgefangen.
     - question: Sollten nicht zulässige URLs gelöscht werden?
       answer: In vielen Fällen ist eine Textdarstellung einfacher zu debuggen als das Löschen und bewahrt auch für Nutzer den Antwortkontext. Wenn im Betrieb verdächtige Zeichenfolgen vollständig verborgen werden sollen, kann man jedoch entscheiden, den gesamten Link zu entfernen.
+articleKind: implementation
 ---
 
 Wenn ein Link in einer KI-Antwort als Zeichenfolge stehen bleibt, schicken Sie dieselbe Eingabe zunächst nacheinander durch Parsing, URL-Prüfung und DOM-Darstellung und ermitteln Sie, in welchem Schritt es scheitert. Verwenden Sie für den Anzeigetext eine Text-API wie [MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent) und vermischen Sie nicht die Entscheidung, ob etwas verlinkt werden darf, mit der Interpretation von HTML – das ist der Ausgangspunkt für die Übertragung auf einen bestehenden Chat.
@@ -240,6 +241,34 @@ Das in einem KI-Chat verwendete Markdown lässt sich einschränken.
 Wenn auch Tabellen, Bilder, HTML, Fußnoten und tiefe Überschriftenhierarchien unterstützt werden, wächst der Verantwortungsbereich des Renderers rapide. Für ein Chat-UI reicht es, Informationen gut lesbar vermitteln zu können.
 
 Bei Bedarf kann man sich auch für eine bewährte Markdown-Bibliothek entscheiden. Doch auch dann muss separat festgelegt werden, ob HTML erlaubt ist, wie URLs beschränkt werden und welche Attribute externe Links erhalten.
+
+## Linkziele — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+Bei skip nur Text anzeigen. Zwei Schrägstriche am Anfang können den Host wechseln. Scheitern relative Links, die Basis-URL prüfen.
 
 ## Fazit
 

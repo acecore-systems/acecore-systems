@@ -2,7 +2,7 @@
 title: "Diseño de implementación para renderizar de forma segura los enlaces Markdown de las respuestas de chat con IA"
 description: "Nota de implementación para convertir de forma segura a HTML los enlaces Markdown incluidos en las respuestas de un chat con IA. Al permitir espacios en blanco alrededor de la URL y tratar por separado el recorte mediante trim, la lista de permitidos, la creación del DOM, la alternativa de respaldo y los casos de prueba, se obtiene un renderizador fácil de reutilizar en otros sitios."
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Sitios web", "IA", "Seguridad", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: Lo importante no es permitir espacios en sí, sino qué se permite después de aplicar trim. Si se valida el href ya recortado con una lista de permitidos, se puede mantener la seguridad y, a la vez, tolerar mejor las variaciones de formato del modelo.
     - question: ¿Hay que eliminar las URL que no se pueden permitir?
       answer: En muchos casos es más fácil depurar si se muestran como texto en vez de eliminarlas, y también se conserva el contexto de la respuesta para el usuario. Sin embargo, si el funcionamiento requiere ocultar por completo las cadenas sospechosas, también se puede optar por descartar todo el enlace.
+articleKind: implementation
 ---
 
 Si los enlaces de una respuesta de IA siguen apareciendo como texto sin formato, primero pasa la misma entrada, en orden, por el análisis, la validación de URL y el renderizado en el DOM para identificar en qué etapa falla. Usa una API para texto como [MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent) para la cadena visible y no mezcles la decisión de convertirla en enlace con la interpretación de HTML; ese es el punto de partida para aplicarlo a un chat existente.
@@ -240,6 +241,34 @@ El Markdown que se usa en un chat con IA se puede limitar.
 Si además se admiten tablas, imágenes, HTML, notas al pie y jerarquías profundas de encabezados, la responsabilidad del renderizador crece de golpe. En una interfaz de chat basta con ofrecer indicaciones legibles.
 
 Si llega a ser necesario, también se puede optar por una biblioteca Markdown consolidada. Aun así, hay que decidir por separado si se permite HTML, cómo restringir las URL y qué atributos añadir a los enlaces externos.
+
+## Destino de enlaces — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+Con skip muestra texto plano. Dos barras iniciales pueden cambiar el dominio. Si fallan enlaces relativos, revisa la URL base.
 
 ## Resumen
 

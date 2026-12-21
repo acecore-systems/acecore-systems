@@ -51,7 +51,7 @@ faq:
       answer: 最大的前提是通过 Money Forward 等云会计软件日常积累记账数据。Copilot 负责整理和验证已积累的数据，没有数据就无法发挥作用。
     - question: 分录的不一致是如何检出的？
       answer: 让 Copilot 将方针文档（会计科目规则）与记账簿进行核对，机械化检出不符合规则的分录。在837条中发现了8处不一致并进行了修正。
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
 > **2026年9月26日补充：** 本文记录作者在2026年3月进行的一次个人申报。AI分类和表单输入不能保证税务判断正确。申报人应核对原始凭证、申报书及提交结果，并通过[日本国税厅](https://www.nta.go.jp/taxes/shiraberu/shinkoku/kakutei.htm)确认适用年度的规定和流程。
@@ -87,7 +87,7 @@ lastUpdated: "2026-10-09T15:00:00+09:00"
 
 - **[VS Code](https://code.visualstudio.com/)** — 编辑器兼浏览器兼终端兼聊天。一切都在这里完成
 - **[GitHub Copilot](https://github.com/features/copilot) Agent Mode（[Claude Opus 4.6](https://www.anthropic.com/claude)）** — 本次的主力模型。自主地组合文件编辑（Markdown 读写）、终端命令执行以及通过 Simple Browser 的 Web 操作
-- **[Simple Browser](https://code.visualstudio.com/docs/editor/simple-browser)（VS Code 内置浏览器）** — Copilot 通过 [MCP（Model Context Protocol）](https://modelcontextprotocol.io/)工具读取 DOM，使用 `click_element` 点击按钮和链接，使用 `type_in_page` 输入表单，使用 `read_page` 获取整页文本。相当于 Copilot 的"眼睛和手"
+- **浏览器操作** — 本例通过 [MCP](https://modelcontextprotocol.io/) 工具读取页面、点击按钮并填写表单。实际可用操作取决于连接和权限。
 
 ### Web 服务
 

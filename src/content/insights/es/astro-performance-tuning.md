@@ -2,7 +2,7 @@
 title: "Técnicas prácticas para mejorar PageSpeed en sitios Astro"
 description: "Para mejorar PageSpeed en Astro, identifica el elemento LCP y el desglose de carga de la página lenta; aborda primero la espera dominante en imágenes, CSS o fuentes."
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Rendimiento"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "El rendimiento de Cloudflare Images depende del origen, la transformación y el estado de la caché. La primera transformación y los fallos de caché aún descargan la imagen original; mida el candidato LCP en condiciones iguales y considere responsive preload solo cuando sea necesario."
     - question: ¿El control de carga de AdSense afecta los ingresos?
       answer: "El efecto varía según la posición del anuncio y el comportamiento de los visitantes. Compare la visibilidad, las solicitudes de anuncios y los ingresos antes y después, y evalúelos por separado de las métricas de rendimiento."
+articleKind: implementation
 ---
 
 Para mejorar PageSpeed en Astro, identifica el elemento LCP y el desglose de carga de la página lenta; aborda primero la espera dominante en imágenes, CSS o fuentes. Usa [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) para comparar condiciones equivalentes y elegir medidas adecuadas a tu sitio.
@@ -273,6 +274,32 @@ El bloque siguiente documenta la configuración actual de `_headers` en Cloudfla
 8. **¿Están configurados los headers de caché?**: Limitar immutable a assets con hash
 
 ---
+
+## Transferencia de imágenes — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+Mide tres veces por variante con la misma URL, anchura y caché. Si el ahorro es negativo, revisa la selección de imágenes.
 
 ## Resumen
 

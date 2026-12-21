@@ -2,7 +2,7 @@
 title: "KI-Antworten dürfen keine unerfüllbaren Versprechen machen"
 description: "Unbegründete KI-Versprechen verhindern: Gespräch, gemessene Teilnahme, Aktualität und Abruffehler, persona-konforme Meldungen, ähnliche Texte und Prüfungen vor dem Senden."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Verallgemeinerter Fall; kein konkretes Gespräch wird veröffentlicht"
   text: "Der Fall behandelt Änderungen an Richtlinien und Klassifizierung, Prüfungen vor dem Versand, Tests, Bereitstellung und eine begrenzte betriebliche Beobachtung. Beiträge oder Konten anderer Personen werden nicht einbezogen; außerdem wird nicht belegt, dass sich jede Formulierung eines falschen Versprechens verhindern lässt."
+processFigure:
+  title: "Aktionsbelege"
+  steps:
+    - title: "Eingabe"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Aktionsbelege"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Aktualisierung November 2026: Die ausdrückliche Anfrage des Urhebers und die Freigabe des vorgeschlagenen Textes sind getrennte Schritte. Vor dem Senden Status und Duplikate prüfen; bei unklarem Ergebnis abgleichen statt automatisch erneut senden. Freigabe belegt keine Veröffentlichung.
@@ -85,3 +98,28 @@ Gültiger Text allein genügt nicht. Konto, Sitzung, Sperren, gegenseitigen Auss
 Klassifizierung und Prüfungen vor dem Versand wurden überarbeitet, Regressionstests ausgeführt, generierte Entwürfe geprüft und nach der Bereitstellung begrenzte Betriebsbeobachtungen vorgenommen. Das belegt keine Sicherheit für jedes Gespräch, jede Umformulierung oder jede Modelländerung. Externer Versand erfordert neben Inhaltsprüfungen auch betriebliche Berechtigung und Freigabe. Die oben beschriebene Abruf-Stop-Bedingung wurde im Code und in einem PR geprüft; ihr Betrieb in Produktion bleibt ungeprüft.
 
 Zu Grenzen der Sucheingabe siehe [Öffentliches HTML sicher mit Vectorize synchronisieren](/de/insights/cloudflare-vectorize-safe-implementation/); zur Darstellung siehe [Markdown-Links in KI-Chatantworten sicher darstellen](/de/insights/ai-chat-markdown-link-safety/).
+
+## Aktionsbelege — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+Belege vom ausführenden Dienst beziehen. Ohne Berechtigung bleibt die Aktion gesperrt. review erfordert eine menschliche Prüfung vor dem Versand.

@@ -2,7 +2,7 @@
 title: "Pièges et solutions d'Astro View Transitions — Guide d'amélioration UX et qualité du code"
 description: "Solutions aux problèmes de scripts cassés avec les View Transitions d'Astro, introduction de la recherche plein texte Pagefind, amélioration de la sécurité des types TypeScript, gestion centralisée des constantes — un guide pratique pour améliorer l'UX et la qualité du code."
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Site web"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefind est conçu pour les sites statiques et fonctionne rapidement même avec plusieurs milliers de pages. L'index de recherche est généré au build et exécuté côté navigateur, donc sans charge serveur."
     - question: Les erreurs de type TypeScript peuvent-elles être ignorées sans conséquence ?
       answer: "Le code fonctionne, mais les erreurs de type sont des signes avant-coureurs de bugs. En particulier, rendre le schéma de contenu Astro type-safe active l'autocomplétion de l'IDE pour l'accès aux propriétés dans les templates, améliorant considérablement l'efficacité du développement."
+articleKind: implementation
 ---
 
 Si menus ou recherche échouent seulement après navigation, comparez chargement direct et navigation ClientRouter, puis inspectez l’initialisation. Suivez le cycle de vie de [Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/) pour organiser les événements et vérifier doublons, retour et avance.
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## Clics en double — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+clicks 1
+```
+
+Deux initialisations donnent un seul rappel par clic. Retirez abort pour en voir deux. Retrouvez les éléments remplacés après navigation.
 
 ## Conclusion
 

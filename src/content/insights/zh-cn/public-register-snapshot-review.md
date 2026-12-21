@@ -2,10 +2,23 @@
 title: "将公开登记簿用于生成CRM候选：保留来源和差异，供人工核查"
 description: "介绍一种将公开数据原始文件与获取时点分开记录的设计，避免将候选的重复、消失或变更自动反映到现有公司信息中。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["数据", "CRM", "运营"]
+processFigure:
+  title: "名录导入"
+  steps:
+    - title: "输入"
+      description: "seen"
+      icon: i-lucide-inbox
+    - title: "检查"
+      description: "名录导入"
+      icon: i-lucide-settings
+    - title: "结果"
+      description: '["A",1] new'
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 根据公开登记簿生成CRM候选时，同名设施不一定属于同一家经营者。不要将源数据的更新或数据行消失直接等同于现有公司信息的更新或停业，而应让人能够核查来源和差异。
@@ -40,3 +53,32 @@ tags: ["数据", "CRM", "运营"]
 ## 初次尝试的步骤
 
 准备2个版本的小型虚构CSV，包含相同行、变更行、消失行，以及2行同名记录。保存原始文件和观察时间，只显示候选，确认现有数据没有变化。获取失败或使用条件变更时应停止，由人工核查源数据后再恢复。还应在投入运营前确定保留期限和删除方法。核查日期：2026年11月17日。
+
+## 名录导入 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+将来源和稳定标识组合使用。排序会改变行号。合并记录前核实企业身份。

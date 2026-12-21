@@ -2,7 +2,7 @@
 title: "Separar la caché perimetral de imágenes públicas de los límites de la API"
 description: "Un caso en el que la API de contenido y las solicitudes de imágenes compartían el mismo límite durante la navegación repetida. Explica la reutilización de imágenes públicas, la validación de respuestas correctas, los límites entre WAF y aplicación y las comprobaciones en producción."
 date: "2026-10-06T02:20:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags: ["Cloudflare", "Performance", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Verifica por separado la caché y los límites de solicitudes"
   text: "Este caso confirma la implementación, CI, el despliegue en producción mediante la integración con GitHub y la comparación del contenido de imágenes representativas con el estado de la caché. No mide la tasa de aciertos en todos los centros de datos ni las mejoras de rendimiento con mucha carga."
+processFigure:
+  title: "Imágenes públicas"
+  steps:
+    - title: "Entrada"
+      description: "id + version + width"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Imágenes públicas"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "1 320 true"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 En diarios y catálogos con imágenes, cada cambio de fecha o página genera solicitudes tanto a la API de contenido como a las imágenes. Describimos un caso en el que las imágenes dejaron de cargarse durante la navegación repetida, sin revelar URL operativas, rutas internas ni valores límite.
@@ -74,3 +87,29 @@ En producción también obtuvimos el contenido y varias imágenes de forma conse
 Mostrar el estado de la caché por sí solo no demuestra que se haya devuelto la imagen correcta. Verificamos por separado la obtención del contenido, la de imágenes, la configuración del WAF y el resultado de visualización en la UI. Este registro confirma la entrega de imágenes representativas; no demuestra navegación continua de todos los usuarios y centros de datos ni mejoras de rendimiento con mucha carga.
 
 Para ver cómo se dividen las partes estáticas y dinámicas del sitio, consulta [el diseño general de Astro y Cloudflare](/insights/astro-cloudflare-site-architecture/). Para optimizar la entrega de imágenes, CSS y otros recursos, consulta [el ajuste de rendimiento de Astro](/insights/astro-performance-tuning/).
+
+## Imágenes públicas — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const key = (id, version, width) => JSON.stringify([id, version, width]);
+const original = key("cover", 1, 320);
+for (const [v, w] of [
+  [1, 320],
+  [2, 320],
+  [1, 640],
+]) {
+  console.log(v, w, original === key("cover", v, w));
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+1 320 true
+2 320 false
+1 640 false
+```
+
+Cambia la clave al sustituir la imagen para evitar copias antiguas. Prueba los permisos privados por separado.

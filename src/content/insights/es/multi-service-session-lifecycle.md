@@ -2,7 +2,7 @@
 title: "Unificar la caducidad del acceso entre servicios: renovación y reautenticación"
 description: "Diseño general para alinear la caducidad del acceso, distinguiendo inicio explícito, servidor, cookies y proveedor de identidad."
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Caso interno generalizado"
   text: "Basado en cambios de política y despliegues de producción. Se omiten duraciones y ajustes internos; no demuestra el comportamiento prolongado de todos los usuarios ni una seguridad completa."
+processFigure:
+  title: "Caducidad"
+  steps:
+    - title: "Entrada"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Caducidad"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Actualización de noviembre de 2026: el acceso normal puede reutilizar una sesión y consentimiento válidos. Un token nuevo no implica autenticación nueva: tras verificar firma y otras declaraciones, comprueba el `auth_time` original y su vencimiento. Navegar o renovar el token no amplía ese plazo; la autenticación adicional para acciones sensibles se diseña aparte.
@@ -88,3 +101,29 @@ El mismo contrato se comprueba al iniciar sesión y registrarse, al añadir o re
 La activación de un segundo factor, el inicio de sesión en la plataforma de identidad, el paso por la puerta de acceso y una escritura protegida en la aplicación también se verifican por separado. Una prueba de escritura limitada no sustituye la comprobación de todos los flujos formales de OIDC ni demuestra que se rechace una cuenta desactivada. El registro, la configuración inicial, las pantallas de cambio y la API consultan las mismas reglas de entrada; las pruebas comprueban en conjunto los valores límite que se rechazan y los que se permiten. No se presenta una longitud concreta como norma universal.
 
 También se separan las pantallas y las indicaciones del callback para iniciar sesión y registrarse. Ver una pantalla o una comprobación de salud no equivale a aceptar la creación real de una cuenta externa ni la concesión del consentimiento. Al retirar un proveedor se revisan en conjunto el botón, el callback, la configuración, las indicaciones y las pruebas, y después se comprueba si queda alguna ruta residual.
+
+## Caducidad — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+La actividad en el minuto 55 no amplía el límite de 60. Revisa unidades e igualdad en el límite.

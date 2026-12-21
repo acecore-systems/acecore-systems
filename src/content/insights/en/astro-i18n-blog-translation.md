@@ -2,7 +2,7 @@
 title: "How to Make an Astro Blog Available in 9 Languages: Translation, URLs, and hreflang"
 description: "See how an Astro blog in 9 languages organizes translation files, sets URLs for each language, lists only translated posts in the sitemap, and links language versions with hreflang."
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "i18n", "Websites"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -64,6 +64,7 @@ faq:
       answer: "No article URL is generated for a locale without a translation file. The Japanese version remains available at its original URL, and the language switcher takes users to the target locale's blog listing."
     - question: Do new articles also need translations?
       answer: "Translations are not required to publish the Japanese version. To add a translation, place a Markdown file with the same name in the corresponding language directory. The article URL, sitemap, and hreflang for that language will then be eligible for generation."
+articleKind: implementation
 ---
 
 > Updated 2026-11-17: [Translation PR #189](https://github.com/acecore-systems/acecore-systems/pull/189) covered 8 languages. We used the Batch output for 7 and corrected 5 dates in German. At the time, new translations used Responses Batch with `gpt-6.1-terra` and `medium` reasoning. See the [translation pipeline](/insights/copilot-translation-pipeline/).
@@ -453,6 +454,31 @@ export const getStaticPaths = () =>
 ```
 
 The `<link rel="alternate" type="application/rss+xml">` in `BaseLayout.astro` also automatically sets the RSS URL for the locale.
+
+## Language links — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+Both published versions should link to themselves and each other. Check the grouping ID and generated head if either side is missing. Omit unpublished fr.
 
 ## Summary
 

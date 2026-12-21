@@ -82,7 +82,8 @@ faq:
       answer: The probability of receiving mail servers marking your email as spam increases. Gmail in particular has become strict, with more cases requiring both SPF and DKIM to PASS.
     - question: What happens to data when you cancel Zoho Workplace?
       answer: When the paid plan expires, it transitions to a free plan. The free plan also has storage limits, so you should export any necessary data beforehand. Deleting the account itself permanently removes all data.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **Added September 26, 2026:** Prices, dashboard steps, and DNS values below record the migration at the time. Do not copy them into another domain without checking current [KAGOYA MAIL](https://www.kagoya.jp/mail/) and [Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html) information, your contract, and the authentication values shown for your own domain.
@@ -259,6 +260,31 @@ Once the data audit is complete and send/receive at the new service is working p
 5. Select a reason and confirm **Switch to Free Plan**
 
 If "Automatically downgrade at the end of the current billing period" is checked, you can continue using paid plan features until the period ends, after which it automatically transitions to the free plan. To keep a safety net for rollback, we recommend not deleting immediately and observing on the free plan for a while.
+
+## Mail folders — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+Equal totals hide missing m2 in the inbox. Check folder mapping and cutoff time. Sample message bodies and attachments because IDs may repeat or be absent.
 
 ## Takeaways
 

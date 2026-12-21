@@ -2,7 +2,7 @@
 title: "Migrer Dynmap vers des tuiles de 512px : contrôles publics et nettoyage R2"
 description: "Comment vérifier zones de rendu, images normales et de zoom et stockage R2. Un exemple de huit serveurs et 89 cartes explique les contrôles avant suppression et les conditions de comparaison des coûts."
 date: "2026-09-27T22:40:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/dynmap-512-migration.webp
 tags: ["Technologie", "Cloudflare"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Périmètre vérifié"
   text: "Un audit de production du 11 septembre 2026 a confirmé la migration et la suppression des anciennes images. Le montant facturé et le taux de réduction des coûts en fonctionnement normal restent inconnus."
+processFigure:
+  title: "Tuiles"
+  steps:
+    - title: "Entrée"
+      description: "511 / 512 / 513 / 1024 px"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Tuiles"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "511 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Nous avons changé le format des images d'un Dynmap distribué depuis Cloudflare R2, puis nettoyé les anciennes données. Le périmètre couvrait huit serveurs et 89 cartes. L'essentiel était l'ordre des opérations : vérifier publiquement les nouvelles images avant de supprimer les anciennes.
@@ -76,3 +89,24 @@ Ce n'est qu'ensuite que nous avons supprimé 11 707 356 objets d'images et de fi
 Sur deux fenêtres consécutives de 24 heures comprenant des travaux de migration, les PutObject réussis sont passés de 240 835 à 90 423. Ces deux fenêtres incluent la migration : elles ne mesurent ni le taux de réduction en fonctionnement normal ni l'écart de coût mensuel. Le montant facturé n'a pas été vérifié.
 
 Pour une migration semblable, consultez séparément les [indicateurs d'opérations et de stockage R2](https://developers.cloudflare.com/r2/platform/metrics-analytics/), puis vérifiez l'affichage public, les images actuelles et les anciennes données. Définissez le périmètre de suppression et la méthode de récupération avant tout effacement.
+
+## Tuiles — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+for (const width of [511, 512, 513, 1024]) {
+  console.log(width, Math.ceil(width / 512));
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+511 1
+512 1
+513 2
+1024 2
+```
+
+À 513px comptez la colonne partielle. Ajoutez le décalage gauche avant l’arrondi supérieur. Calculez séparément stockage et zoom.

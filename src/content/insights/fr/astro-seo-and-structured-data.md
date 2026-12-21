@@ -4,7 +4,7 @@ description: "Synthèse des étapes d'implémentation correcte des données stru
 date: 2026-03-25T11:00
 author: gui
 tags: ["Technologie", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630 px est recommandé. C'est le ratio optimal pour l'affichage summary_large_image sur X (Twitter)."
     - question: La priorité du sitemap influence-t-elle le SEO ?
       answer: "Google ignore `priority` et `changefreq` ; inventer des valeurs n’apporte aucun avantage SEO."
+articleKind: implementation
 ---
 
 Commencez le SEO Astro en vérifiant title, description, canonical et JSON-LD dans le HTML généré d’un article représentatif, en les comparant au contenu visible. Validez les champs requis avec [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data), puis consultez Search Console après publication. Une syntaxe correcte ne garantit ni résultats enrichis ni classement.
@@ -197,6 +198,28 @@ Voici les points à vérifier pour l'amélioration SEO d'un site Astro :
 Ces réglages permettent de transmettre le contenu public aux moteurs. Le classement ne dépend pas seulement de la qualité et de la fréquence des mises à jour ; une configuration achevée ne prouve pas une hausse du trafic. Analysez requêtes, impressions et taux de clic pour mieux répondre aux lecteurs.
 
 ---
+
+## URL canonique — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+Comparez mainEntityOfPage à l’URL canonique après résolution des chemins. Vérifiez la barre finale après redirection.
 
 ## Série d'articles associée
 

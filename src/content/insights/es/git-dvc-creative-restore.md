@@ -2,9 +2,23 @@
 title: "Restaurar materiales de edición de vídeo y música con Git y DVC: comprobar por separado la reproducción y la edición"
 description: "Cómo vincular las definiciones de edición de Git con los materiales de DVC y comprobar sucesivamente los hashes, la reproducción y el guardado en la aplicación de edición."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Git", "DVC", "Producción"]
+processFigure:
+  title: "Audio"
+  steps:
+    - title: "Entrada"
+      description: "voice.wav"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Audio"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "missing [ 'voice.wav' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Aunque se pueda reproducir el archivo final de un vídeo o una pieza musical, eso no garantiza que se pueda reanudar la edición: las referencias a los materiales pueden estar rotas o faltar aplicaciones. Al gestionar las definiciones de edición con Git y vincular las versiones de los materiales grandes con DVC, conviene registrar por separado qué se ha podido restaurar.
@@ -38,3 +52,35 @@ En otra prueba de producción musical se restauraron 7 archivos multimedia desde
 4. Abrir el proyecto en la aplicación de edición, volver a guardarlo con otro nombre y abrirlo de nuevo para comprobar su estado de edición.
 
 La versión de la aplicación, las fuentes, los complementos, las bibliotecas de sonido y los derechos también afectan a la restauración. Aunque la comparación automática coincida, una persona debe comprobar que la calidad del sonido y de la imagen sea la prevista. Pruebe primero toda la secuencia con un proyecto breve de materiales ficticios y registre la fecha de comprobación y los destinos de almacenamiento aún no comprobados. Fecha de comprobación: 17/11/2026.
+
+## Audio — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+import { mkdtempSync, writeFileSync, existsSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const dir = mkdtempSync(join(tmpdir(), "media-test-"));
+try {
+  const files = ["mix.wav", "voice.wav"];
+  for (const name of files) {
+    writeFileSync(join(dir, name), "fixture");
+    console.log(
+      "missing",
+      files.filter((f) => !existsSync(join(dir, f))),
+    );
+  }
+} finally {
+  rmSync(dir, { recursive: true });
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+missing [ 'voice.wav' ]
+missing []
+```
+
+Al restaurar la mezcla aún falta la voz. Compara las rutas del editor con las de DVC y prueba reproducción y complementos aparte.

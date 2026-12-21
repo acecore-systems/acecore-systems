@@ -2,7 +2,7 @@
 title: "Criar um painel operacional protegido com Cloudflare Pages e D1"
 description: "Um projeto anonimizado que protege a entrada com Cloudflare Access e consulta agregados operacionais do D1 por meio de Pages Functions. Separa a publicação em produção, a interface autenticada e o uso de índices verificados dos itens que não foram testados."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Cloudflare Pages", "Cloudflare D1", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Separar implementação, interface de produção e verificação do índice"
   text: "Este caso anonimizado implementa uma interface Pages protegida pelo Access e agregados D1 somente para leitura. Foram verificados a publicação em produção integrada ao GitHub, a interface autenticada e o uso do índice por uma consulta de produção. Cargas elevadas e desempenho entre várias organizações não foram testados."
+processFigure:
+  title: "Acesso"
+  steps:
+    - title: "Entrada"
+      description: "rows"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Acesso"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "a 1"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Quando as informações operacionais ficam espalhadas entre logs e bancos de dados, pode ser difícil para a equipe conferir o estado atual com segurança. Este exemplo anonimizado explica como verificar acesso, agregação e publicação de um painel. Ele não inclui domínios, contas, conteúdo de publicações nem números operacionais reais.
@@ -56,3 +69,30 @@ As telas operacionais filtram repetidamente períodos recentes; sua aparência n
 Publique o Pages em produção pela integração com GitHub e confirme o sucesso do deploy do commit esperado e que o domínio personalizado esteja ativo. Depois, verifique se a página fica protegida antes da autenticação e se os dados do painel aparecem após o login. CI aprovado ou deploy bem-sucedido, por si só, não comprova que uma pessoa autenticada consiga ver a interface de produção.
 
 Este caso anonimizado verificou, em um único ambiente operacional, o limite de acesso, a tela de produção e o uso de índice pela consulta de agregação do D1. Não testou a separação de permissões entre organizações, carga com mais usuários ou cenários de invasão em todas as configurações de autenticação. Para a arquitetura mais ampla do site em Pages, consulte [Arquitetura de sites com Cloudflare Pages](/insights/astro-cloudflare-site-architecture/).
+
+## Acesso — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const rows = [
+  { owner: "a", open: true },
+  { owner: "b", open: true },
+  { owner: "a", open: false },
+];
+function count(owner) {
+  if (!owner) return "denied";
+  return rows.filter((r) => r.owner === owner && r.open).length;
+}
+for (const id of ["a", "c", null]) console.log(id, count(id));
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+a 1
+c 0
+null denied
+```
+
+Diferencie ausência de autenticação de zero resultados. Identifique o usuário no servidor. Se a receber duas linhas, confira titular e estado.

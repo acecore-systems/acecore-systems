@@ -2,7 +2,7 @@
 title: "Importer un profil comme brouillon : comparer, choisir et publier avec discernement"
 description: "Importer des candidats depuis une URL de profil publique : médias limités, conservation après échec et enregistrement et publication par le titulaire."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/profile-import-draft-boundaries-cover-v1.webp
 tags: ["Web", "Import", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Mise en œuvre vérifiée ; réception sur un compte réel en attente"
   text: "Les imports limités d’URL publiques, d’images et d’audio sont implémentés et déployés. Des interactions synthétiques et certains médias publics ont été vérifiés. La validation réelle des droits, de l’enregistrement et de la publication reste à faire. La connexion officielle est hors périmètre et les restrictions ne sont pas contournées."
+processFigure:
+  title: "Brouillons"
+  steps:
+    - title: "Entrée"
+      description: "draft"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Brouillons"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "[]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Lorsqu’on transfère un profil existant vers un autre éditeur, il faut comparer les valeurs actuelles aux données candidates avant tout remplacement. Cet exemple anonymisé décrit les limites entre l’importation et la publication d’un profil.
@@ -94,3 +107,35 @@ Les formulaires associés suppriment aussi le champ de titre superflu des créne
 Implémentation, CI et déploiement couvrent URL limitées, GIF, images d’œuvres et audio. Des éditions et annulations synthétiques et certains fichiers publics ont été vérifiés. Le profil source POTOFU renvoie toujours 429 ; télécharger un fichier CDN ne prouve pas récupérer le profil. L’acceptation réelle des droits à l’enregistrement et la publication reste incomplète. Vérifié le 14 octobre 2026.
 
 Pour les limites du CSS publié, consultez [CSS utilisateur sûr et thèmes publics versionnés](/insights/user-css-versioned-theme-safety/). Pour les limites de connexion, consultez [Cycle de vie des sessions entre services](/insights/multi-service-session-lifecycle/).
+
+## Brouillons — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const draft = { name: "そら", bio: "絵を描きます" };
+for (const incoming of [
+  { bio: " " },
+  { name: "そら" },
+  { bio: "風景画を描きます" },
+]) {
+  const changes = Object.entries(incoming).filter(
+    ([k, v]) =>
+      Object.hasOwn(draft, k) &&
+      typeof v === "string" &&
+      v.trim() &&
+      draft[k] !== v.trim(),
+  );
+  console.log(JSON.stringify(changes));
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+[]
+[]
+[["bio","風景画を描きます"]]
+```
+
+Ignorez les champs vides ou inchangés. Exigez une suppression explicite et vérifiez la version avant enregistrement.

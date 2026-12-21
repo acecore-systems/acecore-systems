@@ -2,7 +2,7 @@
 title: "Pitfalls and Solutions for Astro View Transitions — A UX and Code Quality Improvement Guide"
 description: "A practical guide covering solutions for scripts breaking with Astro View Transitions, introducing Pagefind full-text search, improving TypeScript type safety, centralizing constants, and more to improve UX and code quality."
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Website"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefind is designed for static sites and operates fast even with thousands of pages. The search index is generated at build time and runs in the browser, so there is no server load."
     - question: Will the code still work if I ignore TypeScript type errors?
       answer: "It will work, but type errors are signs of potential bugs. Especially with Astro's content schemas, making them type-safe enables IDE autocompletion for property access within templates, greatly improving development efficiency."
+articleKind: implementation
 ---
 
 If menus or search fail only after navigation, compare direct loads with ClientRouter navigation and inspect initialization timing. Follow the lifecycle in [Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/) to organize event registration, checking duplicate execution as well as back and forward navigation.
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## Duplicate clicks — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**Observed output (2026-12-21)**
+
+```text
+clicks 1
+```
+
+Two initializations should yield one callback. Remove the abort call to see two. After navigation, select any replaced element again.
 
 ## Summary
 

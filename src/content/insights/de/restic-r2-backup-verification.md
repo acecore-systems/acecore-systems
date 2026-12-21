@@ -2,7 +2,7 @@
 title: "restic-Backups auf R2 überwachen: von Speicherung zu geprüfter Wiederherstellung"
 description: "Snapshot-Aktualität, Integrität und Wiederherstellung mit R2/restic trennen: PostgreSQL-Version nach OS-Updates, isolierte Samba-Runtime, DB/LDAP-Prüfung und offene Gesamtrettung."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Vollständige Wiederherstellung separat prüfen"
   text: "Regelmäßige Backups, Überwachung, Aufbewahrung und Extraktion/Integritätsprüfung ausgewählter Daten wurden durchgeführt. Start aller Anwendungen und Katastrophenwiederherstellung mit getrennten Zugangsdaten sind nicht belegt."
+processFigure:
+  title: "Wiederherstellung"
+  steps:
+    - title: "Eingabe"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "Prüfung"
+      description: "Wiederherstellung"
+      icon: i-lucide-settings
+    - title: "Ergebnis"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Aktualisierung November 2026: Ein weiterer Test stellte Webdaten und Datenbank aus einem verschlüsselten Snapshot isoliert wieder her und prüfte die Integrität. Der unabhängige Schutz externer Speicher muss getrennt abgeglichen werden. Abruf und Datenbankladen belegen weder den Start aller Anwendungen noch eine vollständige Notfallwiederherstellung.
@@ -85,3 +98,33 @@ Eine zusätzliche Änderung prüft die Prozessaktivität auf demselben Host, bev
 Die Daten werden mit <code>restore --verify</code> in ein isoliertes temporäres Verzeichnis extrahiert. Nach der Prüfung der benötigten Dateien und ihrer Integrität wird die Zuordnung zwischen dem geprüften Snapshot und der Konfiguration dokumentiert. Zuerst wird die Wiederherstellung der Zieldaten bestätigt, danach wird vor prune geprüft, was aufbewahrt werden muss. Die Aktualität des Backups wird anhand eines tatsächlich erfolgreich erstellten Snapshots bewertet, nicht anhand des Prozessstarts oder seiner Wiederholungen.
 
 Die bestätigte Wiederherstellung der Zieldaten ist weiterhin von einer vollständigen Wiederherstellung einschließlich des Starts aller Anwendungen und der Wiederherstellung ihrer Zugangsdaten zu unterscheiden. Zum Umgang mit Wartungsfenstern und Erfassungsfehlern siehe auch [Überwachung und Vorfallanalyse](/insights/openclaw-monitoring-investigation/).
+
+## Wiederherstellung — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+Fehlende und alte Inhalte erkennen. Zeitpunkt und Ziel des Snapshots sowie Rechte und Datenbankstart prüfen.

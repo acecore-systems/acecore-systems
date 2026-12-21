@@ -2,7 +2,7 @@
 title: "Workers에서 결제·환불 Webhook 안전하게 처리하기: 상태 대조와 관리"
 description: "서명 검증, 중복·지연 이벤트, 환불 상태, 외부 API 응답을 구분하는 구현 사례입니다. 관리 작업 직전 권한을 다시 확인하는 방법도 다룹니다."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["Cloudflare Workers", "Stripe", "Security"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "구현 확인과 실제 거래 작업을 구분합니다"
   text: "익명화한 이 사례에서는 구현, 테스트, 프로덕션 배포, 외부 API의 읽기 전용 대조를 확인했습니다. 테스트 목적으로 고객의 환불·취소·포인트 조정은 실행하지 않았으며 모든 결제 경로의 종단 간 검증을 주장하지 않습니다."
+processFigure:
+  title: "이벤트 접수"
+  steps:
+    - title: "입력"
+      description: "evt1 × 2"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "이벤트 접수"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "evt1 pending"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Workers 결제 Webhook은 테스트 환경에서 중복 전송과 순서가 바뀐 이벤트를 시험하고 업무 상태가 이중 갱신되지 않는지 확인하세요. 외부 API 리디렉션은 [Cloudflare Workers: Request](https://developers.cloudflare.com/workers/runtime-apis/request/)와 실행 환경을 비교하고 수신, 외부 상태 확인, 후속 처리를 따로 기록하세요.
@@ -65,3 +78,25 @@ Workers 결제 Webhook은 테스트 환경에서 중복 전송과 순서가 바�
 데이터베이스 변경, 의존 처리, 관리 화면을 순서대로 반영했습니다. 테스트, CI, 프로덕션 읽기 전용 화면, 외부 서비스 API 조회와의 일관성을 확인했습니다. 테스트 목적으로 고객 금전 작업을 실행하지 않았습니다. CSV 내보내기에서 수식으로 해석될 수 있는 셀은 문자열로 처리하고, 알 수 없는 수수료를 0으로 바꾸지 않습니다.
 
 관리 로그인 경계는 [여러 서비스의 세션 설계](/insights/multi-service-session-lifecycle/)를 참고하세요.
+
+## 이벤트 접수 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const ledger = new Map();
+for (const id of ["evt1", "evt1", "evt2"]) {
+  if (!ledger.has(id)) ledger.set(id, "pending");
+}
+ledger.set("evt2", "done");
+for (const [id, state] of ledger) console.log(id, state);
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+evt1 pending
+evt2 done
+```
+
+evt1을 두 번 받아도 대기 작업은 하나입니다. 서명 검증 후 고유 이벤트 ID와 완료 상태를 따로 저장하세요.

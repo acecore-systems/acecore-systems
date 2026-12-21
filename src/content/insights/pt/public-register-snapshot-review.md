@@ -2,10 +2,23 @@
 title: "Usar registros públicos para gerar candidatos no CRM: preservar a fonte e as diferenças para revisão humana"
 description: "Apresentamos uma abordagem que separa o arquivo original dos dados públicos do momento da coleta e não aplica automaticamente duplicações, desaparecimentos ou alterações dos candidatos às informações existentes das empresas."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Dados", "CRM", "Operações"]
+processFigure:
+  title: "Importação"
+  steps:
+    - title: "Entrada"
+      description: "seen"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Importação"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: '["A",1] new'
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Ao gerar candidatos para o CRM a partir de registros públicos, estabelecimentos com o mesmo nome não pertencem necessariamente à mesma empresa. Não vincule diretamente atualizações ou desaparecimentos de linhas nos dados de origem à atualização de informações existentes ou ao encerramento de empresas; permita que pessoas verifiquem a fonte e as diferenças.
@@ -40,3 +53,32 @@ Uma coluna renomeada pode impedir toda a leitura e gerar 0 inclusões. Conte lin
 ## Passos para um primeiro teste
 
 Prepare 2 versões de um pequeno CSV fictício e inclua linhas idênticas, alteradas e desaparecidas, além de 2 linhas com o mesmo nome. Salve o original e o horário da observação, exiba apenas os candidatos e confirme que os dados existentes não mudam. Em caso de falha na coleta ou alteração das condições de uso, interrompa o processo e retome-o somente depois que uma pessoa verificar os dados de origem. Defina também o período de retenção e o método de exclusão antes de iniciar a operação. Data de verificação: 2026-11-17.
+
+## Importação — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+Combine fonte e identificador estável. Ordenar muda os números das linhas. Confirme a identidade da empresa antes de unir registros.

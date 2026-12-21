@@ -4,7 +4,7 @@ description: "AI와 Playwright로 탐색 테스트를 시작할 때는 허용할
 date: 2026-03-25T14:00
 author: gui
 tags: ["기술", "GitHub Copilot", "VS Code", "Astro", "웹사이트"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "SPA 및 SSR 사이트에도 동일한 접근 방식이 가능합니다. 다만, 로그인 인증이 필요한 페이지는 테스트 자격 증명을 안전하게 관리하는 메커니즘이 필요합니다."
     - question: AI가 발견한 버그를 직접 수정할 수도 있나요?
       answer: "에이전트 모드에서는 파일 읽기/쓰기가 가능하므로, 버그 탐지부터 수정, 빌드 검증까지 전체 흐름을 단일 세션에서 완료할 수 있습니다. 이 글에서는 2개의 버그를 발견하고 그 자리에서 수정했습니다."
+articleKind: implementation
 ---
 
 AI와 Playwright로 탐색 테스트를 시작할 때는 허용할 탐색과 폼 입력 범위를 정하고 재현 절차와 기대 결과를 기록하세요. [Playwright: Best Practices](https://playwright.dev/docs/best-practices)를 참고해 반복 가능한 회귀 테스트로 만들면 다음 릴리스에도 활용할 수 있습니다. 아래 경로와 위반 건수는 당시 관측이며 완전한 검증 범위를 뜻하지 않습니다.
@@ -339,6 +340,32 @@ AI 몽키 테스트에는 몇 가지 제한 사항이 있습니다:
 CSS 반응형 디자인의 경우, 빌드 출력의 CSS 파일을 직접 분석하여 `@media(min-width:768px)` 미디어 쿼리가 올바르게 생성되었는지 확인하는 방식으로 대체했습니다.
 
 ---
+
+## 방문 범위 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+방문하지 않은 페이지와 HTTP 오류를 구분합니다. 목록과 기록을 비교하기 전에 끝 슬래시 표기를 통일하세요.
 
 ## 정리
 

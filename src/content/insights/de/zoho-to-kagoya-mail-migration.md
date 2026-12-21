@@ -82,7 +82,8 @@ faq:
       answer: Die Wahrscheinlichkeit steigt, dass empfangende Mailserver Ihre E-Mails als Spam markieren. Gmail ist dabei besonders streng geworden und erfordert in immer mehr Fällen, dass sowohl SPF als auch DKIM PASS erreichen.
     - question: Was passiert mit den Daten, wenn man Zoho Workplace kündigt?
       answer: Nach Ablauf des kostenpflichtigen Plans erfolgt ein Übergang zum kostenlosen Plan. Auch der kostenlose Plan hat Speichergrenzen, daher sollten notwendige Daten vorher exportiert werden. Das Löschen des Kontos selbst entfernt alle Daten dauerhaft.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **Ergänzt am 26. September 2026:** Preise, Dashboard-Schritte und DNS-Werte dokumentieren die damalige Migration. Übernehmen Sie sie nicht für eine andere Domain, ohne aktuelle Angaben von [KAGOYA MAIL](https://www.kagoya.jp/mail/) und [Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html), Ihren Vertrag und die Authentifizierungswerte Ihrer Domain zu prüfen.
@@ -259,6 +260,31 @@ Sobald die Datenprüfung abgeschlossen ist und Senden/Empfangen beim neuen Diens
 5. Wählen Sie einen Grund und bestätigen Sie **Zum kostenlosen Plan wechseln**
 
 Wenn „Am Ende des aktuellen Abrechnungszeitraums automatisch herabstufen" aktiviert ist, können Sie die Funktionen des kostenpflichtigen Plans bis zum Periodenende weiter nutzen, danach erfolgt automatisch der Übergang zum kostenlosen Plan. Um ein Sicherheitsnetz für Rollbacks zu behalten, empfehlen wir, nicht sofort zu löschen und den kostenlosen Plan eine Weile zu beobachten.
+
+## Mailordner — Lokaler Test
+
+In einem leeren Ordner als `check.mjs` speichern und `node check.mjs` ausführen. Node.js 24.24.0 genügt.
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**Geprüfte Ausgabe (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+Trotz gleicher Summe fehlt m2 im Posteingang. Zeitpunkt und Ordnerzuordnung prüfen. Wegen doppelter oder fehlender IDs Inhalte und Anhänge stichprobenartig vergleichen.
 
 ## Erkenntnisse
 

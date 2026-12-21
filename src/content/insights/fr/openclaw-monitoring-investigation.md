@@ -2,7 +2,7 @@
 title: "Relier la supervision aux investigations OpenClaw : détection, preuves et décisions"
 description: "Associer contrôles périodiques et investigations limitées, en distinguant exploitation vérifiée et reprise non démontrée."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Périmètre vérifié"
   text: "Cas interne généralisé. Exécutions périodiques, investigations contrôlées et conservation des preuves après expiration du délai ont été vérifiées. Précision en incident réel et reprise automatique ne sont pas démontrées."
+processFigure:
+  title: "Observations manquantes"
+  steps:
+    - title: "Entrée"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Observations manquantes"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Mise à jour de novembre 2026 : lors du déplacement de la surveillance, l’hôte d’exécution a été identifié et un essai sans notification ainsi que la surveillance programmée ont été confirmés à destination. Une autre voie a utilisé des réponses synthétiques ; la réception d’un vrai message Discord n’a pas été confirmée.
@@ -84,3 +97,25 @@ Pour la surveillance des sauvegardes, le comportement a été modifié afin qu�
 La mise en file d’une notification, la tentative d’envoi, le résultat de l’API et la réception effective sont également distingués. La réception du test de connexion est décrite dans [l’article sur les alertes Talk](/insights/nextcloud-talk-operations-notifications/) ; la restauration des données visées, dans [l’article sur restic](/insights/restic-r2-backup-verification/) ; et l’analyse de l’attente de stockage, dans [l’enquête sur la latence de Minecraft](/insights/minecraft-latency-investigation/).
 
 Des exemples d’exploitation consignent également les tendances quotidiennes d’échec, les revues périodiques et les essais de restauration de données isolées. Chacun conserve son périmètre et son résultat ; cela ne vaut ni clôture d’un incident, ni recette du produit complet, ni démonstration d’une réparation automatique.
+
+## Observations manquantes — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+Une lacune conserve la dernière panne connue. Affichez son horodatage et revérifiez les valeurs anciennes avant intervention.

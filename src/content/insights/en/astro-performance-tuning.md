@@ -2,7 +2,7 @@
 title: "Practical Techniques for Improving PageSpeed on an Astro Site"
 description: "For Astro PageSpeed work, identify the slow page’s LCP element and loading breakdown, then address the dominant delay among images, CSS and fonts."
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Astro", "Performance"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "Cloudflare Images performance varies with the source, transformation, and cache state. First-time transformations and cache misses still fetch the source image, so measure the LCP candidate under consistent conditions and consider responsive preload only where needed."
     - question: Does AdSense load control affect revenue?
       answer: "The effect varies with ad placement and visitor behavior. Compare viewability, ad requests, and revenue before and after the change, and evaluate them separately from performance metrics."
+articleKind: implementation
 ---
 
 For Astro PageSpeed work, identify the slow page’s LCP element and loading breakdown, then address the dominant delay among images, CSS and fonts. Use [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) to compare changes under matching conditions and select improvements for your site instead of copying every setting.
@@ -273,6 +274,32 @@ The block below records the current Cloudflare Pages `_headers` settings. These 
 8. **Are cache headers configured?**: Limit immutable caching to hashed assets
 
 ---
+
+## Image transfer — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+Replace the three sample sizes per variant with measurements at fixed URL, viewport and cache state. Negative savings warrant checking image selection.
 
 ## Summary
 

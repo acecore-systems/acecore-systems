@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize Implementation Guide: Safely Sync Public HTML"
 description: "A detailed guide to building a corpus from public HTML, keeping Pagefind available, and operating Vectorize synchronization safely."
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Cloudflare", "Vectorize", "Workers AI", "Site Search"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -115,6 +115,7 @@ faq:
       answer: "Manage the embedding model, dimensions, and metric as one contract. When changing models, inspect the actual output shape and migrate to a separate index; never mix vectors with different dimensions in one index. Because index configuration cannot be changed after creation, check the current official specification and actual output before creating it."
     - question: At what point is the rollout considered complete?
       answer: "A merge or local test alone is not completion. In Preview, verify Pagefind and the UI fallback; in Production, verify agreement between the published commit and corpus, index synchronization, mutation convergence, related search, the rate limit, and the shutdown procedure before recording it as running."
+articleKind: implementation
 ---
 
 > When fetching search text from Pages failed in public chat, public corpus text was stored in existing Vectorize metadata while preserving source, locale and result limits. The scope is public content only. JSON and SSE response checks and answer-quality evaluation are separate verification steps. [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -504,6 +505,38 @@ Pages Preview
 ```
 
 There is no need to add LLM answer generation from the beginning. First build a search feature that safely returns related pages and can be evaluated. If answer generation is added later, define the retrieved source text, citable URLs, and conditions under which the system must not answer as a separate contract.
+
+## Search responses — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**Observed output (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+For lookup fetch the published text, for empty revisit the query, and for error inspect retrieval. Keep the previous index if pagination stops early.
 
 ## Summary
 

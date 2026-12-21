@@ -7,7 +7,20 @@ date: 2026-03-15T00:00
 author: gui
 tags: ["기술", "Cloudflare", "보안"]
 image: "/images/insights/covers/cloudflare-pages-security-cover-v2.webp"
-lastUpdated: "2026-10-20T09:59:18Z"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+processFigure:
+  title: "응답 헤더"
+  steps:
+    - title: "입력"
+      description: "Headers"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "응답 헤더"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "default-src 'self'"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Cloudflare Pages에서 CSP나 캐시 설정이 적용되지 않으면 먼저 응답이 정적 자산인지 Pages Functions인지 확인하세요. 이 글에서는 `_headers`와 Function의 `Response`가 적용되는 범위, 현재 설정을 확인할 위치, 배포 후 점검 항목을 정리합니다. 성공 응답뿐 아니라 오류 응답의 헤더도 확인하면 API를 추가한 뒤 누락된 설정을 찾는 데 도움이 됩니다.
@@ -50,3 +63,26 @@ Cloudflare Pages에서 CSP나 캐시 설정이 적용되지 않으면 먼저 응
 공식 사이트는 GitHub에 연결된 Cloudflare Pages에서 `main`을 공개합니다. [현재 Node 버전](https://github.com/acecore-systems/acecore-net/blob/main/.node-version)은 `.node-version`에, 빌드 절차는 `package.json`에 있으며 CI는 `npm run build`로 검증합니다. 2026년 3월 당시의 “Node.js 22 / npx astro build” 표는 현재 공개 절차가 아닙니다.
 
 공개 상태를 확인할 때는 PR 미리보기, main 빌드, Pages 운영 배포, 공개 URL의 헤더와 본문을 각각 확인하세요. [Cloudflare Pages 헤더 공식 문서](https://developers.cloudflare.com/pages/configuration/headers/)에서 `_headers` 설정에 관한 설명을 확인할 수 있습니다.
+
+## 응답 헤더 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+for (const raw of [
+  { "Content-Security-Policy": "default-src 'self'" },
+  { "Content-Security-Policy-Report-Only": "default-src 'self'" },
+]) {
+  const headers = new Headers(raw);
+  console.log(headers.get("content-security-policy") ?? "missing");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+default-src 'self'
+missing
+```
+
+보고 전용 헤더만 있으면 missing입니다. 실제 응답 경로를 확인하고 정책 효과는 따로 시험하세요.

@@ -2,7 +2,7 @@
 title: "Trampas y soluciones de Astro View Transitions — Guía de mejora de UX y calidad de código"
 description: "Soluciones para el problema de scripts que dejan de funcionar con View Transitions de Astro, implementación de búsqueda de texto completo con Pagefind, mejora de seguridad de tipos TypeScript, gestión centralizada de constantes y más. Guía práctica de mejora de UX y calidad de código."
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Sitio web"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefind está diseñado para sitios estáticos y funciona rápidamente incluso con sitios de miles de páginas. El índice de búsqueda se genera en el build y se ejecuta en el navegador, por lo que no hay carga en el servidor."
     - question: ¿Los errores de tipo TypeScript funcionan si se ignoran?
       answer: "Funcionan, pero los errores de tipo son señales previas de bugs. Especialmente al hacer type-safe los esquemas de contenido de Astro, se habilita la autocompletación del IDE al acceder a propiedades en las plantillas, mejorando significativamente la eficiencia de desarrollo."
+articleKind: implementation
 ---
 
 Si el menú o la búsqueda fallan solo tras navegar, compara carga directa y navegación con ClientRouter y revisa la inicialización. Sigue el ciclo de vida de [Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/) para organizar eventos y comprobar ejecuciones duplicadas, retroceso y avance.
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## Clics duplicados — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+clicks 1
+```
+
+Tras dos inicializaciones debe ejecutarse un solo controlador por clic. Quita abort para ver dos. Vuelve a seleccionar los elementos reemplazados.
 
 ## Resumen
 

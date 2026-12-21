@@ -82,7 +82,8 @@ faq:
       answer: "post_slug 조회, created_at 정렬, deleted_at soft delete, 중복 검사, rate limit에는 D1이 잘 맞습니다."
     - question: Turnstile을 프런트에만 두면 되나요?
       answer: "아니요. Pages Function에서 Siteverify로 token을 검증한 뒤 D1에 저장해야 합니다."
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 블로그 댓글 자체 구축 여부는 저장소뿐 아니라 승인·삭제를 담당할 수 있는지로 판단하세요. 관리를 맡기려면 외부 서비스, 독자 UI와 저장 정책을 원하면 D1을 고려하세요. 첫 게시 테스트에서는 [Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)에 따라 검증 실패 시 DB에 기록되지 않는지 확인하세요.
@@ -153,6 +154,35 @@ Pages Function이 token을 Cloudflare Siteverify로 보내고, 성공한 경우�
 댓글은 클라이언트에서 읽고, 영역에는 `data-pagefind-ignore`를 붙였습니다. 따라서 댓글은 본문 검색 index에 들어가지 않습니다.
 
 기업 블로그에서는 본문과 댓글의 역할을 분리하는 편이 안전합니다.
+
+## 댓글 공개 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+글 a에는 2번만 표시됩니다. 1번이 보이면 승인 상태를, 3번이 보이면 글 조건을 확인하세요. 서버에서 두 조건을 적용합니다.
 
 ## 정리
 

@@ -2,7 +2,7 @@
 title: "Copias con restic en R2: de guardar datos a verificar su restauración"
 description: "Separar frescura, integridad y restauración con R2 y restic: selección PostgreSQL tras actualizar el OS, runtime aislado Samba, comprobaciones DB/LDAP y recuperación completa pendiente."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "La recuperación completa exige otra verificación"
   text: "Se realizaron copias periódicas, supervisión, retención y extracción/comprobación de datos seleccionados. No se demostró el arranque de todas las aplicaciones ni la recuperación ante desastres con credenciales guardadas por separado."
+processFigure:
+  title: "Restauración"
+  steps:
+    - title: "Entrada"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Restauración"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Actualización de noviembre de 2026: otra prueba restauró datos web y una base de datos desde una instantánea cifrada en un entorno aislado y comprobó su integridad. La protección independiente del almacenamiento externo requiere una comprobación aparte. Obtener y cargar la base no demuestra el inicio de todas las aplicaciones ni una recuperación completa.
@@ -85,3 +98,33 @@ En una mejora adicional, se comprueba la actividad de los procesos en el mismo h
 Los datos se extraen con <code>restore --verify</code> a un directorio temporal aislado. Después de comprobar los archivos necesarios y su integridad, se registra la correspondencia entre la instantánea verificada y la configuración. Primero se confirma la restauración de los datos objetivo; después se revisa lo que debe conservarse antes de ejecutar prune. La vigencia de una copia se determina por una instantánea que realmente terminó con éxito, no por el inicio del proceso ni por sus reintentos.
 
 La restauración comprobada de los datos objetivo sigue siendo distinta de la recuperación completa, que incluye iniciar todas las aplicaciones y recuperar sus credenciales. Para el tratamiento de las ventanas de mantenimiento y los fallos de recopilación, consulta también [Supervisión e investigación de incidentes](/insights/openclaw-monitoring-investigation/).
+
+## Restauración — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+Busca datos ausentes o antiguos. Verifica fecha y destino de la copia, permisos y arranque de la base de datos.

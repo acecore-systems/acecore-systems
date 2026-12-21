@@ -2,10 +2,23 @@
 title: "GitHub Actions의 중복 실행과 Gradle 빌드 시간을 각각 줄이기"
 description: "push와 PR에서 중복되는 CI 실행 조건을 검토하고, Android의 Gradle 캐시를 동일한 커밋에서 비교합니다. 판단 조건과 실측의 한계를 정리합니다."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "운영"]
+processFigure:
+  title: "캐시 비용"
+  steps:
+    - title: "입력"
+      description: "cold = 120"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "캐시 비용"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "saved 40"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Android CI가 매번 같은 작업을 반복한다면 캐시 복원에 걸리는 시간까지 포함해 비교하는 것이 도입을 판단하는 데 도움이 됩니다. DaysChat의 Android 작업에서 동일한 커밋으로 진행한 시험을 통해 속도와 재현성을 어떻게 확인했는지 소개합니다.
@@ -51,3 +64,28 @@ Android CI가 매번 같은 작업을 반복한다면 캐시 복원에 걸리는
 저장할 수 있는 실행 주체를 제한하고, 신뢰할 수 없는 변경이 공유 캐시를 갱신하지 못하도록 구성합니다. [GitHub Actions 의존성 캐시](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching)에는 접근 범위와 사용 시 주의사항이 있습니다. 캐시를 비밀 정보의 보관 장소로 사용하지 않고, 크기와 저장·복원 시간, 작업 전체 소요 시간을 함께 관측합니다.
 
 먼저 대상을 1개 작업으로 좁히고, 동일한 커밋의 첫 실행과 재실행에서 산출물과 시간을 기록하세요. 단축 효과가 확인되더라도 다른 변경이 있거나 캐시가 없을 때 정상적으로 빌드할 수 있는지는 별도로 확인합니다. 확인일: 2026년 11월 17일.
+
+## 캐시 비용 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+빌드가 70초라면 복원이 50초를 넘을 때 이득이 사라집니다. 저장 시간도 포함하고 같은 변경과 러너로 비교하세요.

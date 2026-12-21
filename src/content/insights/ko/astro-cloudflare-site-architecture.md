@@ -2,7 +2,7 @@
 title: "Astro + Cloudflare 사이트를 기능별로 확장하는 전체 설계"
 description: "Astro와 Cloudflare Pages를 기반으로 문의 AI, Sveltia CMS, 다국어 블로그, 서비스 CTA, 안전한 Markdown 렌더링, Cloudflare만으로 만든 댓글 기능을 하나의 구조로 정리합니다."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Astro", "Cloudflare", "웹사이트", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -97,6 +97,7 @@ linkCards:
     title: Cloudflare만으로 만드는 블로그 댓글
     description: 외부 댓글 서비스 없이 Pages Functions, D1, Turnstile로 구현합니다.
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 Astro와 Cloudflare에 CMS나 검색을 추가하기 전에 편집 담당자, 공개 데이터, 사용자별 처리를 구분하세요. 글은 정적 생성하고 제출이나 외부 API 호출은 Functions로 처리하는 구성을 기준으로 [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/)에서 필요한 연결만 확인하면 도입 범위를 줄일 수 있습니다.
@@ -220,6 +221,30 @@ Pages Functions가 GET/POST를 받고, D1이 저장하고, Turnstile이 제출�
 4. AI 채팅과 서비스 CTA로 상담 도선을 정리합니다.
 5. Markdown 링크, 폼 prefill, Origin 체크, rate limit의 안전 경계를 굳힙니다.
 6. 필요해진 시점에 Cloudflare 안에서 댓글 기능을 추가합니다.
+
+## 공개 페이지 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+초안이 검색되면 삭제 처리가 빠졌는지 확인합니다. 삭제 전에 대상 환경과 모든 페이지의 수집 완료 여부를 확인하세요.
 
 ## 정리
 

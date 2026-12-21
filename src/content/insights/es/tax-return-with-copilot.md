@@ -51,7 +51,7 @@ faq:
       answer: El requisito principal es haber acumulado datos de asientos contables de forma rutinaria con servicios de contabilidad en la nube como Money Forward. Copilot se encarga de organizar y verificar los datos acumulados, por lo que sin datos no puede funcionar.
     - question: ¿Cómo se detectaron las inconsistencias en los asientos?
       answer: Se hizo que Copilot cotejara el documento de criterios (reglas de cuentas contables) con el libro contable, detectando mecánicamente los asientos que no cumplían las reglas. Se encontraron 8 inconsistencias entre 837 asientos y se corrigieron.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
 > **Añadido el 26 de septiembre de 2026:** Este texto documenta una declaración personal realizada en marzo de 2026. La clasificación y entrada de datos con IA no garantizan un tratamiento fiscal correcto. La persona declarante debe revisar justificantes, declaración y resultado del envío, y verificar las reglas del año correspondiente en la [Agencia Tributaria de Japón](https://www.nta.go.jp/taxes/shiraberu/shinkoku/kakutei.htm).
@@ -87,7 +87,7 @@ Gracias a esta sincronización, al cierre del ejercicio había **837 asientos** 
 
 - **[VS Code](https://code.visualstudio.com/)** — Editor, navegador, terminal y chat. Todo se completa aquí
 - **[GitHub Copilot](https://github.com/features/copilot) Agent Mode ([Claude Opus 4.6](https://www.anthropic.com/claude))** — El modelo principal. Combina de forma autónoma edición de archivos (lectura/escritura de Markdown), ejecución de comandos de terminal y operación web a través de Simple Browser
-- **[Simple Browser](https://code.visualstudio.com/docs/editor/simple-browser) (navegador integrado de VS Code)** — Copilot lee el DOM a través de herramientas [MCP (Model Context Protocol)](https://modelcontextprotocol.io/), hace clic en botones y enlaces con `click_element`, introduce datos en formularios con `type_in_page` y obtiene el texto completo de la página con `read_page`. Son los "ojos y manos" de Copilot
+- **Navegación** — Aquí las herramientas [MCP](https://modelcontextprotocol.io/) permitieron leer páginas, pulsar botones y rellenar formularios. Las acciones dependen de la conexión y los permisos.
 
 ### Servicios web
 

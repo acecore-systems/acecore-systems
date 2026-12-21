@@ -2,7 +2,7 @@
 title: "Aligner l’expiration des connexions entre services : renouvellement et réauthentification"
 description: "Une conception générale distinguant connexion explicite, expiration côté serveur, cookies et fournisseur d’identité."
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Cas interne généralisé"
   text: "Fondé sur des changements de règles et leur déploiement en production. Durées et réglages internes sont omis ; le comportement à long terme de tous les utilisateurs et une sécurité exhaustive ne sont pas démontrés."
+processFigure:
+  title: "Expiration"
+  steps:
+    - title: "Entrée"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Expiration"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Mise à jour de novembre 2026 : une connexion normale peut réutiliser une session et un consentement valides. Un nouveau jeton ne vaut pas nouvelle authentification : après vérification de sa signature et des autres déclarations, contrôler l’`auth_time` et l’expiration d’origine. Navigation et renouvellement ne prolongent pas ce délai ; l’authentification supplémentaire des actions sensibles est distincte.
@@ -88,3 +101,29 @@ Le même contrat est vérifié pour la connexion et l’inscription, l’ajout o
 L’activation d’un second facteur, la connexion à la plateforme d’identité, le passage par la passerelle d’accès et une écriture protégée dans l’application sont également vérifiés séparément. Un test d’écriture limité ne remplace pas la vérification de tous les parcours OIDC formels et ne prouve pas qu’un compte désactivé est refusé. L’inscription, la configuration initiale, les écrans de modification et l’API utilisent les mêmes règles de saisie ; les tests vérifient ensemble les valeurs limites acceptées et rejetées. Aucune longueur particulière n’est présentée comme une norme universelle.
 
 Les écrans et les indications de callback sont aussi distincts pour la connexion et l’inscription. Afficher un écran ou vérifier l’état de santé ne vaut pas recette de la création effective d’un compte externe ou de l’octroi du consentement. Lors du retrait d’un fournisseur, le bouton, le callback, la configuration, les indications et les tests sont examinés ensemble, puis les parcours résiduels sont recherchés.
+
+## Expiration — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+Une activité à la minute 55 ne repousse pas la limite de 60. Contrôlez les unités et le cas d’égalité.

@@ -2,7 +2,7 @@
 title: "여러 서비스의 로그인 만료를 맞추기: 세션 갱신과 재인증의 경계"
 description: "명시적 로그인, 서버 만료, 쿠키, 인증 제공자 설정을 구분하는 로그인 기간 설계와 확인 범위."
 date: "2026-09-30T13:37:47+00:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["Authentication", "Session", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "내부 사례의 일반화"
   text: "여러 서비스의 정책 변경과 운영 배포 기록을 바탕으로 합니다. 구체적인 기간과 내부 설정은 공개하지 않으며 모든 사용자의 장기 동작이나 전체 보안을 입증하지 않습니다."
+processFigure:
+  title: "세션 만료"
+  steps:
+    - title: "입력"
+      description: "issued = 0"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "세션 만료"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "34 active"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026년 11월 업데이트: 일반 로그인은 유효한 인증 세션과 동의를 재사용할 수 있습니다. 새 token 발급을 새 인증으로 취급하지 말고 서명 등 검증 후 원래 `auth_time`과 만료를 확인합니다. 열람이나 token 재발급으로 원래 기한을 늘리지 않으며 중요 작업의 추가 인증은 별도로 설계합니다.
@@ -88,3 +101,29 @@ callout:
 추가 인증 요소, ID 제공자 로그인, 접근 게이트, 보호된 앱 쓰기도 각각 확인합니다. 제한된 쓰기 canary의 성공은 정식 OIDC 전체 경로나 정지 계정 거부 검사를 대신하지 않습니다. 등록·초기 설정·변경 화면·API에서 공통 입력 규칙을 참조하고 경계값의 거부와 허용을 같은 시험으로 확인합니다. 특정 글자 수를 일반 표준으로 제시하지 않습니다.
 
 로그인과 등록의 화면 및 callback 안내도 나눕니다. 표시나 health 확인만으로 실제 외부 계정 생성·동의 완료를 입증하지 않습니다. provider를 제거할 때 버튼·callback·설정·안내·시험을 함께 점검하고 남은 경로를 확인합니다.
+
+## 세션 만료 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const issued = 0;
+const absolute = 60;
+const idle = 15;
+for (const last of [20, 55]) {
+  const end = Math.min(issued + absolute, last + idle);
+  for (const now of [end - 1, end])
+    console.log(now, now < end ? "active" : "expired");
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+34 active
+35 expired
+59 active
+60 expired
+```
+
+55분에 활동해도 60분에 종료됩니다. 단위와 경계값이 같을 때의 처리를 확인하세요.

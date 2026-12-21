@@ -82,7 +82,8 @@ faq:
       answer: "For post_slug based reads, created_at ordering, duplicate checks, and soft deletion, D1 is a good fit. Larger community features need a broader design."
     - question: Is client-side Turnstile enough?
       answer: "No. The Pages Function must verify the Turnstile token with Cloudflare Siteverify before writing to D1."
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Choose custom blog comments based on your ability to handle approval and deletion, not storage alone. An external service suits delegated moderation; D1 suits custom UI and storage policies. For the first submission test, follow [Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) and verify failed validation creates no database record.
@@ -186,6 +187,35 @@ It also applies in-memory rate limits and persistent D1-backed limits. The persi
 The comment UI is marked with `data-pagefind-ignore`, and comments are loaded client-side. That means comments are not treated as indexed article content.
 
 For a corporate blog, that is intentional. The article body is reviewed content; comments are interaction. If comments should become searchable content, they need approval and static rendering as a separate design.
+
+## Comment visibility — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+Only comment 2 belongs on article a. If 1 appears check approval, if 3 appears check the article filter. Enforce both on the server.
 
 ## Summary
 

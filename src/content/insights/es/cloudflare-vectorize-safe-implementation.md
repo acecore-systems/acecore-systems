@@ -2,7 +2,7 @@
 title: "Guía de implementación de Cloudflare Vectorize: sincroniza HTML público de forma segura"
 description: "Una guía detallada para crear el corpus desde HTML público, mantener Pagefind disponible y operar una sincronización segura con Vectorize."
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags:
   ["Tecnología", "Cloudflare", "Vectorize", "Workers AI", "Búsqueda interna"]
@@ -116,6 +116,7 @@ faq:
       answer: "El embedding model, las dimensions y el metric se gestionan como un único contrato. Al cambiar de modelo, hay que comprobar el output shape real y migrar a otro index; nunca se mezclan vectors de dimensions distintas en un mismo index. Como la configuración del index no puede cambiarse después de crearlo, hay que comprobar la especificación oficial vigente y la salida real antes de crear uno."
     - question: ¿Cuándo se considera terminada la adopción?
       answer: "Un merge o un test local no bastan. En Preview comprobamos Pagefind y el fallback de la UI; en Production comprobamos la coincidencia entre el commit publicado y el corpus, la sincronización del index, la convergencia de mutations, la búsqueda relacionada, el rate limit y el procedimiento de detención antes de registrarlo como activo."
+articleKind: implementation
 ---
 
 > Al fallar la obtención del texto de Pages para el chat público, se guardó texto del corpus público en metadatos de Vectorize, manteniendo límites de fuente, idioma y cantidad. Solo se incluye contenido público. Comprobar respuestas JSON y SSE y evaluar la calidad son verificaciones distintas. [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -505,6 +506,38 @@ Pages Preview
 ```
 
 No es necesario añadir generación de respuestas con un LLM desde el principio. Primero conviene construir una búsqueda que devuelva páginas relacionadas de forma segura y que pueda evaluarse. Si más adelante se añade generación de respuestas, el texto recuperado, las URL que se pueden citar y las condiciones en las que no se debe responder deben definirse como otro contrato.
+
+## Respuestas de búsqueda — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+lookup
+empty
+error
+error
+```
+
+Con lookup recupera el texto publicado, con empty revisa la pregunta y con error la consulta al servicio. Conserva el índice anterior si se interrumpe la paginación.
 
 ## Resumen
 

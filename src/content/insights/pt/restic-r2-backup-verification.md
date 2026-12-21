@@ -2,7 +2,7 @@
 title: "Backups restic no R2: do armazenamento à restauração verificada"
 description: "Separar frescor, integridade e restauração no R2/restic: versão PostgreSQL após atualização do OS, runtime isolado Samba, testes DB/LDAP e condições da recuperação completa."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Recuperação completa exige outra verificação"
   text: "Foram realizados backups periódicos, monitoramento, retenção e extração/integridade de dados selecionados. Não foram demonstrados o início de todas as aplicações nem a recuperação de desastres com credenciais separadas."
+processFigure:
+  title: "Restauração"
+  steps:
+    - title: "Entrada"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Restauração"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Atualização de novembro de 2026: outro teste restaurou dados web e banco de dados de um snapshot criptografado em ambiente isolado e verificou a integridade. A proteção independente do armazenamento externo exige conferência separada. Recuperar e carregar o banco não prova que todos os aplicativos iniciam nem uma recuperação completa.
@@ -85,3 +98,33 @@ Em uma alteração adicional, verifica-se a atividade dos processos no mesmo hos
 Os dados são extraídos com <code>restore --verify</code> para um diretório temporário isolado. Depois de verificar os arquivos necessários e sua integridade, registra-se a correspondência entre o snapshot verificado e a configuração. Primeiro confirma-se a restauração dos dados-alvo; em seguida, revisa-se o que deve ser mantido antes do prune. A atualidade do backup é determinada por um snapshot que realmente terminou com sucesso, não pelo início do processo ou por suas novas tentativas.
 
 A restauração confirmada dos dados-alvo continua distinta da recuperação completa, que inclui iniciar todas as aplicações e recuperar suas credenciais. Para o tratamento de janelas de manutenção e falhas de coleta, consulte também [Monitoramento e investigação de incidentes](/insights/openclaw-monitoring-investigation/).
+
+## Restauração — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+Procure dados ausentes ou antigos. Confira data e destino da cópia, permissões e inicialização do banco.

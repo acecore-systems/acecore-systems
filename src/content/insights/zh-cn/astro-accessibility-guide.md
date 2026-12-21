@@ -2,7 +2,7 @@
 title: "Astro网站无障碍改进实践指南"
 description: "Astro无障碍改进可从联系表单等用户需要完成的任务开始。"
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Astro", "无障碍"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: '不是。如果HTML的语义使用正确，就不需要aria。aria属性是用来补充"仅靠HTML无法传达的信息"的，过度使用反而会导致屏幕阅读器的朗读变得冗余。'
     - question: PageSpeed的Accessibility达到100分就代表符合WCAG标准吗？
       answer: "即使达到100分也不能完全断言符合WCAG标准。Lighthouse的检查项目有限，有些标准（如逻辑阅读顺序、恰当的alt文案等）只能通过手动检查确认。需要自动测试和手动测试双管齐下。"
+articleKind: implementation
 ---
 
 Astro无障碍改进可从联系表单等用户需要完成的任务开始。用键盘输入、修正错误并完成操作，对照[W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/)检查标签与通知。能否完成任务应独立于下文的自动检查得分验证。
@@ -263,6 +264,27 @@ shortcuts: {
 复制到剪贴板成功时，动态更新 `aria-label` 为"已复制"，通过屏幕阅读器通知状态变化。
 
 ---
+
+## 表单标签 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+每个标签应当只匹配一个字段。同步修改 for 和 id，再点击标签并用读屏软件验证。
 
 ## 总结
 

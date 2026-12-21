@@ -82,7 +82,8 @@ faq:
       answer: La probabilité que le serveur de réception classe le message comme spam augmente. Gmail en particulier est strict et exige de plus en plus le PASS des deux, SPF et DKIM.
     - question: Que deviennent les données si l'on résilie Zoho Workplace ?
       answer: À l'expiration du forfait payant, le compte passe au forfait gratuit. Le forfait gratuit a aussi des limites de stockage, il est donc recommandé d'exporter les données nécessaires au préalable. La suppression du compte entraîne la perte définitive de toutes les données.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **Ajout du 26 septembre 2026 :** Les prix, étapes du tableau de bord et valeurs DNS décrivent la migration de l’époque. Ne les recopiez pas pour un autre domaine sans consulter les informations actuelles de [KAGOYA MAIL](https://www.kagoya.jp/mail/) et [Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html), votre contrat et les valeurs d’authentification propres à votre domaine.
@@ -259,6 +260,31 @@ Une fois l'inventaire des données terminé et les envois/réceptions fonctionne
 5. Sélectionnez le motif et confirmez **Passer au plan gratuit**
 
 Si la case « Downgrade automatique à la fin de la période de facturation en cours » est cochée, le plan payant reste actif jusqu'à son terme, puis passe automatiquement au plan gratuit. Par précaution, en cas de rollback nécessaire, il est recommandé de conserver une période d'observation en plan gratuit avant la suppression définitive.
+
+## Dossiers de courrier — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+Malgré des totaux identiques, m2 manque dans la boîte de réception. Vérifiez date et dossiers. Contrôlez aussi textes et pièces jointes car les identifiants peuvent manquer ou se répéter.
 
 ## Conclusion
 

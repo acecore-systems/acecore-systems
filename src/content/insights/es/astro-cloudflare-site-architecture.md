@@ -2,7 +2,7 @@
 title: "Diseñar un sitio Astro + Cloudflare que crece función por función"
 description: "Cómo combinamos Astro y Cloudflare Pages con chat de contacto con IA, Sveltia CMS, blog multilingüe, CTA de servicios, renderizado seguro de Markdown y comentarios sin servicios externos."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "Astro", "Cloudflare", "Sitio web", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -97,6 +97,7 @@ linkCards:
     title: Comentarios de blog usando solo Cloudflare
     description: Comentarios sin servicio externo, con Pages Functions, D1 y Turnstile.
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 Antes de añadir CMS o búsqueda a Astro y Cloudflare, distingue editores, datos públicos y procesamiento por usuario. Parte de artículos estáticos y Functions para envíos o API externas; consulta solo las conexiones necesarias en [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) para acotar el alcance.
@@ -224,6 +225,30 @@ Para otro sitio con una estructura similar, el orden práctico es:
 4. Añadir guía con chat de IA y CTA de servicios.
 5. Proteger enlaces Markdown, prefill de formulario, Origin checks y rate limits.
 6. Añadir comentarios dentro de Cloudflare solo cuando sean necesarios.
+
+## Páginas publicadas — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+Si quedan borradores visibles, revisa las bajas. Confirma el entorno y la paginación completa antes de borrar.
 
 ## Cierre
 

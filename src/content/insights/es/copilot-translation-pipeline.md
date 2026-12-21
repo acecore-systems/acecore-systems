@@ -2,7 +2,7 @@
 title: "Cómo gestionar un blog multilingüe con Sveltia CMS"
 description: "Publicar ocho traducciones estáticas desde japonés: protección de cifras, URL y código en OpenAI Batch, validación completa antes de escribir, PR, CI y publicación conectada a GitHub."
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnología", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -79,6 +79,7 @@ faq:
       answer: "El problema no es usar IA, sino publicar muchas páginas sin valor. Hay que revisar terminología, enlaces, datos y naturalidad antes de publicar."
     - question: ¿Las páginas traducidas son contenido duplicado?
       answer: "Google indica que las versiones localizadas solo son duplicadas si el contenido principal no está traducido. Mantén las variantes conectadas con hreflang."
+articleKind: implementation
 ---
 
 > Actualización del 17 de noviembre de 2026: las traducciones nuevas usaban entonces OpenAI Responses Batch con `gpt-6.1-terra` y razonamiento `medium`. En el [PR real de recogida #189](https://github.com/acecore-systems/acecore-systems/pull/189), siete idiomas usaron resultados Batch y se corrigieron cinco fechas alemanas frente al original. Recogida, validación, integración y publicación se comprueban por separado.
@@ -234,6 +235,32 @@ Markdown mezcla texto, URLs, código y frontmatter. Sin reglas, se rompen enlace
 - El slug traducido debe coincidir con el original.
 - Los enlaces internos en una traducción deben apuntar al locale correcto.
 - La IA acelera, pero la revisión humana sigue siendo necesaria.
+
+## Enlaces traducidos — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+ok
+review
+review
+```
+
+Cuenta apariciones para admitir cambios de orden y detectar omisiones o duplicados. Asocia primero las URL locales al identificador de artículo.
 
 ## Referencias
 

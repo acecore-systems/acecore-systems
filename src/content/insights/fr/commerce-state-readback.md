@@ -2,9 +2,23 @@
 title: "Relire et rapprocher les états des systèmes e-commerce : distinguer produits, expéditions et examen des annonces"
 description: "Découvrez comment vérifier séparément les états de la base de données de la boutique, du fabricant et de Merchant Center, sans confondre l’acceptation d’un envoi avec la publication, l’expédition ou la diffusion d’annonces."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["E-commerce", "API", "Exploitation"]
+processFigure:
+  title: "Commandes"
+  steps:
+    - title: "Entrée"
+      description: "expected = 3"
+      icon: i-lucide-inbox
+    - title: "Contrôle"
+      description: "Commandes"
+      icon: i-lucide-settings
+    - title: "Résultat"
+      description: "3 matched"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Dans le commerce en ligne, l’enregistrement des produits, les commandes auprès du fabricant, la livraison et l’envoi des informations produit à des services externes suivent des processus distincts. Un enregistrement de réussite dans un système ne suffit pas à établir l’état actuel des autres. Voici comment aborder leur rapprochement par lecture.
@@ -37,3 +51,31 @@ L’acceptation ne garantit ni la concordance après traitement ni la diffusion 
 ## Ne pas répéter une écriture dont le résultat est inconnu
 
 Si la réponse à une création ou à un envoi est perdue, supposer un échec et renvoyer la demande peut créer des doublons. Vérifiez d’abord l’état en lisant l’élément concerné et son historique ; si vous ne pouvez pas le déterminer, mettez l’opération en attente. Lors du rapprochement des expéditions, ne publiez pas dans les journaux accessibles publiquement de commandes réelles ou d’informations de suivi contenant des données personnelles : seules les personnes responsables qui en ont besoin doivent les consulter. Testez d’abord les 4 cas suivants avec des commandes fictives : traitement normal, retard, données non récupérées et divergence. Date de vérification : 2026-11-17.
+
+## Commandes — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const expected = 3;
+for (const quantity of [3, 0, null]) {
+  console.log(
+    quantity,
+    quantity == null
+      ? "unknown"
+      : quantity === expected
+        ? "matched"
+        : "reconcile",
+  );
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+3 matched
+0 reconcile
+null unknown
+```
+
+Zéro signale une quantité différente. Une lecture impossible laisse le résultat inconnu. Vérifiez numéro et version avant tout renvoi.

@@ -82,7 +82,8 @@ faq:
       answer: "Pour lire par post_slug, trier par date, masquer avec deleted_at, limiter par client et détecter les doublons, D1 convient bien."
     - question: Turnstile côté client suffit-il ?
       answer: "Non. La Pages Function doit vérifier le token avec Siteverify avant d'écrire dans D1."
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 Choisissez des commentaires internes selon votre capacité à approuver et supprimer, pas seulement le stockage. Un service externe permet de déléguer la modération ; D1 offre UI et politique de stockage propres. Suivez [Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) et vérifiez qu’une validation échouée ne crée aucun enregistrement.
@@ -157,6 +158,35 @@ Le rate limit existe en mémoire et dans D1. Le client est identifié par un has
 Les commentaires sont chargés côté client et la section utilise `data-pagefind-ignore`. Ils ne sont pas indexés comme contenu principal.
 
 Pour un blog d'entreprise, c'est un choix sain : l'article est éditorial, les commentaires sont interactifs.
+
+## Commentaires — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+a [ 2 ]
+c []
+```
+
+Seul 2 apparaît pour a. Pour 1 vérifiez la modération, pour 3 le filtre d’article. Appliquez les deux côté serveur.
 
 ## Résumé
 

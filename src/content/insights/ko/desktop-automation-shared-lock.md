@@ -2,9 +2,23 @@
 title: "인증 화면의 자동 조작을 안전하게 분리하기: 공유 데스크톱의 동시 입력 방지"
 description: "여러 자동화가 같은 화면을 조작할 때 상호 배제의 범위, 충돌 시 중단, 전송 직전 재확인을 어떻게 설계할지 소개합니다."
 date: "2026-11-17T12:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["인증", "자동화", "운영"]
+processFigure:
+  title: "잠금 소유권"
+  steps:
+    - title: "입력"
+      description: "owner"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "잠금 소유권"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "1 enter"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 여러 자동화가 같은 데스크톱을 동시에 조작하면 한쪽이 연 화면에 다른 쪽이 입력할 수 있습니다. 인증 화면을 다룰 때는 화면 조작을 한 번에 하나로 제한하고 전송 직전에 대상을 확인하는 것이 중요합니다. 비밀 정보나 실제 접속 대상을 사용하지 않는 합성 시험을 예로 설명합니다.
@@ -33,3 +47,35 @@ tags: ["인증", "자동화", "운영"]
 ## 먼저 시도할 것
 
 가상의 양식을 준비하고 두 처리를 동시에 시작합니다. 한쪽만 조작하고 다른 쪽은 입력 전에 중단하는지, 처리 도중 예외가 발생해도 다음 처리가 재개될 수 있는지 확인합니다. 도중에 화면이 바뀌는 경우도 추가하고, 재확인에 실패하면 전송하지 않도록 합니다. 확인일: 2026년 11월 17일.
+
+## 잠금 소유권 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+let owner;
+function acquire(id) {
+  if (owner === undefined) owner = id;
+  console.log(id, owner === id ? "enter" : "wait");
+}
+function release(id) {
+  if (owner === id) owner = undefined;
+}
+acquire(1);
+acquire(2);
+release(1);
+acquire(2);
+release(1);
+console.log("owner", owner);
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+1 enter
+2 wait
+2 enter
+owner 2
+```
+
+요청마다 새 ID를 씁니다. 늦은 해제가 새 소유자에게 영향을 주면 안 됩니다. 공유 저장소에서 비교와 변경을 원자적으로 처리하고 조작 전 다시 확인하세요.

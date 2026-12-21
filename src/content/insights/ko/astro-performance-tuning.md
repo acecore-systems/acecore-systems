@@ -2,7 +2,7 @@
 title: "Astro 사이트의 PageSpeed를 개선하는 실전 기법"
 description: "Astro PageSpeed를 개선할 때는 느린 페이지의 LCP 요소와 로딩 시간 구성을 먼저 확인하고 이미지, CSS, 폰트 중 지배적인 지연부터 처리하세요."
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Astro", "성능"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "Cloudflare Images 성능은 원본, 변환, 캐시 상태에 따라 달라집니다. 최초 변환이나 캐시 미스는 원본 이미지를 가져오므로 같은 조건에서 LCP 후보를 측정하고 필요한 경우에만 responsive preload를 검토합니다."
     - question: AdSense 로딩 제어가 수익에 영향을 주나요?
       answer: "영향은 광고 위치와 방문자 행동에 따라 달라집니다. 변경 전후의 조회 가능성, 광고 요청, 수익을 비교하고 성능 지표와 분리해 평가하세요."
+articleKind: implementation
 ---
 
 Astro PageSpeed를 개선할 때는 느린 페이지의 LCP 요소와 로딩 시간 구성을 먼저 확인하고 이미지, CSS, 폰트 중 지배적인 지연부터 처리하세요. [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp)를 참고해 변경 전후 조건을 맞추면 모든 설정을 복사하지 않고 사이트에 맞는 개선을 선택할 수 있습니다.
@@ -273,6 +274,32 @@ Google Analytics 4는 `pointerdown`, `keydown`, `touchstart`, `scroll` 중 하�
 8. **캐시 헤더가 설정되어 있는가?**: immutable은 해시 자산에만 적용
 
 ---
+
+## 이미지 전송량 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+URL, 화면 폭, 캐시 상태를 고정하고 각 조건에서 세 번 측정합니다. 절감량이 음수라면 이미지 선택을 확인하세요.
 
 ## 정리
 

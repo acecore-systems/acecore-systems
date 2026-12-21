@@ -2,10 +2,23 @@
 title: "Usar registros públicos para generar candidatos para el CRM: conservar la fuente y los cambios para su revisión humana"
 description: "Presentamos un diseño que separa los archivos originales de los datos públicos de los momentos de observación y evita reflejar automáticamente en la información existente de las empresas los duplicados, las desapariciones y los cambios de los candidatos."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["Datos", "CRM", "Operaciones"]
+processFigure:
+  title: "Importación"
+  steps:
+    - title: "Entrada"
+      description: "seen"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Importación"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: '["A",1] new'
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Al generar candidatos para el CRM a partir de registros públicos, los establecimientos con el mismo nombre no pertenecen necesariamente a la misma empresa. En lugar de vincular directamente las actualizaciones de los datos de origen o la desaparición de filas con la actualización de la información existente de las empresas o con su cierre, se permite que una persona compruebe la fuente y los cambios.
@@ -40,3 +53,32 @@ Otra causa de 0 altas es una columna renombrada que impida leer las filas. Cuent
 ## Pasos para una primera prueba
 
 Prepare 2 versiones de un CSV ficticio pequeño e incluya una fila idéntica, una fila modificada, una fila desaparecida y 2 filas con el mismo nombre. Guarde los archivos originales y los momentos de observación, muestre solo los candidatos y compruebe que los datos existentes no cambian. Si falla la obtención o cambian las condiciones de uso, detenga el proceso y reanúdelo después de que una persona compruebe los datos de origen. Decida también el período de conservación y el método de eliminación antes de ponerlo en funcionamiento. Fecha de comprobación: 17/11/2026.
+
+## Importación — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+Combina fuente e identificador estable. La numeración cambia al ordenar. Confirma la identidad de la empresa antes de fusionar.

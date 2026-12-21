@@ -4,7 +4,7 @@ description: "Compilamos os procedimentos para implementar corretamente dados es
 date: 2026-03-25T11:00
 author: gui
 tags: ["Tecnologia", "Astro", "SEO"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/astro-seo-and-structured-data-cover-v2.webp"
 callout:
   type: tip
@@ -55,6 +55,7 @@ faq:
       answer: "1200×630px é o recomendado. Ao exibir como summary_large_image no X (Twitter), essa proporção é ideal."
     - question: A priority do sitemap afeta o SEO?
       answer: "O Google ignora `priority` e `changefreq`; inventar valores não traz benefício de SEO."
+articleKind: implementation
 ---
 
 Comece o SEO do Astro conferindo title, description, canonical e JSON-LD no HTML gerado de um artigo representativo com o conteúdo visível. Valide campos obrigatórios com [Google: Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) e confira Search Console após publicar. Sintaxe correta não garante resultados avançados nem posições.
@@ -197,6 +198,28 @@ Por fim, compilamos os pontos a verificar para melhoria de SEO de um site Astro.
 Essas configurações ajudam a transmitir conteúdo público aos buscadores. As posições não dependem apenas de qualidade e frequência de atualização, e configurar não comprova aumento de tráfego. Use consultas, impressões e taxas de cliques posteriores para melhorar respostas às necessidades do leitor.
 
 ---
+
+## URL canônica — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const canonical = "https://example.org/blog/a/";
+for (const path of ["/blog/a/", "/blog/a", "/blog/b/"]) {
+  const page = new URL(path, canonical).href;
+  console.log(page, page === canonical ? "ok" : "check");
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+https://example.org/blog/a/ ok
+https://example.org/blog/a check
+https://example.org/blog/b/ check
+```
+
+Compare mainEntityOfPage com a URL canônica após resolver caminhos relativos. Confira a barra final depois do redirecionamento.
 
 ## Série que inclui este artigo
 

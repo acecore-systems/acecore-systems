@@ -2,7 +2,7 @@
 title: "Techniques pratiques pour améliorer PageSpeed sur un site Astro"
 description: "Pour améliorer PageSpeed sur Astro, identifiez l’élément LCP et les étapes de chargement de la page lente, puis traitez l’attente dominante : images, CSS ou polices."
 date: 2026-03-15T00:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technologie", "Astro", "Performance"]
 image: "/images/insights/covers/astro-performance-tuning-cover-v2.webp"
@@ -54,6 +54,7 @@ faq:
       answer: "Les performances de Cloudflare Images dépendent de la source, de la transformation et de l'état du cache. Une première transformation ou un échec de cache récupère encore l'image source ; mesurez le candidat LCP dans les mêmes conditions et envisagez un responsive preload uniquement si nécessaire."
     - question: Le contrôle de chargement AdSense affecte-t-il les revenus ?
       answer: "L'effet varie selon l'emplacement publicitaire et le comportement des visiteurs. Comparez la visibilité, les requêtes publicitaires et les revenus avant et après, séparément des mesures de performance."
+articleKind: implementation
 ---
 
 Pour améliorer PageSpeed sur Astro, identifiez l’élément LCP et les étapes de chargement de la page lente, puis traitez l’attente dominante : images, CSS ou polices. Utilisez [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) pour comparer dans les mêmes conditions et choisir les mesures adaptées à votre site.
@@ -273,6 +274,32 @@ Le bloc suivant documente les réglages actuels du fichier `_headers` de Cloudfl
 8. **Les en-têtes de cache sont-ils configurés** : limiter immutable aux assets hashés
 
 ---
+
+## Poids des images — Test local
+
+Dans un dossier vide, enregistrez le code sous `check.mjs` et lancez `node check.mjs`. Node.js 24.24.0 suffit.
+
+```js
+function median3(values) {
+  return [...values].sort((a, b) => a - b)[1];
+}
+const before = median3([810, 820, 2600]);
+for (const after of [
+  [490, 510, 500],
+  [900, 840, 830],
+]) {
+  console.log("saved KiB", before - median3(after));
+}
+```
+
+**Sortie vérifiée (2026-12-21)**
+
+```text
+saved KiB 320
+saved KiB -20
+```
+
+Mesurez trois transferts par variante à URL, largeur et cache identiques. Si le gain est négatif, vérifiez le choix des images.
 
 ## Conclusion
 

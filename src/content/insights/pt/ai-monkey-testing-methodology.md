@@ -4,7 +4,7 @@ description: "Para iniciar testes exploratórios com IA e Playwright, delimite a
 date: 2026-03-25T14:00
 author: gui
 tags: ["Tecnologia", "GitHub Copilot", "VS Code", "Astro", "Site"]
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 image: "/images/insights/covers/ai-monkey-testing-methodology-cover-v2.webp"
 callout:
   type: tip
@@ -52,6 +52,7 @@ faq:
       answer: "Sim. A mesma abordagem é possível em sites SPA ou SSR. No entanto, para páginas que requerem autenticação de login, é necessário um mecanismo para gerenciar credenciais de teste com segurança."
     - question: A IA também pode corrigir bugs encontrados nos testes?
       answer: "No modo agente, é possível ler e escrever arquivos, então o fluxo completo de detecção, correção e verificação de build pode ser concluído dentro de uma sessão. Neste artigo, descobrimos 2 bugs e os corrigimos na hora."
+articleKind: implementation
 ---
 
 Para iniciar testes exploratórios com IA e Playwright, delimite a navegação e os formulários permitidos e registre reprodução e resultado esperado. Use [Playwright: Best Practices](https://playwright.dev/docs/best-practices) para criar testes de regressão repetíveis. As contagens de rotas e violações são observações históricas, sem comprovar cobertura completa.
@@ -339,6 +340,32 @@ O monkey testing com IA possui algumas restrições.
 A responsividade CSS foi verificada de forma alternativa, analisando diretamente o arquivo CSS da saída do build e confirmando que as media queries `@media(min-width:768px)` foram geradas corretamente.
 
 ---
+
+## Cobertura — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const targets = ["/", "/help/", "/contact/"];
+const visits = new Map([
+  ["/", 200],
+  ["/help/", 500],
+]);
+for (const path of targets) {
+  const status = visits.get(path);
+  console.log(path, status === undefined ? "unvisited" : status);
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+/ 200
+/help/ 500
+/contact/ unvisited
+```
+
+Separe páginas sem visita de erros HTTP. Uniformize as barras finais antes de comparar a lista com o registro.
 
 ## Conclusão
 

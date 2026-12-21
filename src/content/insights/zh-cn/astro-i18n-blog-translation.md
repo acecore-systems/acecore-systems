@@ -2,7 +2,7 @@
 title: "如何让 Astro 博客支持 9 种语言——翻译、URL 和 hreflang 实现记录"
 description: "以支持 9 种语言的 Astro 博客为例，介绍如何组织翻译文件、为不同语言设计 URL、只将已翻译的文章列入站点地图，并用 hreflang 关联各语言版本。"
 date: 2026-03-25T10:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技术", "Astro", "i18n", "网站"]
 image: "/images/insights/covers/astro-i18n-blog-translation-cover-v2.webp"
@@ -64,6 +64,7 @@ faq:
       answer: "没有翻译文件的 locale 不会生成文章 URL。日语版继续通过原 URL 发布，切换语言时则跳转到目标 locale 的博客列表。"
     - question: 添加新文章时也必须翻译吗？
       answer: "发布日语版不要求必须提供翻译。如需添加翻译，只需在对应语言目录中放置同名 Markdown 文件，该语言的文章 URL、sitemap 和 hreflang 就会被纳入生成范围。"
+articleKind: implementation
 ---
 
 > 2026年11月17日更新：本文8种语言的更新通过[翻译PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)回收：7种语言使用Batch输出，德语修正了5处日期。当时的新翻译使用 `gpt-6.1-terra`、`medium` 推理的Responses Batch。参见[翻译流程](/insights/copilot-translation-pipeline/)。
@@ -453,6 +454,31 @@ export const getStaticPaths = () =>
 ```
 
 `BaseLayout.astro` 的 `<link rel="alternate" type="application/rss+xml">` 也会根据 locale 自动设置 RSS URL。
+
+## 语言链接 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const versions = { ja: "/guide/", en: "/en/guide/", fr: null };
+for (const [lang, path] of Object.entries(versions)) {
+  if (!path) continue;
+  for (const [alt, url] of Object.entries(versions)) {
+    if (url) console.log(lang, alt, new URL(url, "https://example.org").href);
+  }
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+ja ja https://example.org/guide/
+ja en https://example.org/en/guide/
+en ja https://example.org/guide/
+en en https://example.org/en/guide/
+```
+
+两个已发布版本都应指向自身和对方。缺失时检查分组标识及生成的 head。排除尚未发布的 fr。
 
 ## 总结
 

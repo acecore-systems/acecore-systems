@@ -2,10 +2,23 @@
 title: "Reduzir separadamente as execuções duplicadas do GitHub Actions e o tempo de build do Gradle"
 description: "Revisamos as condições que iniciam execuções duplicadas de CI em push e PR e comparamos o cache do Gradle para Android no mesmo commit. Apresentamos os critérios de decisão e os limites das medições."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "Operações"]
+processFigure:
+  title: "Custo de cache"
+  steps:
+    - title: "Entrada"
+      description: "cold = 120"
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Custo de cache"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "saved 40"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 Se o CI do Android repete os mesmos processos a cada execução, uma comparação que inclua o tempo de restauração do cache pode ajudar a decidir se vale a pena adotá-lo. Usamos um teste no mesmo commit do job Android do DaysChat para mostrar como verificamos a velocidade e a reprodutibilidade.
@@ -51,3 +64,28 @@ O [cache de build do Gradle](https://docs.gradle.org/current/userguide/build_cac
 Restrinja quem pode salvar o cache e configure o sistema para que alterações não confiáveis não atualizem o cache compartilhado. O [cache de dependências do GitHub Actions](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching) tem restrições de acesso e recomendações de uso. Não use o cache para armazenar segredos e monitore conjuntamente o tamanho, os tempos de salvamento e restauração e a duração total do job.
 
 Primeiro, limite o escopo a 1 job e registre os artefatos e os tempos da primeira execução e da nova execução no mesmo commit. Mesmo que haja redução, verifique separadamente se o build funciona normalmente com outras alterações ou quando o cache está ausente. Data da verificação: 2026-11-17.
+
+## Custo de cache — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+Com compilação de 70 segundos, restaurar em mais de 50 elimina o ganho. Inclua a gravação e compare em condições iguais.

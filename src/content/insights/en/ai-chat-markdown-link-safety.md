@@ -2,7 +2,7 @@
 title: "Implementation Design for Safely Rendering Markdown Links in AI Chat Responses"
 description: "Implementation notes on safely converting Markdown links in AI chat responses to HTML. By allowing whitespace around URLs and treating trimming, allowlisting, DOM creation, fallbacks, and test cases as separate concerns, you can build a renderer that is easy to reuse on other sites."
 date: 2026-06-07T14:30
-lastUpdated: "2026-11-12T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Technology", "Website", "AI", "Security", "Astro"]
 image: "/images/insights/covers/ai-chat-markdown-link-safety-cover-v2.webp"
@@ -77,6 +77,7 @@ faq:
       answer: The key is not whether whitespace itself is allowed, but what you allow after trimming. If you validate the trimmed href against an allowlist, you can handle variations in the model's formatting while preserving security.
     - question: Should URLs that cannot be allowed be removed?
       answer: In many cases, displaying them as text rather than removing them makes debugging easier and preserves the response context for users. However, if your policy is to hide suspicious strings completely, you may instead choose to drop the entire link.
+articleKind: implementation
 ---
 
 If a link in an AI response remains a plain string, first pass the same input through parsing, URL validation, and DOM rendering in sequence to identify which stage is failing. Use a text-oriented API such as [MDN: textContent](https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent) for displayed text, and keep the decision to turn a URL into a link separate from HTML interpretation. This is the starting point for applying the approach to an existing chat.
@@ -240,6 +241,34 @@ The Markdown needed in an AI chat can be limited.
 Supporting tables, images, HTML, footnotes, and deeply nested headings makes the renderer's responsibilities grow rapidly. In a chat UI, providing readable guidance is enough.
 
 If the need arises, using an established Markdown library is another option. Even then, decide separately whether to allow HTML, how to restrict URLs, and what to add to external links.
+
+## Link destinations — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const base = new URL("https://example.org/");
+for (const raw of [
+  "/help",
+  "//other.example/",
+  "https://example.org.evil/",
+  "https://[",
+]) {
+  const url = URL.parse(raw, base);
+  console.log(raw, url?.origin === base.origin ? url.pathname : "skip");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+/help /help
+//other.example/ skip
+https://example.org.evil/ skip
+https://[ skip
+```
+
+On skip, render plain text. Two leading slashes can change hosts. If relative links fail too, check the base URL before rendering.
 
 ## Summary
 

@@ -2,7 +2,7 @@
 title: "Astro View Transitions의 함정과 해결책 — UX 및 코드 품질 개선 가이드"
 description: "Astro View Transitions에서 스크립트가 작동하지 않는 문제의 해결 패턴, Pagefind 전문 검색 도입, TypeScript 타입 안전성 강화, 상수 중앙 관리 등 UX와 코드 품질 개선을 위한 실전 가이드."
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["기술", "Astro", "웹사이트"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefind는 정적 사이트용으로 설계되어 수천 페이지에서도 빠르게 작동합니다. 검색 인덱스는 빌드 시 생성되고 브라우저에서 실행되므로 서버 부하가 없습니다."
     - question: TypeScript 타입 오류를 무시해도 코드가 작동하나요?
       answer: "작동은 하지만, 타입 오류는 잠재적 버그의 징후입니다. 특히 Astro의 콘텐츠 스키마를 타입 안전하게 만들면 템플릿 내에서 프로퍼티 접근에 IDE 자동 완성이 활성화되어 개발 효율이 크게 향상됩니다."
+articleKind: implementation
 ---
 
 페이지 이동 후에만 메뉴나 검색이 작동하지 않으면 직접 로드와 ClientRouter 이동을 비교해 초기화 시점을 확인하세요. [Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/)의 생명주기에 맞춰 이벤트 등록을 정리하고 뒤로·앞으로 이동과 중복 실행도 확인하세요.
@@ -274,6 +275,33 @@ html {
 ```
 
 ---
+
+## 중복 클릭 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+clicks 1
+```
+
+두 번 초기화해도 클릭 한 번에 한 번만 호출됩니다. abort를 빼면 두 번 호출됩니다. 전환 후 교체된 요소는 다시 찾으세요.
 
 ## 정리
 

@@ -2,7 +2,7 @@
 title: "Preventing AI Replies from Making Promises They Cannot Keep"
 description: "Prevent AI from promising actions it cannot perform. Covers conversation context, measured attendance, freshness and retrieval failure, persona-based announcements, similar-copy suppression and pre-send gates."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "A generalized case; no specific conversation is published"
   text: "This case covers policy and classification changes, pre-send checks, tests, delivery, and limited operational review. It includes no other person's posts or account, and does not prove that every phrasing of an incorrect promise can be prevented."
+processFigure:
+  title: "Action receipts"
+  steps:
+    - title: "Input"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "Check"
+      description: "Action receipts"
+      icon: i-lucide-settings
+    - title: "Result"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > November 2026 update: An explicit request by the original poster and approval of the proposed text are separate steps. Check request state and duplicates before sending; if the result is uncertain, reconcile it rather than automatically resend. Approval and successful publication are also separate.
@@ -85,3 +98,28 @@ Passing copy checks is only one condition. Recheck posting account, session, res
 The classification and pre-send checks were revised, regression tests were run, generated drafts were reviewed, and limited operational observation took place after delivery. This does not demonstrate safety for every conversation, paraphrase, or model change. External sending also requires operational authorization and approval in addition to content checks. The retrieval-side stop described above was reviewed in code and a PR; its operation in production remains unverified.
 
 For the search-input boundary, see [Safely Synchronizing Public HTML with Vectorize](/en/insights/cloudflare-vectorize-safe-implementation/); for rendering, see [Safely Rendering Markdown Links in AI Chat Answers](/en/insights/ai-chat-markdown-link-safety/).
+
+## Action receipts — Local test
+
+In an empty folder, save the code as `check.mjs` and run `node check.mjs`. Only built-in Node.js 24.24.0 features are needed.
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**Observed output (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+Get the receipt from the executor. An unauthorized action stays on hold even with a receipt. Review still requires a person before sending.

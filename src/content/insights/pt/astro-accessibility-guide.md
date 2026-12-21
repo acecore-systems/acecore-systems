@@ -2,7 +2,7 @@
 title: "Melhorias práticas de acessibilidade para um site Astro"
 description: "Priorize a acessibilidade do Astro a partir de uma tarefa real, como um formulário de contato."
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Acessibilidade"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: 'Não. Se a semântica HTML estiver correta, aria não é necessário. Atributos aria servem para complementar "informações que o HTML sozinho não consegue transmitir", e o uso excessivo pode tornar a leitura pelo leitor de tela redundante.'
     - question: Se o Accessibility do PageSpeed está em 100 pontos, o site é compatível com WCAG?
       answer: "Mesmo com 100 pontos, não se pode garantir conformidade total com WCAG. O Lighthouse tem itens de verificação limitados, e existem critérios que só podem ser confirmados manualmente (ordem lógica de leitura, texto alt adequado, etc.). São necessários tanto testes automáticos quanto manuais."
+articleKind: implementation
 ---
 
 Priorize a acessibilidade do Astro a partir de uma tarefa real, como um formulário de contato. Use o teclado para preencher, corrigir erros e concluir, conferindo rótulos e avisos com [W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/). Verifique a conclusão separadamente das pontuações automáticas.
@@ -265,6 +266,27 @@ Defina `aria-current="page"` no número da página atual, notificando ao leitor 
 Ao copiar com sucesso para a área de transferência, atualize dinamicamente o `aria-label` para "Copiado" e notifique a mudança de estado ao leitor de tela.
 
 ---
+
+## Rótulos — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+Cada rótulo deve ter um destino. Corrija for e id juntos e teste o clique e o leitor de tela.
 
 ## Conclusão
 

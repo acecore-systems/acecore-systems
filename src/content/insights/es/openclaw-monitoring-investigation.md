@@ -2,7 +2,7 @@
 title: "Supervisión e investigación con OpenClaw: detección, pruebas y decisiones"
 description: "Cómo combinar comprobaciones periódicas e investigaciones limitadas, distinguiendo la operación verificada de la recuperación aún no probada."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Alcance de la verificación"
   text: "Caso interno generalizado. Se comprobaron ejecuciones periódicas, investigaciones controladas y conservación de pruebas al agotar el tiempo. No se demostró la precisión en incidentes reales ni la recuperación automática."
+processFigure:
+  title: "Datos ausentes"
+  steps:
+    - title: "Entrada"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Datos ausentes"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Actualización de noviembre de 2026: al trasladar la supervisión se identificó el host y se verificaron una prueba sin avisos y la ejecución programada en destino. Otra vía solo se probó con respuestas sintéticas; no se confirmó la aceptación de un mensaje real de Discord.
@@ -84,3 +97,25 @@ En la supervisión de copias de seguridad se cambió el comportamiento para no e
 También se distinguen la puesta en cola de una notificación, el intento de envío, el resultado de la API y la recepción real. La recepción de la prueba de conexión se describe en [el artículo sobre alertas de Talk](/insights/nextcloud-talk-operations-notifications/); la restauración de los datos objetivo, en [el artículo sobre restic](/insights/restic-r2-backup-verification/); y el análisis de las esperas de almacenamiento, en [la investigación de latencia de Minecraft](/insights/minecraft-latency-investigation/).
 
 También se revisaron ejemplos operativos que registran tendencias diarias de fallos, revisiones periódicas y pruebas de recuperación de datos aislados. Cada uno conserva su alcance y resultado; eso no equivale a cerrar un incidente ni a aceptar el producto completo o demostrar una reparación automática.
+
+## Datos ausentes — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+Si falta una muestra, conserva el último fallo conocido. Muestra la hora y vuelve a comprobar datos antiguos antes de intervenir.

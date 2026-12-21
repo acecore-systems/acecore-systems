@@ -82,7 +82,8 @@ faq:
       answer: 수신 측 메일 서버가 스팸으로 판정할 확률이 높아집니다. 특히 Gmail은 엄격해져서, SPF와 DKIM 모두 PASS해야 하는 경우가 증가하고 있습니다.
     - question: Zoho Workplace를 해약하면 데이터는 어떻게 되나요?
       answer: 유료 플랜이 만료되면 무료 플랜으로 전환됩니다. 무료 플랜에도 용량 제한이 있으므로, 필요한 데이터는 사전에 내보내야 합니다. 계정 자체를 삭제하면 모든 데이터가 영구 삭제됩니다.
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 > **2026년 9월 26일 추가:** 아래 요금, 관리 화면 단계, DNS 값은 당시 이전 기록입니다. 다른 도메인에 그대로 복사하지 말고 [KAGOYA MAIL](https://www.kagoya.jp/mail/)과 [Zoho Workplace](https://www.zoho.com/jp/workplace/pricing.html)의 현재 안내, 본인의 계약과 도메인별 인증 값을 확인하세요.
@@ -259,6 +260,31 @@ Zoho Workplace는 메일 외에도 WorkDrive, Cliq, Calendar, Contacts 등 다�
 5. 이유를 선택하고 **무료 플랜으로 전환**을 확인
 
 "현재 결제 기간 종료 시 자동으로 다운그레이드"가 체크되어 있으면, 기간이 끝날 때까지 유료 플랜 기능을 계속 사용할 수 있으며 그 후 자동으로 무료 플랜으로 전환됩니다. 롤백 안전망을 유지하기 위해, 즉시 삭제하지 않고 무료 플랜에서 잠시 관찰하는 것을 추천합니다.
+
+## 메일 폴더 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const source = { inbox: ["m1", "m2"], archive: ["m3"] };
+const target = { inbox: ["m1", "m3"], archive: ["m3"] };
+for (const [folder, ids] of Object.entries(source)) {
+  const copied = new Set(target[folder] ?? []);
+  console.log(
+    folder,
+    ids.filter((id) => !copied.has(id)),
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+inbox [ 'm2' ]
+archive []
+```
+
+총수가 같아도 받은편지함의 m2가 빠졌습니다. 이전 시각과 폴더 대응을 확인하세요. ID가 없거나 중복될 수 있어 본문과 첨부도 표본 검사합니다.
 
 ## 핵심 정리
 

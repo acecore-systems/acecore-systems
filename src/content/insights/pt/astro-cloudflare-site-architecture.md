@@ -2,7 +2,7 @@
 title: "Como projetar um site Astro + Cloudflare que cresce por funcionalidade"
 description: "Como combinamos Astro e Cloudflare Pages com chat de contato com IA, Sveltia CMS, blog multilíngue, CTA de serviços, renderização segura de Markdown e comentários sem serviço externo."
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["Tecnologia", "Astro", "Cloudflare", "Site", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -97,6 +97,7 @@ linkCards:
     title: Comentários de blog usando só Cloudflare
     description: Comentários sem serviço externo, com Pages Functions, D1 e Turnstile.
     icon: i-lucide-message-square-text
+articleKind: implementation
 ---
 
 Antes de adicionar CMS ou busca ao Astro e Cloudflare, diferencie editores, dados públicos e processamento por usuário. Comece com artigos estáticos e Functions para envios ou APIs externas; confira apenas as conexões necessárias em [Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/) para limitar o escopo.
@@ -222,6 +223,30 @@ Para um site parecido, a ordem prática é:
 4. Adicionar orientação com chat de IA e CTAs de serviço.
 5. Proteger links Markdown, prefill de formulário, Origin checks e rate limits.
 6. Adicionar comentários dentro do Cloudflare só quando forem necessários.
+
+## Páginas publicadas — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+Se rascunhos continuarem visíveis, confira as remoções. Confirme o ambiente e o fim da paginação antes de excluir.
 
 ## Conclusão
 

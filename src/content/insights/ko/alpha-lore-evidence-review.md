@@ -2,10 +2,23 @@
 title: "AI가 기록과 모순되는지 살펴보기: 미기재와 별개의 사건을 구분하는 정사 심사"
 description: "생성한 문장을 기록과 대조할 때 미기재, 모순, 별개의 장면을 어떻게 구분할까요? 알파군의 고정 31개 사례 평가와 한계를 소개합니다."
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "검증", "운영"]
+processFigure:
+  title: "참석 인원"
+  steps:
+    - title: "입력"
+      description: "diary"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "참석 인원"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "guests match"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 AI가 기존 이야기나 업무 기록에 따라 문장을 생성할 때, 기록에 쓰여 있지 않은 내용을 모두 모순으로 판정하면 새로운 표현까지 기각할 수 있습니다. 반대로 같은 사건에 대해 명시된 내용을 뒤집는 문장은 놓치고 싶지 않습니다. 알파군의 정사 후보 심사를 예로 들어 판정 근거와 평가 범위를 정리합니다.
@@ -38,3 +51,38 @@ AI가 기존 이야기나 업무 기록에 따라 문장을 생성할 때, 기�
 기대값과 입력을 고정해 이전 버전과 새 버전을 비교하고, 실패 사례를 추가해 회귀 여부를 살펴봅니다. 이때 기록의 인용문과 후보의 주장을 연결할 수 없는 경우에는 근거 부족으로 분류해 사람이 확인할 수 있도록 하는 것이 중요합니다. AI 평가 세트를 작성할 때는 [OpenAI의 평가 모범 사례](https://platform.openai.com/docs/guides/evaluation-best-practices)도 참고할 수 있습니다.
 
 우선 실제로 공개할 수 있는 기록과 가상 대조 사례를 소수 준비하고, “같은 장면”, “별개의 장면”, “미기재”, “명시적 모순”에 대한 예상 판정을 사람이 직접 작성해 보세요. 확인일: 2026년 11월 17일.
+
+## 참석 인원 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const diary = new Map([
+  ["weather", "rain"],
+  ["guests", 0],
+]);
+for (const [key, value] of [
+  ["guests", 0],
+  ["weather", "sun"],
+  ["food", "rice"],
+]) {
+  console.log(
+    key,
+    !diary.has(key)
+      ? "unknown"
+      : diary.get(key) === value
+        ? "match"
+        : "conflict",
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+guests match
+weather conflict
+food unknown
+```
+
+0명도 유효한 기록입니다. 날짜와 장소가 같은 행사만 골라 인원을 비교하세요.

@@ -2,7 +2,7 @@
 title: "Monitoramento e investigação com OpenClaw: detecção, evidências e decisões"
 description: "Como combinar verificações periódicas e investigações limitadas, separando a operação verificada da recuperação ainda não comprovada."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Escopo da verificação"
   text: "Caso interno generalizado. Foram verificadas execuções periódicas, investigações controladas e preservação de evidências após o limite de tempo. Precisão em incidentes reais e recuperação automática não foram demonstradas."
+processFigure:
+  title: "Amostras ausentes"
+  steps:
+    - title: "Entrada"
+      description: 'last = "unknown"'
+      icon: i-lucide-inbox
+    - title: "Verificação"
+      description: "Amostras ausentes"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "observed down"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Atualização de novembro de 2026: na mudança do host de monitoramento, identificou-se o executor e foram confirmados um ensaio sem notificações e a execução periódica no destino. Outra rota foi testada com respostas sintéticas; a aceitação de mensagem real no Discord não foi confirmada.
@@ -84,3 +97,25 @@ No monitoramento de backups, o comportamento foi alterado para não emitir imedi
 Também são diferenciados o enfileiramento da notificação, a tentativa de envio, o resultado da API e o recebimento real. O recebimento do teste de conexão está descrito em [artigo sobre alertas no Talk](/insights/nextcloud-talk-operations-notifications/); a restauração dos dados em [artigo sobre restic](/insights/restic-r2-backup-verification/); e a análise da espera de armazenamento em [investigação da latência no Minecraft](/insights/minecraft-latency-investigation/).
 
 Também foram revisados exemplos operacionais que registram tendências diárias de falhas, revisões periódicas e testes de recuperação de dados isolados. Cada exemplo mantém o próprio escopo e resultado; isso não equivale ao encerramento de um incidente, à aceitação completa do produto ou à comprovação de reparo automático.
+
+## Amostras ausentes — Teste local
+
+Em uma pasta vazia, salve o código como `check.mjs` e execute `node check.mjs`. Basta usar Node.js 24.24.0.
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**Saída verificada (2026-12-21)**
+
+```text
+observed down
+missing down
+observed up
+```
+
+Sem nova amostra, mantenha a última falha conhecida. Mostre o horário e investigue dados antigos antes de intervir.

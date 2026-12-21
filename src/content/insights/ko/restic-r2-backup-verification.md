@@ -2,7 +2,7 @@
 title: "R2와 restic 백업 모니터링: 저장 성공부터 복원 검증까지"
 description: "R2·restic으로 snapshot 신선도·무결성·복원을 나누는 설계. OS 갱신 후 PostgreSQL 버전 선택, Samba 격리 runtime과 DB·LDAP 검사, 전체 복구의 잔여 조건을 설명합니다."
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/restic-r2-backup-verification-cover-v1.webp
 tags: ["Cloudflare R2", "restic", "Backup"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "완전한 복구는 별도 검증"
   text: "정기 백업·모니터링·보존 처리와 선택한 데이터의 추출·무결성 확인을 수행했습니다. 모든 앱의 기동과 별도 자격 증명 관리를 포함한 재해 복구는 입증하지 않았습니다."
+processFigure:
+  title: "복원 점검"
+  steps:
+    - title: "입력"
+      description: "expected"
+      icon: i-lucide-inbox
+    - title: "검사"
+      description: "복원 점검"
+      icon: i-lucide-settings
+    - title: "결과"
+      description: "[ 'data' ]"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > 2026년 11월 업데이트: 다른 복원 시험에서 암호화 snapshot의 웹 데이터와 DB를 격리 환경에 복원하고 무결성을 확인했습니다. 외부 저장소의 독립 보호는 별도 대조가 필요합니다. 가져오기와 DB 적재만으로 모든 앱의 기동이나 완전한 재해 복구를 증명할 수 없습니다.
@@ -85,3 +98,33 @@ OS 갱신 후 복원 검사가 고정된 예전 PostgreSQL major 경로를 참�
 격리된 임시 디렉터리에 `restore --verify`로 복원하고 대상의 필수 파일과 무결성을 확인한 뒤 검증 snapshot·설정의 대응을 기록했습니다. 복원 확인을 먼저 하고 보존 대상을 검토한 후 prune합니다. 백업 최신성은 시작·재시도가 아닌 실제 성공 snapshot으로 평가합니다.
 
 대상 데이터 추출과 모든 앱 시작·인증 정보 복구를 포함한 완전 복구는 계속 별개입니다. 유지보수 시간과 수집 실패는[감시·장애 조사](/insights/openclaw-monitoring-investigation/)도 참조하세요.
+
+## 복원 점검 — 로컬 검증
+
+빈 폴더에 코드를 `check.mjs` 파일로 저장하고 `node check.mjs` 명령을 실행합니다. Node.js 24.24.0 기본 기능만 사용합니다.
+
+```js
+const expected = new Map([
+  ["config", "v2"],
+  ["data", "abc"],
+]);
+for (const restored of [
+  { config: "v2" },
+  { config: "v1", data: "abc" },
+  { config: "v2", data: "abc" },
+]) {
+  console.log(
+    [...expected].filter(([k, v]) => restored[k] !== v).map(([k]) => k),
+  );
+}
+```
+
+**실행 결과 (2026-12-21)**
+
+```text
+[ 'data' ]
+[ 'config' ]
+[]
+```
+
+누락과 이전 버전을 함께 찾습니다. 스냅샷 시각과 복원 위치를 대조하고 권한과 데이터베이스 시작을 확인하세요.

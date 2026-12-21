@@ -45,7 +45,8 @@ faq:
       answer: "此次从jsdelivr加载Mermaid，并向目标元素传递图定义。可移除Mermaid的npm依赖，但CDN可用性与版本兼容性仍需单独确认。"
     - question: 迁移工作需要多少工作量？
       answer: 主要工作是目录结构的转换（docs/ → src/content/docs/）和 frontmatter 的调整。由于内容本身是 Markdown，可以直接使用，因此迁移可以在较短时间内完成。
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 本文总结了将使用 VitePress 创建的文档站点迁移到 Astro + Starlight 的步骤。如果主站使用 Astro，将文档也统一到 Starlight 可以简化运维。同时也介绍了 Mermaid 图表的 CDN 迁移。
@@ -128,6 +129,29 @@ export default defineConfig({
 
 VitePress 环境中使用 UnoCSS 应用自定义样式，但 Starlight 内置了完善的默认样式。删除 `uno.config.ts` 及相关包，精简依赖。
 
+## 旧书签 — 本地验证
+
+在空目录中将代码保存为 `check.mjs`，运行 `node check.mjs`。只需 Node.js 24.24.0 的内置功能。
+
+```js
+const output = new Set(["/guide/", "/intro/"]);
+const redirects = new Map([["/start", "/intro/"]]);
+for (const old of ["/guide/", "/start", "/faq"]) {
+  const path = redirects.get(old) ?? old;
+  console.log(old, output.has(path) ? path : "missing");
+}
+```
+
+**实测输出 (2026-12-21)**
+
+```text
+/guide/ /guide/
+/start /intro/
+/faq missing
+```
+
+对 faq 检查页面和跳转规则。重新生成清单，用两个网址打开含图表和链接的页面，再确认无图时仍可读。自定义插件会影响工期。
+
 ## Mermaid 图表的 CDN 迁移
 
 文档原先使用VitePress的`vitepress-plugin-mermaid`。为统一依赖管理，此次在Starlight选择CDN加载。扩展可查阅[官方插件列表](https://starlight.astro.build/resources/plugins/)，CDN并非唯一选项。
@@ -182,7 +206,3 @@ graph TD
 | 部署目标     | Cloudflare Pages         | Cloudflare Pages（未变更） |
 
 通过统一框架，可以在多个项目间共享 `astro.config.mjs` 的配置模式和部署配置。
-
-## 总结
-
-框架统一即使"不是马上需要"，随着运维时间的增长也会逐渐发挥效果。从 VitePress 迁移到 Starlight 本身可以在几小时内完成，Mermaid 的 CDN 化反而带来了从插件管理中解放的好处。如果您正在运维多个项目，不妨考虑统一技术栈。

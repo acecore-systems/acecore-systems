@@ -2,7 +2,7 @@
 title: "Evitar que una respuesta de IA prometa algo que no puede cumplir"
 description: "Evitar promesas de acciones que la IA no puede ejecutar: contexto, asistencia medida, frescura y fallos, anuncios con personalidad, supresión de textos similares y controles de envío."
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/ai-reply-capability-guardrails-cover-v1.webp
 tags: ["AI", "Security", "Web"]
@@ -10,6 +10,19 @@ callout:
   type: note
   title: "Caso generalizado; no se publica ninguna conversación concreta"
   text: "El caso abarca cambios de políticas y clasificación, controles previos al envío, pruebas, entrega y una observación operativa limitada. No incluye publicaciones ni cuentas de otras personas y no demuestra que se puedan evitar todas las formulaciones de promesas incorrectas."
+processFigure:
+  title: "Comprobantes"
+  steps:
+    - title: "Entrada"
+      description: "action + receipt"
+      icon: i-lucide-inbox
+    - title: "Comprobación"
+      description: "Comprobantes"
+      icon: i-lucide-settings
+    - title: "Resultado"
+      description: "notify review"
+      icon: i-lucide-check
+articleKind: implementation
 ---
 
 > Actualización de noviembre de 2026: la solicitud explícita del autor y la aprobación del texto propuesto son pasos distintos. Comprueba estado y duplicados antes de enviar; ante un resultado incierto, concilia sin reenviar automáticamente. Aprobar no demuestra publicación.
@@ -85,3 +98,28 @@ Aprobar el texto no basta. Revisar cuenta, sesión, restricciones, exclusión mu
 Se revisaron la clasificación y los controles previos al envío, se ejecutaron pruebas de regresión, se revisaron borradores generados y se hizo una observación operativa limitada después de la entrega. Esto no demuestra la seguridad ante todas las conversaciones, paráfrasis o cambios de modelo. El envío externo también requiere autorización y aprobación operativas, además de controles de contenido. La condición de parada de recuperación descrita antes solo se revisó en el código y en un PR; su funcionamiento en producción sigue sin verificarse.
 
 Para los límites de entrada de búsqueda, consulta [Sincronizar HTML público con Vectorize de forma segura](/es/insights/cloudflare-vectorize-safe-implementation/); para la representación, consulta [Representar de forma segura enlaces Markdown en respuestas de chat con IA](/es/insights/ai-chat-markdown-link-safety/).
+
+## Comprobantes — Prueba local
+
+Guarda el código como `check.mjs` en una carpeta vacía y ejecuta `node check.mjs`. Basta con Node.js 24.24.0.
+
+```js
+const allowed = new Set(["notify"]);
+for (const [action, receipt] of [
+  ["notify", "N1"],
+  ["notify", ""],
+  ["refund", "R1"],
+]) {
+  console.log(action, allowed.has(action) && receipt ? "review" : "hold");
+}
+```
+
+**Salida comprobada (2026-12-21)**
+
+```text
+notify review
+notify hold
+refund hold
+```
+
+Obtén el recibo del servicio ejecutor. Sin permiso la acción sigue bloqueada. review exige revisión humana antes del envío.
