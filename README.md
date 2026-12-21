@@ -80,11 +80,11 @@ Sveltia CMS は `/admin/` から利用します。CMS では日本語の固定�
 
 新しい技術記事は、日本語をレビューして先に公開できます。`src/i18n/translation-state.json` の `pendingInsights` に記事slug、日本語MarkdownのSHA-256（改行をLFに正規化）、未完成の翻訳localeを明示します。宣言した翻訳ファイルが既にある、slug・localeが不正、記事hashが古い場合は検証で止まります。宣言していない翻訳欠落も引き続きエラーです。記事一覧、言語切替、hreflang、RSS、サイトマップには実在する言語だけを掲載し、未翻訳記事への本文リンクは日本語へ向けます。
 
-翻訳済み範囲のsource hashは、翻訳待ちの記事だけを除外して検証します。公開済み記事の日本語改訂は、公開済みの原本と既訳のハッシュを照合して[翻訳へ引き継ぎます](docs/seo-translation-handoff.md)。既存の固定ページJSONとUI定義は、既訳データを保持し、現行の構造・数値・URL・placeholder検査に通る文言の変更をCMS・通常PRの双方から引き継ぎます。Batchには翻訳待ちも含めた全日本語sourceのhashを使います。mainへの日本語sourceのpushから15分後にBatchを投入し、結果は毎時2分に回収します。過去30時間以内に投入ワークフローの実行がある場合や履歴を確認できない場合は、毎時17・32・47分にも回収します。夜間限定の処理ではありません。同じsource hashの既存Batchを再利用します。
+翻訳済み範囲のsource hashは、翻訳待ちの記事だけを除外して検証します。公開済み記事の日本語改訂は、公開済みの原本と既訳のハッシュを照合して[翻訳へ引き継ぎます](docs/seo-translation-handoff.md)。既存の固定ページJSONとUI定義は、既訳データを保持し、現行の構造・数値・URL・placeholder検査に通る文言の変更をCMS・通常PRの双方から引き継ぎます。[差分翻訳](docs/translation-delta.md)には翻訳待ちも含めた全日本語sourceのhashを使います。mainへの日本語sourceのpushから15分後にMeta Responses API（`muse-ember-1.1`、推論 `low`、バックグラウンド）へ新規翻訳を投入し、結果は毎時2分に回収します。過去30時間以内に投入ワークフローの実行がある場合や履歴を確認できない場合は、毎時17・32・47分にも回収します。夜間限定の処理ではありません。同じsource hashの受付状況は専用の進捗ブランチで確認します。
 
-OpenAI Batchの回収時は `npm run update:i18n-state` で完成したlocaleを翻訳待ちから外し、全言語が揃った記事の宣言を削除します。変更した翻訳ファイルだけをPrettierで整形し、専用Translation Botが同一repositoryの `translation/openai/` branchからPRを作成します。自動マージ対象は、Bot、source marker、変更path、現在の全source hash、`Build and Format` を再検証します。behindの場合は検証済みHEAD SHAで最新mainへ追従させ、GitHubの必須checkが未完了ならsquash Auto-mergeを予約し、すべて揃ってcleanなら検証済みHEAD SHAを固定してsquash mergeします。
+Metaと旧OpenAI Batchの回収時は `npm run update:i18n-state` で完成したlocaleを翻訳待ちから外し、全言語が揃った記事の宣言を削除します。変更した翻訳ファイルだけをPrettierで整形し、専用Translation Botが同一repositoryの `translation/openai/` branchからPRを作成します。自動マージ対象は、Bot、source marker、変更path、現在の全source hash、`Build and Format` を再検証します。behindの場合は検証済みHEAD SHAで最新mainへ追従させ、GitHubの必須checkが未完了ならsquash Auto-mergeを予約し、すべて揃ってcleanなら検証済みHEAD SHAを固定してsquash mergeします。
 
-翻訳前に数値、URL、既存のplaceholder、inline code、fenced codeを一意の保護tokenへ置き換え、回収時に現在の日本語sourceから復元します。tokenの欠落・重複・未知のtokenは拒否し、復元後も数値・コード・リンク・固定frontmatterの一致検証を行います。保護方式の版はBatchのcustom_idに記録し、既に投入済みの旧方式の結果には従来の検証を適用します。Batch内の全結果を検証してからファイルを書き込むため、後半の言語が不正でも前半だけを適用しません。検証失敗時は処理を失敗のまま止め、Batch ID・source hash・対象言語とsource path・原因をActions artifactに30日保存します。追加のモデル呼び出しや自動再翻訳は行いません。
+翻訳前に数値、URL、既存のplaceholder、inline code、fenced codeを一意の保護tokenへ置き換え、回収時に現在の日本語sourceから復元します。tokenの欠落・重複・未知のtokenは拒否し、復元後も数値・コード・リンク・固定frontmatterの一致検証を行います。保護方式の版は各リクエストのcustom_idに記録し、既に投入済みの旧方式の結果には従来の検証を適用します。同じ原稿の全結果を検証してからファイルを書き込むため、後半の言語が不正でも前半だけを適用しません。検証失敗時は処理を失敗のまま止め、処理ID・source hash・対象言語とsource path・原因をActions artifactに30日保存します。追加のモデル呼び出しや自動再翻訳は行いません。
 
 移行の本番切替条件と旧認証へのロールバックは [AcecoreID管理ログイン移行の本番切替とロールバック](docs/acecoreid-admin-cutover.md) を参照してください。旧OAuthの説明が残る運用資料より、この移行手順を優先します。
 

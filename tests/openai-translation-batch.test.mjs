@@ -31,6 +31,7 @@ import {
   planBatchRetry,
   parseArgs,
   retryBatch,
+  retryMeta,
   selectCompletedBatch,
   submitBatch,
   validateInsightTranslation,
@@ -123,14 +124,17 @@ test("新規の両形式は 配布モデルと medium の Responses Batch を使
   }
 });
 
-test("新規送信のJSONLとBatchに配布モデルを固定し、受付済みbatchなら選定変更後も再送しない", async () => {
+test("新規送信はMeta backgroundに限定し、二重送信・旧Batchとの重複を防止する", async () => {
   const dir = await mkdtemp(join(tmpdir(), "systems-translation-selection-"));
   const cwd = process.cwd();
-  const route = selection.features["acecore-systems.translation.batch"];
+  const route = selection.features["acecore-systems.translation.background"];
   const originalModel = route.api_model_id;
+  const store = memoryStore();
   const originalFetch = globalThis.fetch;
   const keys = [
     "OPENAI_TRANSLATION_API_KEY",
+    "META_TRANSLATION_API_KEY",
+    "RUNNER_TEMP",
     "GITHUB_REPOSITORY",
     "GITHUB_TOKEN",
     "GITHUB_OUTPUT",
@@ -176,50 +180,94 @@ test("新規送信のJSONLとBatchに配布モデルを固定し、受付済みb
     delete process.env.GITHUB_REPOSITORY;
     delete process.env.GITHUB_TOKEN;
     delete process.env.GITHUB_OUTPUT;
-    route.api_model_id = "fixture-central-model";
+    process.env.RUNNER_TEMP = dir;
+    await mkdir(join(dir, "src/i18n/content"), { recursive: true });
+    for (const locale of translatedLocales)
+      await writeFile(join(dir, "src/i18n/content/" + locale + ".json"), "{}");
+    delete process.env.META_TRANSLATION_API_KEY;
     globalThis.fetch = async (url, init = {}) => {
       const endpoint = new URL(url);
-      assert.equal(endpoint.origin, "https://api.openai.com");
-      if (endpoint.pathname === "/v1/batches" && !init.method) {
+      if (endpoint.origin === "https://api.openai.com") {
+        assert.equal(endpoint.pathname, "/v1/batches");
+        assert.equal(init.method, undefined);
         return Response.json({ data: accepted ? [accepted] : [] });
       }
-      assert.equal(init.method, "POST");
-      posts.push(endpoint.pathname);
-      if (endpoint.pathname === "/v1/files") {
-        const lines = (await init.body.get("file").text())
-          .trim()
-          .split("\n")
-          .map(JSON.parse);
-        assert.equal(lines.length, translatedLocales.length);
-        for (const request of lines) {
-          assert.equal(request.url, "/v1/responses");
-          assert.equal(request.body.model, route.api_model_id);
-          assert.deepEqual(request.body.reasoning, { effort: "medium" });
-        }
-        return Response.json({ id: "file_fixture" });
+      if (endpoint.pathname.startsWith("/v1/responses/resp_")) {
+        assert.equal(endpoint.origin, "https://api.meta.ai");
+        const id = endpoint.pathname.split("/").at(-1);
+        const request = posts[Number(id.split("_")[1]) - 1];
+        const translations = JSON.parse(request.input).entries.map(
+          ({ id: field, source }, i) => ({
+            id: field,
+            text:
+              id === "resp_1" && i === 0
+                ? "未翻訳"
+                : source.replace(
+                    /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]+/gu,
+                    "Translated",
+                  ),
+          }),
+        );
+        return Response.json({
+          id,
+          status: "completed",
+          metadata: request.metadata,
+          model: request.model,
+          output: [{ content: [{ text: JSON.stringify({ translations }) }] }],
+        });
       }
-      assert.equal(endpoint.pathname, "/v1/batches");
-      const body = JSON.parse(init.body);
-      assert.equal(body.endpoint, "/v1/responses");
-      assert.equal(body.completion_window, "24h");
-      assert.equal(body.metadata.requested_model, route.api_model_id);
-      assert.equal(body.metadata.requested_effort, "medium");
-      assert.equal(
-        body.metadata.requested_policy_revision,
-        selection.policy_revision,
-      );
-      accepted = {
-        id: "batch_fixture",
-        status: "validating",
-        metadata: body.metadata,
-      };
-      return Response.json(accepted);
+      assert.equal(url, "https://api.meta.ai/v1/responses");
+      assert.equal(init.method, "POST");
+      const request = JSON.parse(init.body);
+      assert.equal(request.model, "muse-ember-1.1");
+      assert.deepEqual(request.reasoning, { effort: "low" });
+      assert.equal(request.background, true);
+      assert.equal(request.store, true);
+      assert.equal(request.text.format.type, "json_schema");
+      assert.equal(init.headers.Authorization, "Bearer meta-fixture");
+      posts.push(request);
+      return Response.json({ id: "resp_" + posts.length });
     };
-    await submitBatch({ base, head });
-    route.api_model_id = "fixture-next-selection";
-    await submitBatch({ base, head });
-    assert.deepEqual(posts, ["/v1/files", "/v1/batches"]);
-    assert.equal(accepted.metadata.requested_model, "fixture-central-model");
+    await assert.rejects(
+      submitBatch({ base, head }, store),
+      /META_TRANSLATION_API_KEY/u,
+    );
+    process.env.META_TRANSLATION_API_KEY = "meta-fixture";
+    accepted = {
+      id: "batch_parent",
+      status: "completed",
+      metadata: {
+        translation_system: "acecore-systems-v1",
+        source_hash: calculateTranslationSourceHash(dir),
+      },
+    };
+    await submitBatch({ base, head }, store);
+    assert.equal(posts.length, 0);
+    accepted = null;
+    await submitBatch({ base, head }, store);
+    await submitBatch({ base, head }, store);
+    assert.equal(posts.length, translatedLocales.length);
+    const collect = () => collectBatch(parseArgs(["collect"]), store);
+    await assert.rejects(collect(), /Invalid translation entries/u);
+    const parentId = (await store.read()).parent.id;
+    await retryMeta({ batchId: parentId, dryRun: true }, store);
+    assert.equal(posts.length, 8);
+    await retryMeta({ batchId: parentId }, store);
+    await retryMeta({ batchId: parentId }, store);
+    assert.equal(posts.length, 9);
+    assert.equal(JSON.parse(posts[8].input).entries.length, 1);
+    assert.equal(
+      await readFile(join(dir, "src/i18n/content/en.json"), "utf8"),
+      "{}",
+    );
+    await collect();
+    assert.match(
+      await readFile(join(dir, "src/i18n/content/en.json"), "utf8"),
+      /Translated/u,
+    );
+    route.api_model_id = "invalid";
+    await assert.rejects(submitBatch({ base, head }, store), /policy/u);
+    assert.equal(posts.length, translatedLocales.length + 1);
   } finally {
     process.chdir(cwd);
     route.api_model_id = originalModel;
@@ -1567,7 +1615,7 @@ test("feature branchの結果をstaleとして処理した後も、mainが同じ
   assert.equal(selectCompletedBatch([batch], processed), null);
 });
 
-test("WorkflowはTerra/mediumをBatchへ投入し、回収後にBot PRを作る", async () => {
+test("新規Meta用の鍵と旧Batch用の鍵を分離し、回収後にBot PRを作る", async () => {
   const [submit, collect, script] = await Promise.all([
     readFile(".github/workflows/submit-openai-translation-batch.yml", "utf8"),
     readFile(".github/workflows/collect-openai-translation-batch.yml", "utf8"),
@@ -1576,6 +1624,12 @@ test("WorkflowはTerra/mediumをBatchへ投入し、回収後にBot PRを作る"
 
   assert.match(submit, /sleep 900/u);
   assert.match(submit, /OPENAI_TRANSLATION_API_KEY/u);
+  for (const workflow of [submit, collect]) {
+    assert.match(workflow, /META_TRANSLATION_API_KEY/u);
+    assert.match(workflow, /contents: write/u);
+  }
+  assert.match(collect, /Meta Responses/u);
+  assert.match(submit, /No automatic fallback/u);
   assert.match(submit, /openai-translation-batch\.mjs submit/u);
   assert.match(submit, /RETRY_BATCH_ID: \$\{\{ inputs\.retry_batch_id \}\}/u);
   assert.match(
@@ -1983,5 +2037,138 @@ test("新しい言語は全段落を送り、訳文への日本語残存を項�
       plan.entries.map((e) => ({ id: e.id, text: "名称" })),
     ).invalid.length,
     0,
+  );
+});
+
+import {
+  gitLedger,
+  groupId,
+  pollGroup,
+  submitGroup,
+} from "../scripts/meta-translation-background.mjs";
+function memoryStore() {
+  let state = null;
+  return {
+    read: async () => structuredClone(state),
+    save: async (data) => {
+      state = structuredClone(data);
+    },
+  };
+}
+const draft = [
+  { custom_id: "one", body: { input: "Example", model: "old-model" } },
+];
+test("Metaは応答不明の送信を自動再送しない。429は手動再開時に未受付分だけ送信する", async () => {
+  for (const code of [500, 429]) {
+    const store = memoryStore();
+    let calls = 0;
+    const send = async () =>
+      ++calls === 2
+        ? new Response(null, { status: code })
+        : Response.json({ id: "resp_" + calls });
+    const submit = async () =>
+      submitGroup(
+        store,
+        await store.read(),
+        sourceHash,
+        [...draft, { ...draft[0], custom_id: "two" }],
+        "fixture",
+        null,
+        send,
+      );
+    await assert.rejects(submit(), /HTTP/u);
+    if (code === 500) {
+      await assert.rejects(submit(), /Unknown/u);
+      assert.equal(calls, 2);
+    } else {
+      await submit();
+      assert.equal(calls, 3);
+    }
+    assert.ok(!JSON.stringify(await store.read()).includes("Example"));
+  }
+});
+test("Meta応答の取違え・不明状態を拒否し、確定した失敗だけ再試行対象にする", async () => {
+  const store = memoryStore();
+  let request;
+  const id = await submitGroup(
+    store,
+    null,
+    sourceHash,
+    draft,
+    "fixture",
+    null,
+    async (url, init) => {
+      request = JSON.parse(init.body);
+      return Response.json({ id: "resp_1" });
+    },
+  );
+  const ledger = await store.read();
+  const poll = (status, change = {}) =>
+    pollGroup(ledger.parent, "fixture", async (url) => {
+      assert.equal(url, "https://api.meta.ai/v1/responses/resp_1");
+      return Response.json({
+        id: "resp_1",
+        status,
+        metadata: request.metadata,
+        model: request.model,
+        ...change,
+      });
+    });
+  assert.equal(
+    parseArgs(["retry", "--batch-id=" + id]).batchId,
+    groupId(sourceHash),
+  );
+  assert.equal(await poll("queued"), null);
+  assert.equal((await poll("failed"))[0].error.code, "failed");
+  assert.equal((await poll("completed"))[0].response.status_code, 200);
+  for (const change of [
+    { id: "resp_other" },
+    { model: "different" },
+    { metadata: {} },
+  ])
+    await assert.rejects(poll("completed", change), /mismatch/u);
+  await assert.rejects(poll("unknown"), /Unknown/u);
+  await assert.rejects(
+    submitGroup(
+      store,
+      ledger,
+      sourceHash,
+      [{ ...draft[0], body: { input: "different" } }],
+      "fixture",
+    ),
+    /plan changed/u,
+  );
+});
+test("進捗保存の競合はMeta送信前に止める", async () => {
+  let writes = 0;
+  const store = gitLedger(
+    sourceHash,
+    "b".repeat(40),
+    {
+      GITHUB_TOKEN: "fixture",
+      GITHUB_REPOSITORY: "acecore-systems/acecore-systems",
+    },
+    async (url, init) => {
+      if (url.includes("/git/ref/"))
+        return Response.json({ object: { sha: "c".repeat(40) } });
+      if (init.method === "GET") return new Response(null, { status: 404 });
+      const payload = JSON.parse(init.body);
+      assert.equal(payload.branch, "translation/meta-journal");
+      if (!writes++) return Response.json({ content: { sha: "d".repeat(40) } });
+      assert.equal(payload.sha, "d".repeat(40));
+      return new Response(null, { status: 409 });
+    },
+  );
+  await assert.rejects(
+    submitGroup(
+      store,
+      await store.read(),
+      sourceHash,
+      draft,
+      "fixture",
+      null,
+      () => assert.fail("No paid send"),
+    ),
+    /journal write failed/u,
   );
 });

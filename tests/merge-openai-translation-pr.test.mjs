@@ -306,3 +306,13 @@ test("CI成功とmain更新の両方で安全なAuto-merge経路を再評価す�
   assert.match(script, /enablePullRequestAutoMerge/u);
   assert.doesNotMatch(script, /\/pulls\/\$\{pullRequest\.number\}\/merge/u);
 });
+
+test("MetaのBot PRは翻訳グループとブランチが一致するものだけ対象にする", () => {
+  const pull = createPullRequest();
+  pull.title = "[translation] Meta Responses meta-" + SOURCE_HASH;
+  assert.equal(isEligiblePullRequest(pull, REPOSITORY), false);
+  pull.head.ref = "translation/openai/meta-" + SOURCE_HASH;
+  assert.equal(isEligiblePullRequest(pull, REPOSITORY), true);
+  pull.user.login = "someone";
+  assert.equal(isEligiblePullRequest(pull, REPOSITORY), false);
+});

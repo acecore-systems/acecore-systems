@@ -1,4 +1,4 @@
-name: Collect OpenAI Translation Batch
+name: Collect Meta and legacy OpenAI translations
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - scripts/openai-translation-batch.mjs
+      - scripts/meta-translation-background.mjs
       - scripts/translation-protected-text.mjs
       - .github/workflows/collect-openai-translation-batch.yml
   schedule:
@@ -93,12 +94,13 @@ jobs:
       - name: Collect one completed batch
         id: collector
         env:
+          META_TRANSLATION_API_KEY: ${{ secrets.META_TRANSLATION_API_KEY }}
           OPENAI_TRANSLATION_API_KEY: ${{ secrets.OPENAI_TRANSLATION_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          if [ -z "$OPENAI_TRANSLATION_API_KEY" ]; then
-            echo "::warning::OPENAI_TRANSLATION_API_KEY is not configured; no Batch was collected."
+          if [ -z "$OPENAI_TRANSLATION_API_KEY" ] && [ -z "$META_TRANSLATION_API_KEY" ]; then
+            echo "::warning::No translation credential available; no result collected."
             exit 0
           fi
           node --experimental-strip-types scripts/openai-translation-batch.mjs collect --processed-batches="${{ steps.processed.outputs.ids }}"
@@ -171,11 +173,13 @@ jobs:
           BRANCH: ${{ steps.commit.outputs.branch }}
           BATCH_ID: ${{ steps.collector.outputs.batch_id }}
         run: |
+          provider="OpenAI Batch"
+          if [[ "$BATCH_ID" == meta-* ]]; then provider="Meta Responses"; fi
           gh pr create \
             --repo "$GITHUB_REPOSITORY" \
             --base main \
             --head "$BRANCH" \
-            --title "[translation] OpenAI Batch ${BATCH_ID}" \
+            --title "[translation] $provider ${BATCH_ID}" \
             --body-file "$BODY_PATH"
 
       - name: Mark batch as processed
