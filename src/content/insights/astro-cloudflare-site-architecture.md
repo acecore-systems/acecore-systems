@@ -2,7 +2,7 @@
 title: "Astro + Cloudflareで公式サイトを機能拡張する全体設計"
 description: "AstroとCloudflare Pagesを土台に、問い合わせAI、Sveltia CMS、多言語ブログ、サービスCTA、Markdown安全描画、Cloudflareだけのコメント機能をどう組み合わせて公式サイトを育てたかを、他サイトにも転用しやすい全体設計として整理します。"
 date: 2026-06-07T19:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技術", "Astro", "Cloudflare", "Webサイト", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -110,7 +110,9 @@ articleKind: implementation
 
 AstroとCloudflareでCMSや検索を追加するときは、更新担当者、公開データ、利用者ごとの処理を書き分けてから構成を選びます。記事表示は静的生成、投稿や外部API呼び出しはFunctionsという分担を起点に、必要な接続だけを[Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/)で確認すると導入範囲を絞れます。
 
-**2026年9月26日追記:** 以下は2026年6月の構成を記録した記事です。その後のコードでは、CMS保存は権限・内容・HEADを検証したうえでGitHub Appによる`main`直接commitに変わり、翻訳はOpenAI Batchと翻訳PR、問い合わせAIはService Binding先の共通Workerを利用します。図・表・コード中のCopilot翻訳、CMSのPR保存、AIの直接API呼び出しは当時の実装としてお読みください。現在の各方式は[CMS導入記録](/blog/cms-selection-and-turnstile/)、[多言語運用](/blog/copilot-translation-pipeline/)、[問い合わせAI](/blog/astro-ai-contact-chat/)に分けて記載しています。
+**2026年12月21日確認**　[公式サイトの保存手順](https://github.com/acecore-systems/acecore-net/blob/main/publication/README.md)では、今すぐ公開する原稿だけを保存時に `main` に反映します。下書きと予約原稿は専用ブランチに置きます。下書きはそのままでは公開されず、予約した原稿は指定時刻以降に公開処理が始まります。ビルドが終わるまでサイトには表示されません。
+
+**2026年9月26日追記:** 以下は2026年6月の構成を記録した記事です。その後のコードでは、CMS保存は権限・内容・HEADを検証したうえでGitHub Appによる`main`直接commitに変わり、翻訳はOpenAI Batchと翻訳PR、問い合わせAIはService Binding先の共通Workerを利用します。図・表・コード中のCopilot翻訳、CMSのPR保存、AIの直接API呼び出しは当時の実装としてお読みください。各方式の導入経緯は[CMS導入記録](/blog/cms-selection-and-turnstile/)、[多言語運用](/blog/copilot-translation-pipeline/)、[問い合わせAI](/blog/astro-ai-contact-chat/)に分けて記載しています。
 
 AstroとCloudflare Pagesで静的サイトを作ると、最初はページを速く安全に配信できれば十分です。
 
@@ -187,7 +189,7 @@ Astro側に置くのはUIです。APIキー、D1 binding、Turnstile secret、ha
 
 静的サイトの強みを残し、必要な境界だけをAPI化します。
 
-## 3. CMSは編集入口、公開判断はPRにする
+## 3. 2026年6月の構成でCMS保存と公開判断を分けた理由
 
 Sveltia CMSは、静的サイトに編集画面を足すために入れました。
 

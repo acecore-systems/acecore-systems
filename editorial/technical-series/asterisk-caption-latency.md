@@ -81,42 +81,68 @@ Asteriskの録音や音声取得経路で出力形式を確かめ、認識器が
 ```python
 import asyncio, struct, uuid
 async def windows(reader):
-    buf=bytearray()
+    buf = bytearray()
+    call_id = None
+    seq = 1
     while True:
-        kind,n=struct.unpack(">BH",await reader.readexactly(3))
-        data=await reader.readexactly(n)
-        if kind==0: break
-        if kind==1:
-            uuid.UUID(bytes=data)
+        kind, n = struct.unpack(">BH", await reader.readexactly(3))
+        data = await reader.readexactly(n)
+        if kind == 0:
+            break
+        if kind == 1:
+            if call_id is not None:
+                raise ValueError("duplicate UUID")
+            call_id = uuid.UUID(bytes=data)
             continue
-        if kind==3: continue
-        if kind!=16 or n%2: raise ValueError((kind,n))
+        if kind == 3:
+            continue
+        if call_id is None or kind != 16 or n % 2:
+            raise ValueError((call_id, kind, n))
         buf.extend(data)
-        while len(buf)>=64000:
-            yield bytes(buf[:64000])
+        while len(buf) >= 64000:
+            yield call_id, seq, bytes(buf[:64000])
+            seq += 1
             del buf[:64000]
-    if buf: yield bytes(buf)
+    if buf:
+        yield call_id, seq, bytes(buf)
 
-def packet(kind,data):
-    return struct.pack(">BH",kind,len(data))+data
+def packet(kind, data):
+    return struct.pack(">BH", kind, len(data)) + data
+
+async def simulate(num):
+    reader = asyncio.StreamReader()
+    uid = uuid.UUID(int=num)
+    frame = bytes([num]) * 320
+    stream = packet(1, uid.bytes) + packet(16, frame) * 201 + packet(0, b"")
+    async def feed():
+        for i in range(0, len(stream), 127):
+            reader.feed_data(stream[i:i+127])
+            await asyncio.sleep(0)
+        reader.feed_eof()
+    task = asyncio.create_task(feed())
+    rows = []
+    async for call_id, seq, pcm in windows(reader):
+        assert call_id == uid and pcm == bytes([num]) * len(pcm)
+        rows.append((call_id.int, seq, len(pcm)))
+    await task
+    assert rows == [(num, 1, 64000), (num, 2, 320)]
+    return rows
 
 async def test():
-    r=asyncio.StreamReader()
-    stream=packet(1,bytes(16))+packet(16,bytes(320))*201+packet(0,b"")
-    for i in range(0,len(stream),127):
-        r.feed_data(stream[i:i+127])
-    r.feed_eof()
-    sizes=[len(b) async for b in windows(r)]
-    assert sizes==[64000,320]
-    print(sizes)
+    for rows in await asyncio.gather(simulate(1), simulate(2)):
+        print(rows)
+
 asyncio.run(test())
 ```
 
 検証結果
 
 ```text
-[64000, 320]
+[(1, 1, 64000), (1, 2, 320)]
+[(2, 1, 64000), (2, 2, 320)]
 ```
+
+左から試験用の呼IDを整数にした値、区間の連番、PCMのバイト数です。2接続に違う値の音声を127バイトずつ交互に流し、どちらも4秒分と最後の20ミリ秒分を取り出せました。先頭の `packet(1, uid.bytes)` を外すと、呼IDのない音声を受け取った時点で `ValueError` になります。実装では接続ごとに受信処理を作り、認識結果が前後しても呼IDごとに連番順で表示します。
 
 長さ欄はビッグエンディアンです。受信側はasyncio.start_serverで127.0.0.1の9092番を待ち受け、接続ごとにwindows(reader)を回します。認識器にはサンプルレート8000とともに渡し、別タスクで認識して呼IDと連番で表示します。途中切断のIncompleteReadErrorは正常な終話と分けて記録します。以下の内線接続と音声認識はこのバイト列試験の対象外です。
 

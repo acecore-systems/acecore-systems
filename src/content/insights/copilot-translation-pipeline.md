@@ -2,7 +2,7 @@
 title: "Sveltia CMSで多言語ブログを運用する方法"
 description: "日本語を正本に8言語を静的公開する運用を解説。OpenAI Batchの数値・URL・コード保護、全件検証後の書込み、翻訳PR・CI・GitHub連携公開を整理します。"
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-21T09:45:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技術", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -86,13 +86,15 @@ faq:
 articleKind: implementation
 ---
 
-> 2026年11月17日追記：この時点の新規翻訳は `gpt-6.1-terra`、推論 `medium` のOpenAI Responses Batchを使いました。[実際の回収PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)では、Astro多言語記事の7言語にBatch出力を使い、ドイツ語は日付5箇所を原文に合わせて修正しました。回収、検証、PR統合と公開は別々に確認します。
-
 多言語ブログ運用を始めるなら、まず代表記事の翻訳ファイルから言語別HTMLを生成し、本文・title・description・内部リンクを確認します。[Google: Localized Versions](https://developers.google.com/search/docs/specialty/international/localized-versions)に沿って実在する言語版だけを対応付け、翻訳サービスの成功と公開ページの完成を別に検収してください。
 
 > **2026年10月14日確認:** 現在の翻訳生成はOpenAI Batchです。以下のCopilot手順は2026年6月の導入記録として残しています。現行の図と運用は、数値・コードの保護と全件検証後の書込みへ更新しました。
 
 ## 現行の翻訳運用：保護・検証・PRを分ける
+
+翻訳の回収後は、まず原文と訳文から日付を拾い、年・月・日を照合します。たとえば「12月3日」が「3月12日」になっていれば、訳文を直してからHTMLを生成し直します。
+
+> 2026年11月17日の検収例：この時点の新規翻訳は `gpt-6.1-terra`、推論 `medium` のOpenAI Responses Batchを使いました。[実際の回収PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)では、Astro多言語記事の7言語にBatch出力を使い、ドイツ語は日付5箇所を原文に合わせて修正しました。回収、検証、PR統合と公開は別々に確認します。
 
 このSystemsでは、日本語記事やUI原稿のmain更新から15分待ち、最新mainで[Batch投入workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/submit-openai-translation-batch.yml)を実行します。[回収workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/collect-openai-translation-batch.yml)は毎時2分を基本とします。17分・32分・47分にも直近30時間の投入ワークフローの実行履歴を調べ、実行がなければ回収を省きます。結果を取得したら、日本語の原稿を識別する `sourceHash` と照合して翻訳PRを作ります。[統合workflow](https://github.com/acecore-systems/acecore-systems/blob/main/.github/workflows/merge-openai-translation-pr.yml)はCIと条件が揃ったPRを既存のGitHub連携公開へ進めます。予定時刻、Batch完了、PR統合、本番公開は別の状態です。
 
@@ -453,7 +455,7 @@ const displayPosts = basePosts.map((post) => localizePost(post, posts, locale));
 title: "Sveltia CMSで多言語ブログを運用する方法"
 description: "Sveltia CMSとGitHub Copilotで翻訳PRを作る運用メモ"
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T17:54:00+09:00"
 author: gui
 tags: ["技術", "GitHub Copilot", "i18n", "CMS", "SEO"]
 ```
