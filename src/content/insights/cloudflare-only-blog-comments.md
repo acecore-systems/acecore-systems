@@ -82,7 +82,8 @@ faq:
       answer: "記事コメントのように、post_slugで取得し、作成日時順に表示する小規模なリレーショナルデータならD1で扱いやすいです。リアルタイム通知や大規模な権限管理が必要なら別設計を検討します。"
     - question: Turnstileをフロントに置くだけではだめですか？
       answer: "だめです。TurnstileのtokenはPages Function側でSiteverify APIへ送り、成功結果とhostnameを確認してから保存処理へ進めます。"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
 ---
 
 ブログコメントを内製するかは、保存先を選ぶだけでなく、承認・削除を担当できるかで判断します。管理を任せたいなら外部サービス、独自UIと保存方針を持ちたいならD1構成が候補です。最初の投稿試験では[Cloudflare Turnstile: Server-side Validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)に沿って、検証失敗時にDBへ書き込まれないことを確認してください。
@@ -514,6 +515,37 @@ Astroの通常dev serverだけでは、Cloudflare Pages FunctionsやD1 binding�
 - [Cloudflare Turnstile: Server-side validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
 - [Cloudflare Turnstile: Any Hostname](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/any-hostname/)
 - [Cloudflare コメント機能を追加したPR](https://github.com/acecore-systems/acecore-net/pull/101)
+
+## 承認前のコメントを一覧から外す
+
+投稿レコード → 記事と公開状態を照合 → 読者向け一覧
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const rows = [
+  { id: 1, post: "a", state: "pending" },
+  { id: 2, post: "a", state: "approved" },
+  { id: 3, post: "b", state: "approved" },
+];
+for (const post of ["a", "c"]) {
+  console.log(
+    post,
+    rows
+      .filter((r) => r.post === post && r.state === "approved")
+      .map((r) => r.id),
+  );
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+a [ 2 ]
+c []
+```
+
+記事aに出すのは2番だけです。3番が混ざれば記事条件、1番が混ざれば公開条件を確認します。実装ではこの絞り込みをAPI側で行います。D1や投稿者の認証には接続しません。
 
 ## まとめ
 

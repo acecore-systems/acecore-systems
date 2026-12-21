@@ -2,7 +2,7 @@
 title: "Sveltia CMSで多言語ブログを運用する方法"
 description: "日本語を正本に8言語を静的公開する運用を解説。OpenAI Batchの数値・URL・コード保護、全件検証後の書込み、翻訳PR・CI・GitHub連携公開を整理します。"
 date: 2026-06-07T17:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "GitHub Copilot", "i18n", "CMS", "SEO"]
 image: "/images/insights/covers/copilot-translation-pipeline-cover-v2.webp"
@@ -83,6 +83,7 @@ faq:
       answer: "AIを使うこと自体より、ユーザー価値のない大量生成になっていないかが重要です。用語、リンク、事実関係、現地語としての自然さをレビューし、各言語ページとして読む価値を持たせる運用にします。"
     - question: 翻訳ページは重複コンテンツになりませんか？
       answer: "Googleは、主本文が翻訳されているローカライズページを単なる重複とは扱いません。各言語版を同じslugで対応させ、hreflangやsitemapで関係を示すのが基本です。"
+articleKind: implementation
 ---
 
 > 2026年11月17日追記：この時点の新規翻訳は `gpt-6.1-terra`、推論 `medium` のOpenAI Responses Batchを使いました。[実際の回収PR #189](https://github.com/acecore-systems/acecore-systems/pull/189)では、Astro多言語記事の7言語にBatch出力を使い、ドイツ語は日付5箇所を原文に合わせて修正しました。回収、検証、PR統合と公開は別々に確認します。
@@ -460,6 +461,34 @@ tags: ["技術", "GitHub Copilot", "i18n", "CMS", "SEO"]
 この状態に、Sveltia CMS、GitHub Actions、Copilot task作成、build確認を順に足していけばよいです。
 
 最初から全部を自動化しなくても構いません。重要なのは、**日本語sourceと翻訳ファイルの関係を壊さないこと**です。
+
+## 翻訳で消えたリンクと重複したリンクを検出する
+
+原文と訳文 → リンクの出現数を比較 → 差し戻し判定
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const source = ["/a/", "/b/", "/a/"];
+const key = (links) => JSON.stringify([...links].sort());
+for (const links of [
+  ["/a/", "/a/", "/b/"],
+  ["/a/", "/b/"],
+  ["/a/", "/a/", "/a/"],
+]) {
+  console.log(key(links) === key(source) ? "ok" : "review");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+ok
+review
+review
+```
+
+語順の変更は通し、リンクの欠落や置換を検出します。言語ごとにURLを変える場合は、先に記事IDへ対応づけます。Markdownからの抽出や翻訳品質の確認は含みません。
 
 ## 参考リンク
 

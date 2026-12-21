@@ -2,10 +2,24 @@
 title: "GitHub Actionsの重複実行とGradleビルド時間を別々に減らす"
 description: "pushとPRで重複するCIの起動条件を見直し、AndroidのGradleキャッシュを同一コミットで比較。判断条件と実測の限界を整理します。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags: ["GitHub Actions", "Android", "運用"]
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "ジョブの区間時間から正味の短縮秒数まで"
+  steps:
+    - title: "入力"
+      description: "ジョブの区間時間"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "復元とビルドを合算"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "正味の短縮秒数"
+      icon: i-lucide-check
 ---
 
 AndroidのCIが毎回同じ処理を繰り返すなら、キャッシュの復元にかかる時間を含めて比較すると、導入の判断材料になります。DaysChatのAndroidジョブで行った同一コミットの試験を使い、速さと再現性をどう確認したかを紹介します。
@@ -51,3 +65,28 @@ AndroidのCIが毎回同じ処理を繰り返すなら、キャッシュの復�
 保存できる実行主体を限定し、未信頼の変更が共有キャッシュを更新しない構成にします。[GitHub Actionsの依存関係キャッシュ](https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching)にはアクセス範囲と利用上の注意があります。キャッシュは秘密情報の保管場所にせず、サイズ、保存・復元時間、ジョブ全体の所要時間を合わせて観測します。
 
 まず対象を1ジョブに絞り、同じコミットの初回と再実行で成果物と時間を記録してください。短縮が見えても、異なる変更やキャッシュ欠落時に正常にビルドできることを別に確認します。確認日：2026年11月17日。
+
+## キャッシュで短くなった時間を切り分ける
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const cold = 120;
+for (const [restore, build] of [
+  [10, 70],
+  [50, 70],
+  [65, 70],
+]) {
+  console.log("saved", cold - (restore + build));
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+saved 40
+saved 0
+saved -15
+```
+
+比較用に作った秒数です。ビルドが同じ70秒でも復元が50秒を超えると逆効果です。実測では保存時間も足し、同じ変更とランナー条件で比較します。GradleやActionsの実行時間を新たに計測したものではありません。

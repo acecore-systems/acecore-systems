@@ -2,7 +2,7 @@
 title: "OpenClawで監視と障害調査をつなぐ：検知・証拠・判断の境界"
 description: "定期監視にOpenClawの調査を組み合わせる設計。実装・定期実行で確認した範囲と、実障害や自動復旧の未検証範囲を整理します。"
 date: "2026-09-30T20:53:00+09:00"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/openclaw-monitoring-investigation-cover-v1.webp
 tags: ["OpenClaw", "AI", "Monitoring"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "検証範囲"
   text: "社内運用を一般化した解説です。定期実行と制御した調査、タイムアウト時の証拠保持を確認しています。実障害での診断精度や自動復旧は実証していません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "監視の標本から直近の既知状態まで"
+  steps:
+    - title: "入力"
+      description: "監視の標本"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "欠測を除外"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "直近の既知状態"
+      icon: i-lucide-check
 ---
 
 > 2026年11月追記：監視の実行ホストを移した際は、実行先を区別し、移設先で通知しないdry-runと定期監視の成功を確認しました。別の応答経路の試験は合成応答までで、実Discordメッセージの受入成功は確認していません。
@@ -84,3 +98,25 @@ callout:
 通知のqueue投入、送信試行、API結果、実受信も区別します。接続テストの実受信は[Talk通知の記事](/insights/nextcloud-talk-operations-notifications/)、対象データの復元は[resticの記事](/insights/restic-r2-backup-verification/)、保存待ちの切り分けは[Minecraftの遅延調査](/insights/minecraft-latency-investigation/)で確認範囲を分けています。
 
 通知試験のほか、日次の失敗傾向、定期レビュー、隔離したデータの復旧試験を記録する運用例も確認しました。それぞれ対象と結果を残し、障害チケットのcloseや製品全体の受入・自動修復まで確認したことにはしません。
+
+## 監視データの欠測を復旧と取り違えない
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+let last = "unknown";
+for (const sample of [false, null, true]) {
+  if (sample !== null) last = sample ? "up" : "down";
+  console.log(sample === null ? "missing" : "observed", last);
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+observed down
+missing down
+observed up
+```
+
+欠測中も最後に確認した障害状態が残ります。実運用では最後の観測時刻を併記し、古すぎる値なら再調査に回します。ここでの入力は架空で、OpenClawの接続や実際の復旧操作は行いません。

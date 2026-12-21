@@ -2,7 +2,7 @@
 title: "Astroサイトのアクセシビリティ改善実践ガイド"
 description: "Astroのアクセシビリティ改善は、問い合わせフォームなど利用者が完了したい操作から始めると優先順位を付けやすくなります。"
 date: 2026-03-25T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Astro", "アクセシビリティ"]
 image: "/images/insights/covers/astro-accessibility-guide-cover-v2.webp"
@@ -51,6 +51,7 @@ faq:
       answer: "いいえ。HTMLのセマンティクスが正しければariaは不要です。aria属性は「HTMLだけでは伝わらない情報」を補うためのもので、過剰に付けるとかえってスクリーンリーダーの読み上げが冗長になります。"
     - question: PageSpeedのAccessibilityが100点ならWCAG準拠ですか？
       answer: "100点でもWCAG完全準拠とは言い切れません。Lighthouseはチェック項目が限られており、手動でしか確認できない基準（論理的な読み上げ順序、適切なalt文言など）があります。自動テスト＋手動テストの両方が必要です。"
+articleKind: implementation
 ---
 
 Astroのアクセシビリティ改善は、問い合わせフォームなど利用者が完了したい操作から始めると優先順位を付けやすくなります。キーボードで入力、エラー修正、完了まで進み、ラベルと通知を[W3C WAI: Forms Tutorial](https://www.w3.org/WAI/tutorials/forms/)に照らして確認してください。本文の自動検査スコアとは別に、操作を完了できるかを検証します。
@@ -265,6 +266,29 @@ CSSで `list-style: none` を設定すると、Safari のスクリーンリー�
 クリップボードにコピー成功時、`aria-label` を「コピーしました」に動的に更新し、状態変化をスクリーンリーダーに通知します。
 
 ---
+
+## ラベルの参照先が一つに決まるかを調べる
+
+フォームのID → 参照数を集計 → 修正する欄
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const ids = ["name", "mail", "mail"];
+for (const target of ["name", "mail", "phone"]) {
+  console.log(target, ids.filter((id) => id === target).length);
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+name 1
+mail 2
+phone 0
+```
+
+1件なら対応先が一つ、2件ならIDの重複、0件なら参照切れです。フォーム部品を繰り返すときはIDとラベルのfor属性を一緒に変更します。実画面でラベルを押して対象欄へ移るか、読み上げで目的が伝わるかも確認してください。ここではDOMを取得していません。
 
 ## まとめ
 

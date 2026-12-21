@@ -2,10 +2,24 @@
 title: "公開台帳をCRMの候補に使う：取得元と差分を残して人が確認する"
 description: "公開データの原本と取得時点を分け、候補の重複・消失・変更を既存の会社情報へ自動反映しない設計を紹介します。"
 date: "2026-11-17T12:00:00+09:00"
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/private-dashboard-access-and-aggregation-cover-v1.webp
 tags: ["データ", "CRM", "運用"]
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "出典と行番号から新規と変更の候補まで"
+  steps:
+    - title: "入力"
+      description: "出典と行番号"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "前回の内容と比較"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "新規と変更の候補"
+      icon: i-lucide-check
 ---
 
 公開台帳からCRMの候補を作るとき、同じ名前の施設が同じ事業者とは限りません。元データの更新や行の消失を、既存の会社情報の更新・閉業と直結させず、出典と差分を人が確かめられるようにします。
@@ -40,3 +54,32 @@ tags: ["データ", "CRM", "運用"]
 ## 最初に試す手順
 
 小さな架空CSVを2版用意し、同一行、変更行、消失行、同名の2行を入れます。原本と観測時刻を保存し、候補だけを表示して既存データが変わらないことを確認します。取得失敗や利用条件の変更時は停止し、人が元データを確認してから再開します。保持期間と削除方法も運用前に決めてください。確認日：2026年11月17日。
+
+## 同じ台帳を二度読んだときに変更だけを残す
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const seen = new Map();
+for (const [source, id, name] of [
+  ["A", 1, "青空"],
+  ["A", 1, "青空"],
+  ["A", 1, "青空社"],
+  ["B", 1, "青空"],
+]) {
+  const key = JSON.stringify([source, id]);
+  if (seen.get(key) === name) continue;
+  console.log(key, seen.has(key) ? "changed" : "new");
+  seen.set(key, name);
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+["A",1] new
+["A",1] changed
+["B",1] new
+```
+
+架空の台帳で、同じ番号でも出典が違えば別の候補になります。並び替えで変わる行番号を識別子にすると、別の行を上書きしかねません。安定した識別子を確かめ、同一法人かどうかは別途確認します。CRMへの書き込みは行いません。

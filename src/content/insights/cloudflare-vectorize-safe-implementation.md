@@ -2,7 +2,7 @@
 title: "Cloudflare Vectorize実装ガイド：公開HTMLを安全に同期する"
 description: "公開HTMLからcorpusを作り、Pagefindと併用しながらVectorizeを安全に同期・運用するための実装ガイドです。"
 date: 2026-07-31T12:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Cloudflare", "Vectorize", "Workers AI", "サイト内検索"]
 image: /images/insights/vectorize-safe-sync-hero.webp
@@ -115,6 +115,7 @@ faq:
       answer: "embedding model、dimensions、metricを一つの契約として管理します。モデルを変えるときは、実際の出力shapeを確認して別indexへ移行し、異なるdimensionsのvectorを同じindexへ混在させません。index設定は作成後に変更できないため、導入時に公式仕様と実出力を確認します。"
     - question: どの時点で導入完了と判断しますか？
       answer: "mergeやローカルtestだけでは完了にしません。PreviewではPagefindとUIのfallbackを確認し、Productionでは公開commitとcorpusの一致、本番index同期、mutation収束、関連検索、rate limit、停止手順まで確認して本番稼働と記録します。"
+articleKind: implementation
 ---
 
 > 公開チャットでPagesから検索本文を取得する通信が失敗した事例では、公開コーパスの本文を既存Vectorizeのmetadataへ保存し、出典・言語・件数の境界を維持しました。対象は公開コンテンツに限ります。JSONとSSEの応答確認、回答品質の評価はそれぞれ別の確認項目です。 [Portal PR #237](https://github.com/acecore-systems/aceserver-portal/pull/237) · [WIKI PR #143](https://github.com/acecore-systems/aceserver-wiki/pull/143)
@@ -504,6 +505,42 @@ Pages Preview
 ```
 
 最初からLLM回答生成まで入れる必要はありません。まず「関連するページを安全に返す」検索を作り、評価できる状態にします。回答生成を加える場合も、取得した原文、引用可能なURL、回答できない条件を別の契約として設計します。
+
+## 検索結果の空配列と壊れた応答を区別する
+
+本番の同期処理では、更新前の検索索引を消す前に、今回の一覧が最後まで取れたか確認します。たとえば記事AとBのうちAだけが返った場合、Bの公開終了と取得の途中停止は同じように見えます。ページ送りが完了しなかった回は削除候補を確定せず、前回の一覧を保持します。
+
+検索の応答例 → 形式を確認 → 回答生成の判断
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+function next(result) {
+  if (!Array.isArray(result?.matches)) return "error";
+  if (!result.matches.length) return "empty";
+  return result.matches.every((m) => typeof m?.id === "string" && m.id.trim())
+    ? "lookup"
+    : "error";
+}
+for (const r of [
+  { matches: [{ id: "a" }] },
+  { matches: [] },
+  {},
+  { matches: [{}] },
+])
+  console.log(next(r));
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+lookup
+empty
+error
+error
+```
+
+lookupではIDに対応する本文を取りに行きます。emptyは質問の見直し、errorは取得経路の点検へ分けます。実際のVectorize接続、類似度の評価、回答生成は含まず、本文の公開状態も別途確認します。
 
 ## まとめ
 

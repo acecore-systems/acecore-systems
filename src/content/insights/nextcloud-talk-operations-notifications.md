@@ -2,7 +2,7 @@
 title: "運営通知をNextcloud Talkへつなぐ：検知・送信・対応完了を分ける"
 description: "注文処理や要確認コンテンツの通知を、非公開のTalkと管理画面へつなぐ設計。最小限の通知、秘密管理、接続テスト、実業務の受入範囲を紹介します。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/nextcloud-talk-operations-notifications-cover-v1.webp
 tags: ["Nextcloud", "Monitoring", "Web"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "実受信と業務完了は別"
   text: "通知の実装・本番配信・有効化・テスト通知の実受信を確認した事例です。実際の問題発生から管理画面での対応完了、スマートフォンのpush受信までは実証していません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "監視状態から通知する変化まで"
+  steps:
+    - title: "入力"
+      description: "監視状態"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "前回との差分"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "通知する変化"
+      icon: i-lucide-check
 ---
 
 注文処理の問題や確認が必要な投稿を見つけても、担当者が気づかなければ対応は進みません。社内の運営通知をNextcloud Talkへつないだ事例を、顧客情報・ルームURL・内部構成を伏せて整理します。
@@ -63,3 +77,25 @@ Talkには[Botからメッセージを送る公式API](https://nextcloud-talk.re
 この事例では実受信まで確認済みですが、実際の業務上の問題を解決する一連の受入とスマートフォンのpush確認は未実施です。通知APIの成功は、担当者が読んだことや対応を完了したことの証拠ではありません。
 
 定期監視の通知整理は[OpenClawの監視・障害調査](/insights/openclaw-monitoring-investigation/)も参照してください。
+
+## 同じ障害を何度通知するか決める
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+let previous = "ok";
+for (const state of ["failed", "failed", "ok", "failed"]) {
+  if (state !== previous) console.log(previous, "->", state);
+  previous = state;
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+ok -> failed
+failed -> ok
+ok -> failed
+```
+
+連続した同じ異常はまとめ、復旧後の再発は残ります。複数の監視対象がある場合は対象ごとに前回値を持ちます。この例は通知候補の作成までです。Talkへの配信に失敗したら再試行できるよう、送信待ちの記録は別に保存します。

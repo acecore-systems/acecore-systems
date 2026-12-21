@@ -2,7 +2,7 @@
 title: "決済・返金Webhookを安全に扱う：Workersでの照合と状態管理"
 description: "署名、重複、遅延したイベント、返金状態と外部APIの応答を分けて扱う実装事例。管理操作の再確認と通知の境界を紹介します。"
 date: "2026-10-06T01:10:00+09:00"
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 image: /images/insights/covers/cloudflare-payment-event-boundaries-cover-v1.webp
 tags: ["Cloudflare Workers", "Stripe", "Security"]
@@ -10,6 +10,20 @@ callout:
   type: note
   title: "実装の確認と実取引の操作を区別"
   text: "実装・テスト・本番配信・外部APIの読み取り照合を確認した匿名の事例です。検証のために顧客の返金・取消・ポイント調整を実行したものではなく、あらゆる決済経路の通し検証を主張しません。"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "検証済みイベントから処理待ちの一覧まで"
+  steps:
+    - title: "入力"
+      description: "検証済みイベント"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "受付台帳"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "処理待ちの一覧"
+      icon: i-lucide-check
 ---
 
 Workersの決済Webhookを検証するなら、テスト環境で同じイベントの再配信と到着順の入れ替わりを試し、業務状態が重複更新されないことを確認します。外部APIのリダイレクト処理は[Cloudflare Workers: Request](https://developers.cloudflare.com/workers/runtime-apis/request/)と実行環境を照合し、受信成功・外部状態確認・後続処理を分けて記録してください。
@@ -65,3 +79,25 @@ Webhookはリクエストの未加工の本文と署名を検証し、想定す�
 DB変更、依存する処理、管理画面を順に反映し、テスト・CI・本番の読み取り画面・外部APIとの整合性を確認しました。実顧客の金銭操作を検証目的で行ったものではありません。CSVへの出力でも数式として解釈され得るセルを文字列にし、不明な手数料をゼロに置き換えない境界を設けています。
 
 管理ログインは[複数サービスのセッション設計](/insights/multi-service-session-lifecycle/)も参照してください。
+
+## 通知の重複と処理未完了を分ける
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const ledger = new Map();
+for (const id of ["evt1", "evt1", "evt2"]) {
+  if (!ledger.has(id)) ledger.set(id, "pending");
+}
+ledger.set("evt2", "done");
+for (const [id, state] of ledger) console.log(id, state);
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+evt1 pending
+evt2 done
+```
+
+evt1を2回受けても未処理が1件残ります。受付だけで完了扱いにすると、停止後に処理が抜けます。実運用では永続DBの一意制約と処理履歴が必要です。これは署名検証後を想定した単一プロセスの例で、決済や返金は実行しません。

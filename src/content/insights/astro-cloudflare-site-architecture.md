@@ -2,7 +2,7 @@
 title: "Astro + Cloudflareで公式サイトを機能拡張する全体設計"
 description: "AstroとCloudflare Pagesを土台に、問い合わせAI、Sveltia CMS、多言語ブログ、サービスCTA、Markdown安全描画、Cloudflareだけのコメント機能をどう組み合わせて公式サイトを育てたかを、他サイトにも転用しやすい全体設計として整理します。"
 date: 2026-06-07T19:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Astro", "Cloudflare", "Webサイト", "AI", "CMS"]
 image: "/images/insights/covers/astro-cloudflare-site-architecture-cover-v2.webp"
@@ -105,6 +105,7 @@ faq:
       answer: "いいえ。問い合わせAIのようにOpenAI APIを使う部分もあります。ポイントは、配信、API境界、DB、bot対策をCloudflareへ寄せ、外部サービスを入れる場所と入れない場所を意識して分けることです。"
     - question: 小規模サイトでもここまで必要ですか？
       answer: "最初から全部は不要です。ただ、CMS、問い合わせ導線、多言語、コメントのどれかを足す予定があるなら、URL、データ保存先、preview環境、検索indexの扱いを早めに決めると後から楽になります。"
+articleKind: implementation
 ---
 
 AstroとCloudflareでCMSや検索を追加するときは、更新担当者、公開データ、利用者ごとの処理を書き分けてから構成を選びます。記事表示は静的生成、投稿や外部API呼び出しはFunctionsという分担を起点に、必要な接続だけを[Cloudflare Pages: Bindings](https://developers.cloudflare.com/pages/functions/bindings/)で確認すると導入範囲を絞れます。
@@ -411,6 +412,32 @@ CMSが必要
 ```
 
 この順番なら、機能を足しても土台を壊しにくいです。
+
+## 公開する記事と検索に渡す記事を揃える
+
+記事一覧 → 公開対象を抽出 → 検索の差分
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const posts = [
+  { path: "/a/", live: true },
+  { path: "/b/", live: false },
+];
+const index = new Set(["/b/"]);
+const live = new Set(posts.filter((p) => p.live).map((p) => p.path));
+console.log("add", [...live.difference(index)]);
+console.log("remove", [...index.difference(live)]);
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+add [ '/a/' ]
+remove [ '/b/' ]
+```
+
+下書きに戻した記事が検索に残る場合は、追加だけを処理していないか確認します。実際の削除は、対象環境と一覧の取得完了を確かめてから行います。ここでは静的生成と検索サービスへの送信を省いています。
 
 ## まとめ
 

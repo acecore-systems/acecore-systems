@@ -2,7 +2,7 @@
 title: "サービスCTAから問い合わせフォームへ文脈を引き継ぐ技術設計"
 description: "サービスページで読んでいた文脈を問い合わせフォームへ引き継ぐための実装設計です。AstroサイトでのミニCTA、URLパラメータ契約、フォーム種別の初期選択、件名prefill、多言語URL、GA計測、生成HTML確認まで、他サイトでも使える形で整理します。"
 date: 2026-06-07T13:00
-lastUpdated: "2026-12-20T19:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Webサイト", "サービス", "Astro", "CMS"]
 image: https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&h=400&fit=crop&q=80
@@ -78,6 +78,7 @@ faq:
       answer: 未知のservice keyはサービス全般へフォールバックします。送信値はフォーム側のoptionから選ぶため、URL値をそのまま受信値にしない設計にしています。
     - question: 多言語サイトではどう扱いますか？
       answer: CTAのリンク先はlocale別に生成し、フォーム表示ラベルも翻訳します。一方で受信値は日本語の安定した分類名に寄せると、受信側の運用がぶれにくくなります。
+articleKind: implementation
 ---
 
 > **2026年9月追記:** 以下の `ServiceSectionActions` と `service=web` の例は、2026年6月のAcecore公式サイトで使った構成の記録です。現在のAcecore Systemsでは、[サービス詳細のCTA](https://github.com/acecore-systems/acecore-systems/blob/main/src/components/ServiceDetailPage.astro)が `category`、`service`、`from`、`entry` を付け、[問い合わせフォーム](https://github.com/acecore-systems/acecore-systems/blob/main/src/pages/contact.astro)が短いservice keyを検証して種別と件名を初期化します。現在は計測・連携用のhidden項目も使うため、以下の「hidden項目を使わない」という設計を現行仕様としてコピーしないでください。URLの値を信頼せず、フォーム側の選択肢へ対応づける原則は引き続き有効です。
@@ -437,6 +438,39 @@ rg -n "相談対象サービス" dist\contact\index.html
 AIチャットは、ユーザーがまだ迷っている段階に強い導線です。一方で、サービスページを読み終えて「このサービスについて相談する」と決めたユーザーには、会話を挟まずにフォームへ送るほうが自然です。
 
 導線を増やすときは、すべてを同じ役割にしないことが大切です。ユーザーの状態に合わせて、会話、CTA、フォームを使い分けます。
+
+## 問い合わせ種別を許可した値から選ぶ
+
+リンクのクエリ → 重複と候補を確認 → フォーム初期値
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const labels = new Map([
+  ["web", "Web制作"],
+  ["app", "アプリ開発"],
+]);
+for (const query of [
+  "service=web",
+  "service=other",
+  "service=web&service=app",
+]) {
+  const values = new URLSearchParams(query).getAll("service");
+  console.log(
+    values.length === 1 ? (labels.get(values[0]) ?? "未選択") : "未選択",
+  );
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+Web制作
+未選択
+未選択
+```
+
+説明用のキーです。値が不明なときや二つあるときは、相談者が自分で選べる状態に戻します。期待した項目が選ばれなければリンクとフォームのキーを比較します。フォーム送信や計測は行いません。
 
 ## まとめ
 

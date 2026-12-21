@@ -2,7 +2,7 @@
 title: "AstroにSveltia CMSを導入する方法：編集・画像・認証の設計"
 description: "AstroへSveltia CMSを導入するなら、まず更新頻度の高い記事だけをcollectionにし、画像の保存場所と公開URL、競合時の再読込を確認します。"
 date: 2026-06-07T16:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "CMS", "Astro", "Cloudflare", "セキュリティ"]
 image: "/images/insights/covers/cms-selection-and-turnstile-cover-v2.webp"
@@ -68,6 +68,7 @@ faq:
       answer: ローカル検証には使えますが、複数人での本番運用でPATを共有しないでください。Acecoreの現行運用ではAcecoreID / Cloudflare Accessでログインした本人と連携GitHub IDを確認し、保存直前にrepositoryのwrite権限を検証します。GitHub Appがファイル操作を担います。本文のOAuth Worker手順は導入当時の記録です。
     - question: 多言語サイトでは全言語をCMSで編集させるべきですか？
       answer: 小規模チームでは日本語sourceだけをCMSで編集し、翻訳はPRで反映するほうが事故が少ないです。全言語をCMSに出すと、翻訳差分、レビュー、古い訳の検知が難しくなります。
+articleKind: implementation
 ---
 
 AstroへSveltia CMSを導入するなら、まず更新頻度の高い記事だけをcollectionにし、画像の保存場所と公開URL、競合時の再読込を確認します。[Sveltia CMS: Getting Started](https://sveltiacms.app/en/docs/start)の基本構成と、自サイト固有の認証・保存proxyを分けて設計してください。本文の旧OAuth手順と現在のログイン方式は同じものではありません。
@@ -471,6 +472,36 @@ collections:
 ```
 
 ここから、著者relation、タグrelation、画像フィールド、固定ページJSON、同期検証付きdirect publish proxy、翻訳PR taskの順で広げれば、導入直後から運用破綻しにくくなります。
+
+## 編集対象のフォルダーを一つに絞る
+
+変更ファイル一覧 → 許可範囲と比較 → レビュー対象
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const paths = [
+  "src/content/blog/news.md",
+  "src/content/blog/en/news.md",
+  "src/pages/home.astro",
+];
+for (const path of paths) {
+  console.log(
+    path,
+    /^src\/content\/blog\/[a-z0-9-]+\.md$/.test(path) ? "article" : "review",
+  );
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+src/content/blog/news.md article
+src/content/blog/en/news.md review
+src/pages/home.astro review
+```
+
+日本語直下の原稿だけを編集する例です。翻訳やテンプレートまで含まれたらCMSの対象コレクションを見直します。Gitの正規化済みパスを想定した差分整理で、認可処理やGitHubへの書き込みは含みません。
 
 ## 参考リンク
 

@@ -7,7 +7,21 @@ date: 2026-03-15T00:00
 author: gui
 tags: ["技術", "Cloudflare", "セキュリティ"]
 image: "/images/insights/covers/cloudflare-pages-security-cover-v2.webp"
-lastUpdated: "2026-10-20T09:59:18Z"
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "レスポンス例から不足項目まで"
+  steps:
+    - title: "入力"
+      description: "レスポンス例"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "大文字小文字を正規化"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "不足項目"
+      icon: i-lucide-check
 ---
 
 Cloudflare PagesでCSPやキャッシュの設定が反映されない場合、まず確認するのは、応答が静的アセットかPages Functionsかです。この記事では、`_headers`とFunctionの`Response`の適用範囲、現行設定の確認先、公開後に確認する項目を整理します。成功応答だけでなくエラー応答のヘッダーも確認すると、API追加後の設定漏れを見つけやすくなります。
@@ -50,3 +64,26 @@ Cloudflare PagesでCSPやキャッシュの設定が反映されない場合、�
 公式サイトはGitHubに連携したCloudflare Pagesで`main`を公開します。[現在のNodeバージョン](https://github.com/acecore-systems/acecore-net/blob/main/.node-version)は`.node-version`に、ビルド手順は`package.json`に置き、CIは`npm run build`で検証します。2026年3月当時の「Node.js 22 / npx astro build」という表は、現行の公開手順ではありません。
 
 公開を確認するときは、PRのプレビュー、mainのビルド、Pagesの本番デプロイ、公開URLのヘッダーと本文を別々に確認します。[Cloudflare PagesのHeaders公式資料](https://developers.cloudflare.com/pages/configuration/headers/)では、`_headers`の設定について確認できます。
+
+## 確認したいヘッダーの欠落を拾う
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+for (const raw of [
+  { "Content-Security-Policy": "default-src 'self'" },
+  { "Content-Security-Policy-Report-Only": "default-src 'self'" },
+]) {
+  const headers = new Headers(raw);
+  console.log(headers.get("content-security-policy") ?? "missing");
+}
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+default-src 'self'
+missing
+```
+
+報告専用の設定しかないとmissingになります。適用を意図したURLで欠けていたら、静的ファイルと動的応答のどちらが返したかを確認します。ここで判定するのはヘッダーの存在だけで、ポリシーの十分性は判定しません。

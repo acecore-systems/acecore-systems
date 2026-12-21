@@ -2,7 +2,7 @@
 title: "Astro View Transitionsの落とし穴と解決策 ― UX・コード品質改善ガイド"
 description: "AstroのView Transitionsでスクリプトが動かなくなる問題の解決策、Pagefind全文検索の導入、TypeScript型安全性の向上、定数の一元管理など、UXとコード品質を改善した実践ガイドです。"
 date: 2026-03-25T13:00
-lastUpdated: "2026-10-09T15:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 author: gui
 tags: ["技術", "Astro", "Webサイト"]
 image: "/images/insights/covers/astro-ux-and-code-quality-cover-v2.webp"
@@ -50,6 +50,7 @@ faq:
       answer: "Pagefindは静的サイト向けに設計されており、数千ページ規模でも高速に動作します。検索インデックスはビルド時に生成され、ブラウザ側で実行されるためサーバー負荷もありません。"
     - question: TypeScriptの型エラーは無視しても動きますか？
       answer: "動作はしますが、型エラーはバグの予兆です。特にAstroのコンテンツスキーマは型安全にすることで、テンプレート内のプロパティアクセスでIDEの補完が効くようになり、開発効率が大きく向上します。"
+articleKind: implementation
 ---
 
 ページ遷移後だけメニューや検索が動かない場合は、直接表示とClientRouter経由の表示を比べ、初期化するタイミングを調べます。[Astro: View Transitions](https://docs.astro.build/en/guides/view-transitions/)のライフサイクルに沿ってイベント登録を整理し、戻る・進むを含めて重複実行も確認してください。
@@ -274,6 +275,37 @@ html {
 ```
 
 ---
+
+## 再初期化してもクリックを二重に処理しない
+
+クリック数が想定より多い場合は、次の例から `controller?.abort();` の行だけを外して、同じ操作で差が出るか比べてください。
+
+画面の初期化 → 前回の購読を解除 → クリック回数
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+const menu = new EventTarget();
+let controller;
+let count = 0;
+function mount() {
+  controller?.abort();
+  controller = new AbortController();
+  menu.addEventListener("click", () => count++, { signal: controller.signal });
+}
+mount();
+mount();
+menu.dispatchEvent(new Event("click"));
+console.log("clicks", count);
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+clicks 1
+```
+
+初期化2回でクリックは1回です。解除しない場合は2回になりました。同じ要素が残る場合の例なので、要素が入れ替わる画面では遷移後に要素を取り直します。Astroの実画面遷移はこの試験に含みません。
 
 ## まとめ
 

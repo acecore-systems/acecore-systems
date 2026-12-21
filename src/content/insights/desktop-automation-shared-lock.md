@@ -5,6 +5,21 @@ date: "2026-11-17T12:00:00+09:00"
 author: gui
 image: /images/insights/covers/multi-service-session-lifecycle-cover-v1.webp
 tags: ["認証", "自動化", "運用"]
+lastUpdated: "2026-12-21T09:45:00+09:00"
+articleKind: implementation
+processFigure:
+  eyebrow: 構成図
+  title: "利用申請から現在の担当まで"
+  steps:
+    - title: "入力"
+      description: "利用申請"
+      icon: i-lucide-inbox
+    - title: "処理"
+      description: "所有者を比較"
+      icon: i-lucide-settings
+    - title: "出力"
+      description: "現在の担当"
+      icon: i-lucide-check
 ---
 
 複数の自動化が同じデスクトップを同時に操作すると、片方が開いた画面にもう片方が入力するおそれがあります。認証画面を扱う場合は、画面操作を一つずつに制限し、送信直前に対象を確認することが大切です。秘密情報や実際の接続先を使わない合成試験を例に説明します。
@@ -33,3 +48,35 @@ tags: ["認証", "自動化", "運用"]
 ## 最初に試すこと
 
 架空のフォームを用意し、二つの処理を同時に開始します。一方だけが操作し、もう一方は入力前に停止すること、途中の例外でも次の処理が再開できることを確認します。画面が途中で変わるケースも追加し、再確認に失敗したら送信しないようにします。確認日：2026年11月17日。
+
+## 画面操作の担当が交代した後の解放を試す
+
+次の例を空のフォルダーに `check.mjs` として保存し、`node check.mjs` を実行します。Node.js 24.24.0 の標準機能だけを使います。
+
+```js
+let owner;
+function acquire(id) {
+  if (owner === undefined) owner = id;
+  console.log(id, owner === id ? "enter" : "wait");
+}
+function release(id) {
+  if (owner === id) owner = undefined;
+}
+acquire(1);
+acquire(2);
+release(1);
+acquire(2);
+release(1);
+console.log("owner", owner);
+```
+
+**実行結果**（確認日 2026年12月21日）
+
+```text
+1 enter
+2 wait
+2 enter
+owner 2
+```
+
+古い担当から遅れて届いた解放が、新しい担当の操作を中断しないことを確認します。IDは申請ごとに変えます。この例は逐次処理です。複数プロセスでは共有ストアで所有者の比較と変更を一体で行い、画面の操作前にも所有権を確認します。

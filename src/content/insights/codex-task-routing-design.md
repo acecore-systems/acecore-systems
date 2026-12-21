@@ -9,16 +9,20 @@ callout:
   type: note
   title: "確認できた範囲"
   text: "公開コード・機械テスト・隔離導入の検査に加え、WindowsのBrowser pluginで直下Sol子からTemporary Chat Proへの一回の実送受信と内容検収を確認しました。全ホスト・backend・実認証や、品質・利用量の改善率まで実証した結果ではありません。"
-lastUpdated: "2026-11-17T00:00:00+09:00"
+lastUpdated: "2026-12-21T09:45:00+09:00"
 ---
 
-> 2026年11月17日追記：以下の0.14.0の条件と実験は当時の記録です。現在は0.34.0の[公開方針](https://github.com/acecore-systems/codex-task-routing)とホストの権限を確認してください。[PR #78](https://github.com/acecore-systems/codex-task-routing/pull/78)はPro一時チャット内でGitHub操作の提供状況・権限・結果を対象リポジトリごとに確認する方針を追加しました。修正後の実ProチャットによるGitHub書込みは未検証です。
+> 2026年11月17日追記：以下の0.14.0の条件と実験は当時の記録です。その後の変更は0.34.0の[公開方針](https://github.com/acecore-systems/codex-task-routing)に記録されています。利用時はインストール済みの版と実際に付与された権限を確認してください。[PR #78](https://github.com/acecore-systems/codex-task-routing/pull/78)はPro一時チャット内でGitHub操作の提供状況・権限・結果を対象リポジトリごとに確認する方針を追加しました。修正後の実ProチャットによるGitHub書込みは未検証です。
 
 Codexの分担設計は、独立して検収できる調査やレビューから試すと、親が統合すべき責任を明確にできます。引継ぎには対象ファイル、確認資料、返す証拠、未確認事項を含め、ツール権限は[OWASP: Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)の最小化の考え方も参考にします。分担した事実だけで品質や費用の改善を判断しません。
 
 Codexで複数の仕事を進めるとき、分担先のモデルを先に決めるより、どの工程を切り出せるか、何を引き継ぐか、結果をどう検収するかを決める必要があります。この課題を扱うために、Acecoreは[Codex Task Routing](https://github.com/acecore-systems/codex-task-routing)を公開しました。
 
 ![方針の版、引継ぎ条件、実行の根拠、測定結果を順に確認する4段階の図](/images/insights/codex-task-routing-evidence.webp)
+
+## 一つの修正を引き継ぐときの記入例
+
+たとえば検索結果の並び順を直す場合、依頼に「同点の2件は公開日の新しい順にする。対象は並べ替え関数とテストだけ。公開作業は含めない」と書きます。担当からは修正前に逆順になった入力、修正後の順序、同点でない結果が変わらないことを返してもらいます。親は同じ入力で結果を再現して検収できます。以下の事例でいうSolは担当役、Proは追加の検討を依頼した相手を指します。
 
 ## 親は判断を担い、担当は完了単位を続ける
 
