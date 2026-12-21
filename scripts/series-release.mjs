@@ -19,7 +19,7 @@ export function validate(p) {
   requireThat(
     p.account === "acecorenet" &&
       p.timezone === "Asia/Tokyo" &&
-      p.start === "09:00",
+      p.start === "11:30",
     "投稿先または時間が不正",
   );
   const seen = new Set();
@@ -62,12 +62,12 @@ export function validate(p) {
 export function due(p, approval, now) {
   requireThat(approval === validate(p), "承認された計画と不一致");
   const jst = new Date(now.getTime() + 9 * 3600000).toISOString();
-  return jst.slice(11, 16) >= "09:00" && jst.slice(11, 16) < "12:00"
+  return jst.slice(11, 16) >= p.start && jst.slice(11, 16) < "12:00"
     ? p.items.find((x) => x.date === jst.slice(0, 10))
     : undefined;
 }
-const source = (x) =>
-  draft(x).replace("{{PUBLISH_DATE}}", x.date + "T09:00:00+09:00");
+const publishedAt = (x) => x.date + "T" + plan.start + ":00+09:00";
+const source = (x) => draft(x).replace("{{PUBLISH_DATE}}", publishedAt(x));
 export async function stage(x) {
   const file = target(x),
     list = "src/lib/insight-links.mjs",
@@ -99,8 +99,8 @@ export function matches(x, html) {
     html.includes("<h1>" + x.title + "</h1>") &&
     html.includes(
       'property="article:published_time" content="' +
-        x.date +
-        'T00:00:00.000Z"',
+        new Date(publishedAt(x)).toISOString() +
+        '"',
     ) &&
     html.includes("検証結果") &&
     !/name="robots"[^>]*noindex/i.test(html)
