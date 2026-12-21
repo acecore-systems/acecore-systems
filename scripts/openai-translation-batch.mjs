@@ -1,3 +1,10 @@
+import {
+  gitLedger,
+  groupId,
+  metaRoute,
+  pollGroup,
+  submitGroup,
+} from "./meta-translation-background.mjs";
 import { parse } from "yaml";
 import { insightPlan } from "./translation-delta.mjs";
 import { execFileSync } from "node:child_process";
@@ -217,8 +224,12 @@ export function parseArgs(argv) {
       options.maxRetryRequests = Number(value);
     } else if (argument.startsWith("--batch-id=")) {
       options.batchId = argument.slice("--batch-id=".length);
-      if (!/^batch_[A-Za-z0-9_-]{1,100}$/u.test(options.batchId)) {
-        throw new Error("batch-id must be an OpenAI Batch ID");
+      if (
+        !/^(?:batch_[A-Za-z0-9_-]{1,100}|meta-[a-f0-9]{64})$/u.test(
+          options.batchId,
+        )
+      ) {
+        throw new Error("batch-id must be an OpenAI Batch ID or Meta group ID");
       }
     } else if (argument.startsWith("--base=")) {
       options.base = argument.slice("--base=".length) || null;
@@ -916,7 +927,47 @@ function planSources(sourcePaths, state, sourceHash, route) {
   return { requests, local };
 }
 
-export async function submitBatch(options) {
+function currentStore(sourceHash) {
+  return gitLedger(sourceHash, runGit(["rev-parse", "HEAD"]));
+}
+
+export async function retryMeta(options, store) {
+  const sourceHash = calculateTranslationSourceHash(process.cwd());
+  if (
+    options.batchId !== groupId(sourceHash) ||
+    areTranslationsCurrent(sourceHash)
+  )
+    throw Error("Stale Meta group");
+  if (options.expectedPlanPath || options.receiptPath || options.planPath)
+    throw Error("Legacy retry files are not supported for Meta groups");
+  const key = process.env.META_TRANSLATION_API_KEY;
+  if (!key) throw Error("META_TRANSLATION_API_KEY is required");
+  store ??= currentStore(sourceHash);
+  const ledger = await store.read();
+  if (ledger?.parent.id !== options.batchId) throw Error("Missing Meta parent");
+  const outputs = await pollGroup(ledger.parent, key);
+  if (!outputs) throw Error("Meta parent is pending");
+  const plan = planBatchRetry(outputs, sourceHash, undefined, metaRoute());
+  console.log(
+    "Meta retry requests:",
+    plan.requests.length,
+    "retained:",
+    plan.retainedCount,
+  );
+  if (options.dryRun || !plan.requests.length) return;
+  if (plan.requests.length > (options.maxRetryRequests ?? 10))
+    throw Error("Meta retry request limit exceeded");
+  await submitGroup(
+    store,
+    ledger,
+    sourceHash,
+    plan.requests,
+    key,
+    plan.identitiesHash,
+  );
+}
+
+export async function submitBatch(options, store) {
   const eventBase = options.base ?? process.env.GITHUB_EVENT_BEFORE ?? null;
   const base = eventBase === ZERO_SHA ? null : eventBase;
   const state = JSON.parse(
@@ -939,9 +990,9 @@ export async function submitBatch(options) {
     console.log("Translations are already current; no Batch is needed.");
     return;
   }
-  const existing = (await listBatches()).find((batch) =>
-    isReusableBatch(batch, sourceHash),
-  );
+  const existing = (
+    process.env.OPENAI_TRANSLATION_API_KEY ? await listBatches() : []
+  ).find((batch) => isReusableBatch(batch, sourceHash));
   if (existing) {
     console.log(
       `A Batch for current sourceHash already exists: ${existing.id} (${existing.status}).`,
@@ -949,27 +1000,19 @@ export async function submitBatch(options) {
     return;
   }
 
-  const route = getTranslationRoute();
-  const { requests } = planSources(sourcePaths, state, sourceHash, route);
-  if (requests.length === 0) {
+  const { requests } = planSources(sourcePaths, state, sourceHash, metaRoute());
+  if (!requests.length) {
     console.log("No translatable source strings were found.");
     return;
   }
-  const inputFile = await uploadBatchInput(
-    `${requests.map((request) => JSON.stringify(request)).join("\n")}\n`,
-  );
-  const sourceCommit = runGit(["rev-parse", "HEAD"]);
-  const batch = await createBatch(
-    inputFile.id,
-    sourceHash,
-    sourceCommit,
-    {},
-    route,
-  );
-  console.log(
-    `Submitted OpenAI translation batch ${batch.id} (${requests.length} requests).`,
-  );
-  writeOutput("batch_id", batch.id);
+  const key = process.env.META_TRANSLATION_API_KEY;
+  if (!key)
+    throw Error("META_TRANSLATION_API_KEY is required; no automatic fallback");
+  store ??= currentStore(sourceHash);
+  const ledger = await store.read();
+  const id = await submitGroup(store, ledger, sourceHash, requests, key);
+  console.log("Meta translation group", id, "requests:", requests.length);
+  writeOutput("batch_id", id);
 }
 
 function getResponseText(body) {
@@ -1949,7 +1992,9 @@ function makePullRequestBody(batchId, sourceHash) {
     "## 概要",
     batchId.startsWith("local_")
       ? "- 翻訳文の変更がない差分を既存訳から復元しました。"
-      : "- OpenAI Batchで最新の日本語 source を翻訳しました。",
+      : batchId.startsWith("meta-")
+        ? "- Meta Responses で日本語原稿の変更箇所を翻訳しました。"
+        : "- OpenAI Batchで最新の日本語 source を翻訳しました。",
     "- sourceHash が現在の source と一致する結果だけを含めています。",
     "",
     "## 確認",
@@ -2007,7 +2052,7 @@ export function assertPendingTranslationCoverage(
   }
 }
 
-export async function collectBatch(options) {
+export async function collectBatch(options, store) {
   const currentSourceHash = calculateTranslationSourceHash(process.cwd());
   const translationsCurrent = areTranslationsCurrent(currentSourceHash);
   const pulls = await closeStalePullRequests(currentSourceHash);
@@ -2022,23 +2067,53 @@ export async function collectBatch(options) {
       .filter(Boolean),
   );
   let batch = selectCompletedBatch(
-    await listBatches(),
+    process.env.OPENAI_TRANSLATION_API_KEY ? await listBatches() : [],
     options.processedBatches,
     { currentSourceHash, translationsCurrent, publishedBatchIds },
   );
-  let localOnly;
+  let localOnly, metaResults;
+  const metaId = groupId(currentSourceHash);
+  if (
+    !batch &&
+    !translationsCurrent &&
+    process.env.META_TRANSLATION_API_KEY &&
+    !publishedBatchIds.has(metaId)
+  ) {
+    store ??= currentStore(currentSourceHash);
+    const ledger = await store.read();
+    if (ledger) {
+      if (ledger.parent.id !== metaId) throw Error("Stale Meta group");
+      const key = process.env.META_TRANSLATION_API_KEY;
+      const original = await pollGroup(ledger.parent, key);
+      if (!original) return console.log("Meta translations pending", metaId);
+      if (ledger.retry) {
+        if (ledger.retry.id !== metaId + "-retry")
+          throw Error("Unexpected Meta retry group");
+        const fixes = await pollGroup(ledger.retry, key);
+        if (!fixes) return console.log("Meta retry pending", metaId);
+        metaResults = mergeBatchRetry(
+          original,
+          fixes,
+          currentSourceHash,
+          ledger.retry.retryHash,
+        );
+      } else metaResults = original;
+      const total = metaResults.length;
+      batch = {
+        id: metaId,
+        metadata: { source_hash: currentSourceHash },
+        request_counts: { total, completed: total, failed: 0 },
+      };
+      console.log("Collecting Meta translation group", metaId);
+    }
+  }
   if (!batch && !translationsCurrent) {
     const state = JSON.parse(
       readFileSync("src/i18n/translation-state.json", "utf8"),
     );
     const paths = pendingTranslationSourcePaths(process.cwd(), state);
     if (paths.length) {
-      const plan = planSources(
-        paths,
-        state,
-        currentSourceHash,
-        getTranslationRoute(),
-      );
+      const plan = planSources(paths, state, currentSourceHash, metaRoute());
       const id = "local_" + currentSourceHash;
       if (
         !plan.requests.length &&
@@ -2131,7 +2206,7 @@ export async function collectBatch(options) {
     }
   }
 
-  let outputLines = localOnly ?? (await getBatchOutput(batch));
+  let outputLines = metaResults ?? localOnly ?? (await getBatchOutput(batch));
   const counts = batch.request_counts;
   if (
     !counts ||
@@ -2186,7 +2261,7 @@ export async function collectBatch(options) {
         paths,
         state,
         currentSourceHash,
-        getTranslationRoute(),
+        metaResults ? metaRoute() : getTranslationRoute(),
       );
       outputLines.push(...local);
     }
@@ -2241,7 +2316,10 @@ export async function collectBatch(options) {
 async function main(argv) {
   const options = parseArgs(argv);
   if (options.command === "submit") return submitBatch(options);
-  if (options.command === "retry") return retryBatch(options);
+  if (options.command === "retry")
+    return options.batchId.startsWith("meta-")
+      ? retryMeta(options)
+      : retryBatch(options);
   return collectBatch(options);
 }
 

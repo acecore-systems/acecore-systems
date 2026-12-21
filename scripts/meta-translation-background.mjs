@@ -1,0 +1,251 @@
+import { createHash } from "node:crypto";
+import { appendFileSync } from "node:fs";
+import { join } from "node:path";
+import selection from "../config/ai-models.generated.json" with { type: "json" };
+
+const responses = "https://api.meta.ai/v1/responses";
+const branch = "translation/meta-journal";
+const model = "muse-ember-1.1";
+const hash = (value) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const responseId = /^resp_[A-Za-z0-9_-]+$/u;
+export function metaRoute() {
+  const route = selection.features?.["acecore-systems.translation.background"];
+  if (
+    route?.provider !== "meta" ||
+    route.api_model_id !== model ||
+    route.profile !== "text.default" ||
+    route.execution_mode !== "realtime" ||
+    (route.reasoning_effort !== undefined && route.reasoning_effort !== "low")
+  )
+    throw Error("Unexpected Meta translation policy");
+  return { model, effort: "low" };
+}
+
+// One small ledger per source revision. Store no article text, response body or API key.
+// Compare-and-swap via the GitHub file blob SHA. A stale/conflicting write stops
+// the run before it can issue a second POST. Reads are pinned to commits.
+export function gitLedger(sourceHash, commit, env = process.env, send = fetch) {
+  if (
+    !/^[a-f0-9]{64}$/u.test(sourceHash) ||
+    !/^[a-f0-9]{40}$/u.test(commit) ||
+    env.GITHUB_REPOSITORY !== "acecore-systems/acecore-systems" ||
+    !env.GITHUB_TOKEN
+  )
+    throw Error("Invalid translation journal configuration");
+  const file = "/contents/.translation-meta/" + sourceHash + ".json";
+  const api = (path, method = "GET", data) =>
+    send("https://api.github.com/repos/" + env.GITHUB_REPOSITORY + path, {
+      method,
+      redirect: "error",
+      headers: {
+        Authorization: "Bearer " + env.GITHUB_TOKEN,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+      signal: AbortSignal.timeout(30000),
+    });
+  let head, sha;
+  return {
+    async read() {
+      const ref = await api("/git/ref/heads/" + branch);
+      if (ref.status === 404) return null;
+      if (!ref.ok) throw Error("Cannot read translation journal ref");
+      head = (await ref.json()).object?.sha;
+      if (!/^[a-f0-9]{40}$/u.test(head))
+        throw Error("Invalid translation journal ref");
+      const r = await api(file + "?ref=" + head);
+      if (r.status === 404) return null;
+      if (!r.ok) throw Error("Cannot read translation journal");
+      const data = await r.json();
+      if (!data.content || !/^[a-f0-9]{40}$/u.test(data.sha))
+        throw Error("Invalid translation journal");
+      sha = data.sha;
+      const ledger = JSON.parse(
+        Buffer.from(data.content, "base64").toString("utf8"),
+      );
+      if (
+        ledger?.version !== 1 ||
+        ledger.sourceHash !== sourceHash ||
+        !ledger.parent
+      )
+        throw Error("Mismatched translation journal");
+      return ledger;
+    },
+    async save(value) {
+      if (!head) {
+        const r = await api("/git/refs", "POST", {
+          ref: "refs/heads/" + branch,
+          sha: commit,
+        });
+        if (!r.ok)
+          throw Error("Journal ref creation failed; inspect before resuming");
+        head = commit;
+      }
+      const r = await api(file, "PUT", {
+        branch,
+        sha,
+        message: "翻訳処理の進行状態を記録",
+        content: Buffer.from(JSON.stringify(value)).toString("base64"),
+      });
+      if (!r.ok)
+        throw Error(
+          "Translation journal write failed; inspect before resuming",
+        );
+      sha = (await r.json()).content?.sha;
+      if (!/^[a-f0-9]{40}$/u.test(sha)) throw Error("Missing journal receipt");
+    },
+  };
+}
+
+export function groupId(sourceHash) {
+  return "meta-" + sourceHash;
+}
+function prepare(request, group) {
+  const { model, effort } = metaRoute();
+  const body = {
+    ...request.body,
+    model,
+    reasoning: { effort },
+    background: true,
+    store: true,
+  };
+  const key = hash([request.custom_id, body]);
+  const payload = JSON.stringify({
+    ...body,
+    metadata: { translation_group: group, request_hash: key },
+  });
+  if (Buffer.byteLength(payload) > 1048576)
+    throw Error("Meta background payload exceeds 1 MiB");
+  return { payload, key, custom: request.custom_id };
+}
+function headers(key) {
+  if (!key?.trim()) throw Error("META_TRANSLATION_API_KEY is required");
+  return { Authorization: "Bearer " + key, "Content-Type": "application/json" };
+}
+
+export async function submitGroup(
+  store,
+  ledger,
+  sourceHash,
+  requests,
+  key,
+  retryHash = null,
+  send = fetch,
+) {
+  const auth = headers(key);
+  if (
+    !requests.length ||
+    new Set(requests.map((r) => r.custom_id)).size !== requests.length
+  )
+    throw Error("Empty or duplicate Meta request");
+  const id = groupId(sourceHash) + (retryHash ? "-retry" : "");
+  const plan = requests.map((r) => prepare(r, id));
+  const name = retryHash ? "retry" : "parent";
+  if (retryHash && !ledger?.parent) throw Error("Missing parent");
+  const data = ledger ?? { version: 1, sourceHash };
+  if (data.sourceHash !== sourceHash) throw Error("Stale ledger");
+  if (!data[name]) {
+    data[name] = {
+      id,
+      retryHash,
+      entries: plan.map(({ key, custom }) => ({
+        key,
+        custom,
+        state: "queued",
+      })),
+    };
+    await store.save(data);
+  }
+  const group = data[name];
+  if (
+    group.id !== id ||
+    group.retryHash !== retryHash ||
+    group.entries.length !== plan.length ||
+    group.entries.some(
+      (entry, i) =>
+        entry.key !== plan[i].key || entry.custom !== plan[i].custom,
+    )
+  )
+    throw Error("Meta translation plan changed; no automatic resend");
+  for (const [i, entry] of group.entries.entries()) {
+    if (entry.state === "submitted" && responseId.test(entry.id)) continue;
+    if (entry.state !== "queued")
+      throw Error("Unknown Meta acceptance; reconcile before resuming");
+    // A timeout, crash, or lost receipt after this point must never trigger replay.
+    entry.state = "dispatching";
+    await store.save(data);
+    const result = await send(responses, {
+      method: "POST",
+      headers: auth,
+      body: plan[i].payload,
+      redirect: "error",
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!result.ok) {
+      if ([400, 401, 403, 404, 413, 422, 429].includes(result.status)) {
+        entry.state = "queued";
+        await store.save(data);
+      }
+      throw Error("Meta submission HTTP " + result.status);
+    }
+    const receipt = await result.json();
+    if (
+      !responseId.test(receipt.id) ||
+      (receipt.model && receipt.model !== model)
+    )
+      throw Error("Invalid Meta receipt");
+    entry.id = receipt.id;
+    entry.state = "submitted";
+    try {
+      await store.save(data);
+    } catch (error) {
+      if (process.env.RUNNER_TEMP)
+        appendFileSync(
+          join(process.env.RUNNER_TEMP, "meta-translation-receipts.jsonl"),
+          JSON.stringify({ group: id, key: entry.key, id: entry.id }) + "\n",
+        );
+      throw error;
+    }
+  }
+  return id;
+}
+
+export async function pollGroup(group, key, send = fetch) {
+  const auth = headers(key);
+  if (
+    !group?.entries?.length ||
+    new Set(group.entries.map((e) => e.custom)).size !== group.entries.length
+  )
+    throw Error("Invalid Meta group");
+  const outputs = [];
+  for (const e of group.entries) {
+    if (e.state === "queued") return null;
+    if (e.state !== "submitted" || !responseId.test(e.id))
+      throw Error("Unknown Meta acceptance; no automatic resend");
+    const result = await send(responses + "/" + e.id, {
+      headers: auth,
+      redirect: "error",
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!result.ok) throw Error("Meta poll HTTP " + result.status);
+    const body = await result.json();
+    if (
+      body.id !== e.id ||
+      body.model !== model ||
+      body.metadata?.translation_group !== group.id ||
+      body.metadata?.request_hash !== e.key
+    )
+      throw Error("Meta response identity mismatch");
+    if (["queued", "in_progress"].includes(body.status)) return null;
+    if (body.status === "completed")
+      outputs.push({
+        custom_id: e.custom,
+        response: { status_code: 200, body },
+      });
+    else if (["failed", "cancelled", "incomplete"].includes(body.status))
+      outputs.push({ custom_id: e.custom, error: { code: body.status } });
+    else throw Error("Unknown Meta response status");
+  }
+  return outputs;
+}

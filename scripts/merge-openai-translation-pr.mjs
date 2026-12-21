@@ -116,7 +116,11 @@ export function isEligiblePullRequest(
     pullRequest.head.repo.full_name.toLowerCase() ===
       repository.toLowerCase() &&
     typeof pullRequest?.title === "string" &&
-    pullRequest.title.startsWith(TRANSLATION_TITLE_PREFIX)
+    (pullRequest.title.startsWith(TRANSLATION_TITLE_PREFIX) ||
+      (pullRequest.title ===
+        "[translation] Meta Responses " +
+          pullRequest.head.ref.slice("translation/openai/".length) &&
+        /^translation\/openai\/meta-[a-f0-9]{64}$/u.test(pullRequest.head.ref)))
   );
 }
 

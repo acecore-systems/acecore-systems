@@ -1,4 +1,4 @@
-name: Submit OpenAI Translation Batch
+name: Submit Meta Translation Responses
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       retry_batch_id:
-        description: "既存の完了Batchで検証に失敗した分だけを再翻訳する（通常投入は空欄）"
+        description: "失敗項目を再翻訳するMetaグループID。旧batch_を指定した場合のみOpenAI再試行。通常は空欄"
         required: false
         default: ""
         type: string
@@ -28,7 +28,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
   pull-requests: write
 
 jobs:
@@ -62,8 +62,9 @@ jobs:
           git fetch origin main
           git checkout --detach origin/main
 
-      - name: Submit OpenAI Batch
+      - name: Submit translation requests
         env:
+          META_TRANSLATION_API_KEY: ${{ secrets.META_TRANSLATION_API_KEY }}
           OPENAI_TRANSLATION_API_KEY: ${{ secrets.OPENAI_TRANSLATION_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -72,9 +73,9 @@ jobs:
           RETRY_DRY_RUN: ${{ inputs.retry_dry_run }}
           RETRY_MAX_REQUESTS: ${{ inputs.retry_max_requests }}
         run: |
-          if [ -z "$OPENAI_TRANSLATION_API_KEY" ]; then
-            echo "::warning::OPENAI_TRANSLATION_API_KEY is not configured; no Batch was submitted."
-            exit 0
+          if [[ "$RETRY_BATCH_ID" != batch_* && -z "$META_TRANSLATION_API_KEY" ]]; then
+            echo "::error::META_TRANSLATION_API_KEY missing. No automatic fallback."
+            exit 1
           fi
           if [ -n "$RETRY_BATCH_ID" ]; then
             retry_args=(--batch-id="$RETRY_BATCH_ID" --max-retry-requests="${RETRY_MAX_REQUESTS:-10}")
@@ -85,3 +86,12 @@ jobs:
           else
             node --experimental-strip-types scripts/openai-translation-batch.mjs submit --head=HEAD
           fi
+
+      - name: Preserve accepted Meta receipts on journal failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: meta-translation-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/meta-translation-receipts.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
