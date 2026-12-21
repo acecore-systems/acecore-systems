@@ -199,8 +199,10 @@ function validateCmsConfig() {
     adminIndex.includes('src="/admin/runtime-config.js"') &&
       adminIndex.includes('src="/admin/init.js"') &&
       adminIndex.includes('href="/admin/cms-notice.css"') &&
-      adminInit.includes("保存すると自動で公開されます") &&
-      adminInit.includes("保存後、Cloudflare Pagesに反映されます") &&
+      adminInit.includes("原稿の保存時に下書き・予約・即時公開を選べます") &&
+      adminInit.includes(
+        "下書きもGitHubで公開されます。画像の同時保存は予約できません",
+      ) &&
       adminInit.includes("画像の削除は参照確認を伴うPull Request") &&
       adminInit.includes("公開方法の案内を閉じる"),
     true,
