@@ -173,7 +173,40 @@ async function handleCommitMutation({
     );
   }
 
-  const commitInput = parseCmsCommitInput(payload.variables.input);
+  return commitValidatedInput({
+    auth,
+    env,
+    editorToken,
+    input: payload.variables.input,
+  });
+}
+
+export function validPublication(input: unknown) {
+  const parsed = parseCmsCommitInput(input);
+  if (!parsed) return false;
+  return true;
+}
+
+export async function publishText(
+  auth: { user: GitHubEditor } & { token: string },
+  env: CmsEditorEnv,
+  input: unknown,
+) {
+  return commitValidatedInput({ auth, env, editorToken: auth.token, input });
+}
+
+async function commitValidatedInput({
+  auth,
+  env,
+  editorToken,
+  input,
+}: {
+  auth: { user: GitHubEditor };
+  env: CmsGitHubAppEnv;
+  editorToken: string;
+  input: unknown;
+}) {
+  const commitInput = parseCmsCommitInput(input);
 
   if (!commitInput) {
     return json(

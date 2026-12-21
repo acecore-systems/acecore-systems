@@ -1,3 +1,6 @@
+import { parse } from "yaml";
+import { insightSchema } from "../../../src/content-schemas.ts";
+import series from "../../../editorial/series-schedule.json";
 import contact from "../../../src/data/contact.json";
 import guide from "../../../src/data/guide.json";
 import home from "../../../src/data/home.json";
@@ -74,7 +77,41 @@ export function validateCmsAdditionStructure(
     return { ok: false, message: "ファイル内容が正しいbase64ではありません。" };
   }
 
-  if (path.endsWith(".json")) {
+  if (path.endsWith(".md")) {
+    try {
+      if (
+        !/^src\/content\/insights\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(path) ||
+        bytes.length > MAX_JSON_BYTES ||
+        series.items.some(
+          (item) => path === "src/content/insights/" + item.slug + ".md",
+        )
+      )
+        throw Error();
+      const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false })
+        .decode(bytes)
+        .replace(/\r\n/g, "\n");
+      const parts = /^---\n([\s\S]+?)\n---\n([\s\S]+)$/.exec(text);
+      if (!parts || !parts[2].trim()) throw Error();
+      const meta = insightSchema.parse(parse(parts[1], { maxAliasCount: 0 }));
+      if (!meta.title.trim() || !meta.description.trim() || !meta.author.trim())
+        throw Error();
+      const prose = text
+        .replace(/^\x60{3,}[^\n]*\n[\s\S]*?^\x60{3,}\s*$/gm, "")
+        .replace(/\x60[^\x60\n]+\x60/g, "");
+      if (
+        /<\s*(?:script|iframe|object|embed|style|form|foreignObject|animate|set|math|meta|link|base)\b|\bon[a-z]+\s*=|(?:\]\(\s*|(?:href|src)\s*=\s*|:\s*)["']?(?:javascript|vbscript|data)\s*:/i.test(
+          prose,
+        )
+      )
+        throw Error();
+    } catch {
+      return {
+        ok: false,
+        message:
+          "技術解説の形式、予約済み連載との重複、埋め込みを確認してください。",
+      };
+    }
+  } else if (path.endsWith(".json")) {
     if (bytes.byteLength === 0 || bytes.byteLength > MAX_JSON_BYTES) {
       return {
         ok: false,
