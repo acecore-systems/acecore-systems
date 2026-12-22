@@ -319,5 +319,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "http-429-checkpoint": {
+      "sourceHash": "e18e1c4333e4dd9357e27efaccc00fdff16a913f88ea4a1e3928cfe059700c10",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
