@@ -324,6 +324,10 @@
     "http-429-checkpoint": {
       "sourceHash": "e18e1c4333e4dd9357e27efaccc00fdff16a913f88ea4a1e3928cfe059700c10",
       "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    },
+    "durable-objects-sql-index": {
+      "sourceHash": "1f5ba3a5beb387948e01694dad8d8de814a1597d5ff4d0e4e070dd12ea054739",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
