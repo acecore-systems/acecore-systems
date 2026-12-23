@@ -1,8 +1,8 @@
 {
-  "sourceHash": "dfdac157944a481ad0dcb66eb3415acf3451eba2b275aebbf089d31d312dcb14",
+  "sourceHash": "95475df3d1a1398f7342c890255fcc98d12ece715a4fa96004bd96a6bd0a18da",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "dfdac157944a481ad0dcb66eb3415acf3451eba2b275aebbf089d31d312dcb14",
+    "sourceHash": "95475df3d1a1398f7342c890255fcc98d12ece715a4fa96004bd96a6bd0a18da",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -195,8 +195,13 @@
       },
       "src/content/insights/discord-audio-processing-boundaries.md": {
         "source": "bd4002dd0c36ef3a3558ce8e8808e7906b186b8e22753bab6898f757df3cca4f",
-        "translations": "c80e61f7b86fe671ca4fdd64ac42e27f65951ba3c2b38ab0ab1daefa98b2b202",
+        "translations": "1f5f65f233f90d972869e604b0756ace63f794452a04a5579026e784e3b25eb1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
+      },
+      "src/content/insights/durable-objects-sql-index.md": {
+        "source": "1f5ba3a5beb387948e01694dad8d8de814a1597d5ff4d0e4e070dd12ea054739",
+        "translations": "5fe2e941938bb60d5b90802fb825cad94f65d8bd225be6f5598d66c06cdacdd7",
+        "lastUpdated": null
       },
       "src/content/insights/dynmap-512-migration.md": {
         "source": "3f35ac7cbb823ad65cc8cfceb3d8cbcb10b511ec45815f3a33ab01f4c8deed9f",
@@ -223,6 +228,11 @@
         "translations": "75b8b34455f3d93c2b83c0516ddb6f1ba758b37291414e66be1a02969493982d",
         "lastUpdated": "2026-10-09T15:00:00+09:00"
       },
+      "src/content/insights/http-429-checkpoint.md": {
+        "source": "e18e1c4333e4dd9357e27efaccc00fdff16a913f88ea4a1e3928cfe059700c10",
+        "translations": "24f4fbe4257855451ad9e7d827468b25c11660e9006555dda6b32d86f0009b97",
+        "lastUpdated": null
+      },
       "src/content/insights/minecraft-latency-investigation.md": {
         "source": "66a7e2f017ab54ceb2281aa87ca7bc7e09f7a051cd70094103da3cb1c67a507b",
         "translations": "d8648a101b902e40ccfa01025d71fab9386bf80d95d3b61db8ef2af77bbb33fe",
@@ -235,7 +245,7 @@
       },
       "src/content/insights/nextcloud-talk-operations-notifications.md": {
         "source": "e9b67e24ec5102960ff836b89f07f4473b7edc4a0a2b9b84ecff1aebb0750041",
-        "translations": "660202247177962fcf6cef305b99351f5c198cbdcdee6509dd57cf96d6ac7d15",
+        "translations": "81f1f9ccccab5bad86599b3bf23e451f0b18f84d23b0a87736873fb012b0334a",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/openai-decisions-api-adoption.md": {
@@ -245,7 +255,7 @@
       },
       "src/content/insights/openclaw-monitoring-investigation.md": {
         "source": "31a2ea48dcd946269a938a69dccb1f5203aea924c7d3dcf99f254a7e64988d77",
-        "translations": "ab603058927dd873d64a12f4c8e1ef14a9aef37ccfaabc6a78286c3f9aea908e",
+        "translations": "d27c028582f350c54d1d926df609b6f0ca819a8064c8d71e93c6e2fe1c185c3e",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/private-dashboard-access-and-aggregation.md": {
@@ -265,7 +275,7 @@
       },
       "src/content/insights/public-register-snapshot-review.md": {
         "source": "7dd497139c40539b53bc0d34681dec46789ce4056677a5f121e967747ae128d6",
-        "translations": "c407ad83a5fcb5456c68fa9f378de06e3190a0bddf2899c38dbbff9f664adb32",
+        "translations": "216921e00480ab05113a7c3b90ee65518e042702dee47a753ee7624928f6d18e",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
       "src/content/insights/restic-r2-backup-verification.md": {
@@ -318,16 +328,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "http-429-checkpoint": {
-      "sourceHash": "e18e1c4333e4dd9357e27efaccc00fdff16a913f88ea4a1e3928cfe059700c10",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
-    },
-    "durable-objects-sql-index": {
-      "sourceHash": "1f5ba3a5beb387948e01694dad8d8de814a1597d5ff4d0e4e070dd12ea054739",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
