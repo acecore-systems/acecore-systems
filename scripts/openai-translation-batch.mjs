@@ -799,6 +799,7 @@ function translationRows(output) {
 export function inspectEntries(plan, rows) {
   const valid = new Map(),
     invalid = [],
+    reasons = [],
     raw = [];
   const byId = new Map();
   for (const row of rows) {
@@ -837,20 +838,28 @@ export function inspectEntries(plan, rows) {
       }
       valid.set(e.id, value);
       raw.push({ id: e.id, text });
-    } catch {
+    } catch (error) {
+      const reason = error.message.replace(e.id + ": ", "");
+      reasons.push({
+        id: e.id,
+        reason: /^[a-zA-Z ]{1,80}$/u.test(reason)
+          ? reason
+          : "validation failed",
+      });
       invalid.push(e);
     }
   }
-  return { valid, invalid, raw };
+  return { valid, invalid, raw, reasons };
 }
 
 function applyDelta(metadata, output, pendingFiles, readers) {
   const plan = readers.delta?.(metadata) ?? makePlan(metadata, readers);
   const rows = translationRows(output);
-  const { valid, invalid } = inspectEntries(plan, rows);
+  const { valid, invalid, reasons } = inspectEntries(plan, rows);
   if (invalid.length || valid.size !== rows.length)
     throw Error(
-      "Invalid translation entries: " + invalid.map((e) => e.id).join(","),
+      "Invalid translation entries: " +
+        reasons.map((e) => e.id + " (" + e.reason + ")").join(","),
     );
   const value = plan.render(valid);
   if (metadata.kind === "insight") {
@@ -927,8 +936,74 @@ function planSources(sourcePaths, state, sourceHash, route) {
   return { requests, local };
 }
 
+export function rebindRevision(custom, sourceHash) {
+  const metadata = decodeMetadata(custom);
+  if (!metadata.delta) throw Error("Missing Meta delta");
+  return encodeMetadata({ ...metadata, sourceHash });
+}
+
+function pollParent(ledger, key) {
+  return pollGroup(ledger.parent, key, fetch, (custom, prior) => {
+    const metadata = decodeMetadata(custom);
+    assertRetryIdentity(metadata, ledger.sourceHash);
+    const plan = makePlan(metadata, { readFile: readFileSync, getSourceValue });
+    return {
+      request: createDeltaRequest(metadata, plan, metaRoute()),
+      custom: rebindRevision(custom, prior),
+    };
+  });
+}
+
 function currentStore(sourceHash) {
-  return gitLedger(sourceHash, runGit(["rev-parse", "HEAD"]));
+  const store = gitLedger(sourceHash, runGit(["rev-parse", "HEAD"]));
+  store.rebind = rebindRevision;
+  store.history = function* () {
+    const head = store.snapshot;
+    if (!head) return;
+    // Actions checks out all refs, but the journal may advance during the debounce.
+    if (!tryRunGit(["rev-parse", "--quiet", "--verify", head + "^{commit}"]))
+      runGit(["fetch", "--quiet", "--no-tags", "origin", head]);
+    const files = runGit([
+      "log",
+      "--format=",
+      "--name-only",
+      "--diff-filter=A",
+      head,
+      "--",
+      ".translation-meta",
+    ]);
+    for (const file of new Set(files.split(/\s+/u))) {
+      const hash = /^\.translation-meta\/([a-f0-9]{64})\.json$/u.exec(
+        file,
+      )?.[1];
+      if (!hash || hash === sourceHash) continue;
+      const ledger = JSON.parse(runGit(["show", head + ":" + file]));
+      if (ledger.version !== 1 || ledger.sourceHash !== hash || !ledger.parent)
+        throw Error("Invalid historical Meta ledger");
+      yield ledger;
+    }
+  };
+  return store;
+}
+
+// Scheduled collection may repair isolated validation errors once. Unreadable
+// responses, full-file replacements and larger incidents require manual review.
+export function assertAutomaticRepair(original, plan) {
+  if (
+    plan.originalCount !== original.length ||
+    plan.partialCount !== plan.requests.length
+  )
+    throw Error("Automatic repair requires a readable partial result");
+  let count = 0;
+  for (const request of plan.requests) {
+    const input = JSON.parse(request.body.input);
+    const failed = new Set(input.entries.map((e) => e.id));
+    if (!decodeMetadata(request.custom_id).delta || !failed.size)
+      throw Error("Automatic repair requires a readable partial result");
+    count += failed.size;
+  }
+  if (count > 10 || plan.requests.length > 10)
+    throw Error("Automatic repair limit exceeded");
 }
 
 export async function retryMeta(options, store) {
@@ -945,9 +1020,11 @@ export async function retryMeta(options, store) {
   store ??= currentStore(sourceHash);
   const ledger = await store.read();
   if (ledger?.parent.id !== options.batchId) throw Error("Missing Meta parent");
-  const outputs = await pollGroup(ledger.parent, key);
+  const outputs = await pollParent(ledger, key);
   if (!outputs) throw Error("Meta parent is pending");
   const plan = planBatchRetry(outputs, sourceHash, undefined, metaRoute());
+  for (const failure of plan.failures)
+    console.log("Meta validation:", failure.error);
   console.log(
     "Meta retry requests:",
     plan.requests.length,
@@ -1530,7 +1607,13 @@ export function planBatchRetry(
 ) {
   const invalid = inspectBatchRetry(outputLines, sourceHash, readers);
   const requests = invalid.map(({ metadata, partial }) => {
-    if (partial) return createDeltaRequest(metadata, partial, route);
+    if (partial) {
+      const request = createDeltaRequest(metadata, partial, route);
+      if (route.model === "muse-ember-1.1")
+        request.body.instructions +=
+          "\nRepair only these rejected entries. Count every numbered marker separately, even if a value repeats. Preserve the exact destination of Markdown links, including the leading and trailing slash. Translate the visible label.";
+      return request;
+    }
     const source =
       metadata.kind === "insight"
         ? readers.readFile(metadata.sourcePath, "utf8")
@@ -1552,6 +1635,7 @@ export function planBatchRetry(
     requestPayloadHash: hashText(
       requests.map((request) => JSON.stringify(request)).join("\n") + "\n",
     ),
+    partialCount: invalid.filter((f) => f.partial?.raw.length).length,
     originalCount: outputLines.length,
     retainedCount: outputLines.length - requests.length,
     failures: invalid.map(({ identity, error }) => ({ identity, error })),
@@ -1621,7 +1705,14 @@ export function mergeBatchRetry(
       const rows = translationRows(output);
       const { invalid, raw } = inspectEntries(failure.partial, rows);
       if (invalid.length || raw.length !== rows.length)
-        throw Error("Retry entries differ from failed set");
+        throw Error(
+          "Retry entries differ from failed set: " +
+            metadata.locale +
+            " " +
+            metadata.sourcePath +
+            " " +
+            invalid.map((e) => e.id).join(","),
+        );
       replacements.set(
         identity,
         resultLine(output.custom_id, [...failure.partial.raw, ...raw]),
@@ -2084,13 +2175,76 @@ export async function collectBatch(options, store) {
     if (ledger) {
       if (ledger.parent.id !== metaId) throw Error("Stale Meta group");
       const key = process.env.META_TRANSLATION_API_KEY;
-      const original = await pollGroup(ledger.parent, key);
+      const original = await pollParent(ledger, key);
       if (!original) return console.log("Meta translations pending", metaId);
+      if (!ledger.retry && process.env.META_AUTO_REPAIR === "true") {
+        const plan = planBatchRetry(
+          original,
+          currentSourceHash,
+          undefined,
+          metaRoute(),
+        );
+        if (plan.requests.length) {
+          for (const failure of plan.failures)
+            console.log("Meta validation:", failure.error);
+          assertAutomaticRepair(original, plan);
+          const state = JSON.parse(
+            readFileSync("src/i18n/translation-state.json", "utf8"),
+          );
+          const paths = pendingTranslationSourcePaths(process.cwd(), state);
+          const { local } = planSources(
+            paths,
+            state,
+            currentSourceHash,
+            metaRoute(),
+          );
+          assertPendingTranslationCoverage(
+            [...original, ...local],
+            paths,
+            state,
+          );
+          await submitGroup(
+            store,
+            ledger,
+            currentSourceHash,
+            plan.requests,
+            key,
+            plan.identitiesHash,
+          );
+          return console.log(
+            "Meta repair submitted",
+            metaId,
+            plan.requests.length,
+          );
+        }
+      }
       if (ledger.retry) {
         if (ledger.retry.id !== metaId + "-retry")
           throw Error("Unexpected Meta retry group");
-        const fixes = await pollGroup(ledger.retry, key);
-        if (!fixes) return console.log("Meta retry pending", metaId);
+        let repair;
+        const fixes = await pollGroup(
+          ledger.retry,
+          key,
+          fetch,
+          (custom, prior) => {
+            repair ??= planBatchRetry(
+              original,
+              currentSourceHash,
+              undefined,
+              metaRoute(),
+            );
+            const request = repair.requests.find((r) => r.custom_id === custom);
+            if (!request) throw Error("Missing Meta repair request");
+            return { request, custom: rebindRevision(custom, prior) };
+          },
+        );
+        if (!fixes) {
+          if (ledger.retry.entries.some((e) => e.state !== "submitted"))
+            throw Error(
+              "Meta repair dispatch incomplete; reconcile before resuming",
+            );
+          return console.log("Meta retry pending", metaId);
+        }
         metaResults = mergeBatchRetry(
           original,
           fixes,

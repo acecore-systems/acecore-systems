@@ -15,6 +15,8 @@ import test from "node:test";
 
 import {
   applyBatchTranslations,
+  rebindRevision,
+  assertAutomaticRepair,
   assertRetryBatch,
   createBatch,
   collectBatch,
@@ -134,6 +136,7 @@ test("新規送信はMeta backgroundに限定し、二重送信・旧Batchとの
   const keys = [
     "OPENAI_TRANSLATION_API_KEY",
     "META_TRANSLATION_API_KEY",
+    "META_AUTO_REPAIR",
     "RUNNER_TEMP",
     "GITHUB_REPOSITORY",
     "GITHUB_TOKEN",
@@ -181,6 +184,7 @@ test("新規送信はMeta backgroundに限定し、二重送信・旧Batchとの
     delete process.env.GITHUB_TOKEN;
     delete process.env.GITHUB_OUTPUT;
     process.env.RUNNER_TEMP = dir;
+    delete process.env.META_AUTO_REPAIR;
     await mkdir(join(dir, "src/i18n/content"), { recursive: true });
     for (const locale of translatedLocales)
       await writeFile(join(dir, "src/i18n/content/" + locale + ".json"), "{}");
@@ -252,6 +256,10 @@ test("新規送信はMeta backgroundに限定し、二重送信・旧Batchとの
     const parentId = (await store.read()).parent.id;
     await retryMeta({ batchId: parentId, dryRun: true }, store);
     assert.equal(posts.length, 8);
+    process.env.META_AUTO_REPAIR = "true";
+    await collect();
+    assert.equal(posts.length, 9);
+    delete process.env.META_AUTO_REPAIR;
     await retryMeta({ batchId: parentId }, store);
     await retryMeta({ batchId: parentId }, store);
     assert.equal(posts.length, 9);
@@ -1971,6 +1979,17 @@ test("段落別に成功結果を保持し、エラー行・欠落・重複・�
     translations: [first, { ...fixed, text: "[Bad](/wrong/)" }],
   });
   const retry = planBatchRetry([output], sourceHash, readers);
+  assertAutomaticRepair([output], retry);
+  assert.match(retry.failures[0].error, /Markdown changed/u);
+  const empty = batchResult(request, { translations: [] });
+  assert.throws(
+    () =>
+      assertAutomaticRepair(
+        [empty],
+        planBatchRetry([empty], sourceHash, readers),
+      ),
+    /partial result/u,
+  );
   assert.deepEqual(
     JSON.parse(retry.requests[0].body.input).entries.map((x) => x.id),
     [fixed.id],
@@ -2203,5 +2222,120 @@ test("既にlowで受理された翻訳をmaxで再送しない", async () => {
     "fixture",
     null,
     () => assert.fail("duplicate"),
+  );
+});
+
+test("別日の同一差分だけ元の応答IDを再利用し、親と修正の取り違え・受付不明を止める", async () => {
+  const old = memoryStore(),
+    next = memoryStore();
+  const prior = "b".repeat(64);
+  const plan = {
+    digest: "d".repeat(64),
+    entries: [{ id: "/body/9", source: "同じ36件" }],
+  };
+  const request = createDeltaRequest(metadata, plan);
+  const before = {
+    ...request,
+    custom_id: rebindRevision(request.custom_id, prior),
+  };
+  const changed = createDeltaRequest({ ...metadata, locale: "pt" }, plan);
+  const receipts = new Map();
+  const send = async (url, init) => {
+    if (init.method === "POST") {
+      const req = JSON.parse(init.body);
+      const id = "resp_" + (receipts.size + 1);
+      receipts.set(id, {
+        id,
+        metadata: req.metadata,
+        model: req.model,
+        status: "completed",
+      });
+      return Response.json({ id });
+    }
+    return Response.json(receipts.get(url.split("/").at(-1)));
+  };
+  await submitGroup(old, null, prior, [before], "test", null, send);
+  await submitGroup(
+    old,
+    await old.read(),
+    prior,
+    [before],
+    "test",
+    "retry-old",
+    send,
+  );
+  next.history = () => [previous];
+  next.rebind = rebindRevision;
+  const previous = await old.read();
+  await submitGroup(
+    next,
+    null,
+    sourceHash,
+    [request, changed],
+    "test",
+    null,
+    send,
+  );
+  const ledger = await next.read();
+  assert.equal(receipts.size, 3);
+  assert.deepEqual(
+    ledger.parent.entries.map((e) => e.id),
+    ["resp_1", "resp_3"],
+  );
+  const verify = (custom, hash) => ({
+    request,
+    custom: rebindRevision(custom, hash),
+  });
+  const results = await pollGroup(ledger.parent, "test", send, verify);
+  assert.equal(results[0].custom_id, request.custom_id);
+  await submitGroup(
+    next,
+    ledger,
+    sourceHash,
+    [request],
+    "test",
+    "retry-new",
+    send,
+  );
+  assert.equal(receipts.size, 3);
+  assert.equal(ledger.retry.entries[0].id, "resp_2");
+  await pollGroup(ledger.retry, "test", send, verify);
+  ledger.parent.entries[0].origin.key = "forged";
+  await assert.rejects(
+    pollGroup(ledger.parent, "test", send, verify),
+    /payload mismatch/u,
+  );
+  const different = {
+    ...request,
+    body: { ...request.body, instructions: "changed" },
+  };
+  const fresh = {
+    ...memoryStore(),
+    history: next.history,
+    rebind: rebindRevision,
+  };
+  await submitGroup(fresh, null, sourceHash, [different], "test", null, send);
+  assert.equal(receipts.size, 4);
+  previous.parent.entries[0].state = "dispatching";
+  await assert.rejects(
+    submitGroup(next, null, sourceHash, [request], "test", null, send),
+    /Unknown historical/u,
+  );
+  assert.equal(receipts.size, 4);
+});
+
+test("自動修正は1グループで失敗10項目まで。正常な訳がないときは送らない", () => {
+  const request = createDeltaRequest(metadata, {
+    digest: sourceHash,
+    entries: Array.from({ length: 11 }, (_, i) => ({
+      id: "/body/" + i,
+      source: "訳",
+    })),
+  });
+  const plan = { requests: [request], partialCount: 1, originalCount: 1 };
+  assert.throws(() => assertAutomaticRepair([{}], plan), /limit exceeded/u);
+  assert.throws(
+    () => assertAutomaticRepair([{}], { ...plan, partialCount: 0 }),
+    /partial result/u,
   );
 });
