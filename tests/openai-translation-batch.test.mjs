@@ -1,5 +1,6 @@
 import selection from "../config/ai-models.generated.json" with { type: "json" };
 import assert from "node:assert/strict";
+import { parse as parseYaml } from "yaml";
 import { execFileSync } from "node:child_process";
 import {
   copyFile,
@@ -2338,4 +2339,33 @@ test("自動修正は1グループで失敗10項目まで。正常な訳がな�
     () => assertAutomaticRepair([{}], { ...plan, partialCount: 0 }),
     /partial result/u,
   );
+});
+
+test("予約日時はAstroのタイムスタンプ解決後もオフセット付き文字列のまま", () => {
+  const date = "2026-12-23T11:30:00+09:00";
+  const updated = "2026-12-24T03:04:05Z";
+  const source = [
+    "---",
+    "title: 題",
+    'date: "' + date + '"',
+    'lastUpdated: "' + updated + '"',
+    "---",
+    "",
+    "本文",
+  ].join("\n");
+  const initial = insightPlan(null, null, source);
+  const translated = initial.render(
+    new Map(initial.entries.map((e) => [e.id, "Example"])),
+  );
+  const edited = insightPlan(
+    source,
+    translated,
+    source.replace("本文", "差し替え"),
+  );
+  const revised = edited.render(new Map([["/body/0", "Revised"]]));
+  for (const text of [translated, revised]) {
+    const data = parseYaml(text.split("---")[1], { version: "1.1" });
+    assert.equal(data.date, date);
+    assert.equal(data.lastUpdated, updated);
+  }
 });

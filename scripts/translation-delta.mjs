@@ -238,9 +238,11 @@ export function insightPlan(previous, target, source) {
   return {
     entries,
     render(map) {
+      // Astro reads unquoted ISO timestamps as Date objects. Keep strings
+      // quoted whenever the downstream YAML 1.1 resolver would coerce them.
       const output =
         "---\n" +
-        stringify(fields(map), { lineWidth: 0 }) +
+        stringify(fields(map), { lineWidth: 0, compat: "yaml-1.1" }) +
         "---\n\n" +
         (changes.length || !target
           ? body.map((fn) => fn(map)).join("\n\n")
