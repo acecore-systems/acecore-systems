@@ -121,12 +121,22 @@ jobs:
           OPENAI_TRANSLATION_API_KEY: ${{ secrets.OPENAI_TRANSLATION_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          META_AUTO_REPAIR: ${{ github.ref == 'refs/heads/main' && vars.META_AUTO_REPAIR == 'true' }}
         run: |
           if [ -z "$OPENAI_TRANSLATION_API_KEY" ] && [ -z "$META_TRANSLATION_API_KEY" ]; then
             echo "::warning::No translation credential available; no result collected."
             exit 0
           fi
           node --experimental-strip-types scripts/openai-translation-batch.mjs collect --processed-batches="${{ steps.processed.outputs.ids }}"
+
+      - name: Preserve accepted repair receipts on journal failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: meta-translation-receipts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/meta-translation-receipts.jsonl
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Preserve translation validation failure
         if: failure() && steps.collector.outputs.validation_report_path != ''

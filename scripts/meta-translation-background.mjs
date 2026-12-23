@@ -47,6 +47,9 @@ export function gitLedger(sourceHash, commit, env = process.env, send = fetch) {
     });
   let head, sha;
   return {
+    get snapshot() {
+      return head;
+    },
     async read() {
       const ref = await api("/git/ref/heads/" + branch);
       if (ref.status === 404) return null;
@@ -123,6 +126,43 @@ function headers(key) {
   return { Authorization: "Bearer " + key, "Content-Type": "application/json" };
 }
 
+// Rebind only the global revision. The old key must still match the exact
+// payload (including locale, baseline digest, tokens, instructions and effort).
+export function reusedReceipts(requests, history, name, rebind) {
+  const found = new Map();
+  for (const ledger of history) {
+    const group = ledger[name];
+    if (!group) continue;
+    if (
+      group.id !==
+      groupId(ledger.sourceHash) + (name === "retry" ? "-retry" : "")
+    )
+      throw Error("Invalid historical translation group");
+    const entries = new Map(group.entries.map((e) => [e.custom, e]));
+    if (entries.size !== group.entries.length)
+      throw Error("Duplicate historical translation entry");
+    for (const request of requests) {
+      if (found.has(request.custom_id)) continue;
+      const custom = rebind(request.custom_id, ledger.sourceHash);
+      const entry = entries.get(custom);
+      // References are never chained. Look up the original request.
+      if (!entry || entry.origin || entry.state === "queued") continue;
+      const old = prepare({ ...request, custom_id: custom }, group.id);
+      if (entry.key !== old.key) continue;
+      if (entry.state !== "submitted" || !responseId.test(entry.id))
+        throw Error(
+          "Unknown historical Meta acceptance; reconcile before resuming",
+        );
+      found.set(request.custom_id, {
+        state: "submitted",
+        id: entry.id,
+        origin: { group: group.id, key: entry.key },
+      });
+    }
+  }
+  return found;
+}
+
 export async function submitGroup(
   store,
   ledger,
@@ -152,6 +192,10 @@ export async function submitGroup(
     return prepare(r, id, "low");
   });
   if (!data[name]) {
+    const reused = store.history
+      ? reusedReceipts(requests, store.history(), name, store.rebind)
+      : new Map();
+    if (reused.size) console.log("Reused Meta receipts:", reused.size);
     data[name] = {
       id,
       retryHash,
@@ -159,6 +203,7 @@ export async function submitGroup(
         key,
         custom,
         state: "queued",
+        ...reused.get(custom),
       })),
     };
     await store.save(data);
@@ -217,7 +262,7 @@ export async function submitGroup(
   return id;
 }
 
-export async function pollGroup(group, key, send = fetch) {
+export async function pollGroup(group, key, send = fetch, verifyOrigin) {
   const auth = headers(key);
   if (
     !group?.entries?.length ||
@@ -226,6 +271,23 @@ export async function pollGroup(group, key, send = fetch) {
     throw Error("Invalid Meta group");
   const outputs = [];
   for (const e of group.entries) {
+    if (e.origin) {
+      const prior = /^meta-([0-9a-f]{64})(-retry)?$/u.exec(e.origin.group);
+      if (
+        !prior ||
+        Boolean(prior[2]) !== group.id.endsWith("-retry") ||
+        !verifyOrigin
+      )
+        throw Error("Invalid Meta origin");
+      const { request, custom } = verifyOrigin(e.custom, prior[1]);
+      if (
+        request.custom_id !== e.custom ||
+        prepare(request, group.id).key !== e.key ||
+        prepare({ ...request, custom_id: custom }, e.origin.group).key !==
+          e.origin.key
+      )
+        throw Error("Reused Meta payload mismatch");
+    }
     if (e.state === "queued") return null;
     if (e.state !== "submitted" || !responseId.test(e.id))
       throw Error("Unknown Meta acceptance; no automatic resend");
@@ -239,8 +301,8 @@ export async function pollGroup(group, key, send = fetch) {
     if (
       body.id !== e.id ||
       body.model !== model ||
-      body.metadata?.translation_group !== group.id ||
-      body.metadata?.request_hash !== e.key
+      body.metadata?.translation_group !== (e.origin?.group ?? group.id) ||
+      body.metadata?.request_hash !== (e.origin?.key ?? e.key)
     )
       throw Error("Meta response identity mismatch");
     if (["queued", "in_progress"].includes(body.status)) return null;
