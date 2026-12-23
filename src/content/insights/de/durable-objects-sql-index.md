@@ -1,7 +1,7 @@
 ---
 title: "Wenn Durable Objects SQL zu viele Zeilen liest: Den neuesten Verlauf pro Produkt über einen Index abrufen"
 description: Wir vergleichen SQLite-Abfragepläne vor und nach dem Hinzufügen eines Indexes. Wir erklären, warum sich die Lesevorgänge mit synthetischen Daten für 477 Produkte reduziert haben und an welchen Stellen in Durable Objects gemessen wird.
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

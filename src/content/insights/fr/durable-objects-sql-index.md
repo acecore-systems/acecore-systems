@@ -1,7 +1,7 @@
 ---
 title: Quand le SQL des Durable Objects lit trop de lignes, récupérez le dernier historique par produit grâce à un index
 description: Comparez le plan de requête SQLite avant et après l’ajout d’un index. Nous expliquons pourquoi les lectures ont diminué avec des données synthétiques pour 477 produits, et où effectuer les mesures avec les Durable Objects.
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

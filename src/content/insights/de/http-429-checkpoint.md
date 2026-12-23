@@ -1,7 +1,7 @@
 ---
 title: Was, wenn die API beim 36. Eintrag ein 429 zurückgibt? So erstellen Sie einen Batch, der zwischendurch fortgesetzt werden kann
 description: Am Beispiel einer Versandkostenabfrage für 47 Regionen, die beim 36. Eintrag stoppt, prüfen wir, wie nur bei unveränderten Eingabebedingungen ab der Unterbrechungsstelle fortgesetzt werden kann, und den Unterschied bei den Aufrufzahlen.
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:

@@ -1,7 +1,7 @@
 ---
 title: 如果 API 在第 36 项返回 429 怎么办？如何制作可以从中断处恢复的批处理
 description: 以 47 个地区运费查询在第 36 项停止的示例，确认仅在输入条件相同时从中断点恢复的方法，以及调用次数的差异。
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:

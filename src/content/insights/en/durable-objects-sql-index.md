@@ -1,7 +1,7 @@
 ---
 title: When Durable Objects SQL reads too much, look up each product's latest history with an index
 description: Compare SQLite query plans before and after adding an index. Explains why reads decreased with synthetic data for 477 products, and where to measure in Durable Objects.
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

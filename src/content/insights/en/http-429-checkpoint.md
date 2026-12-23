@@ -1,7 +1,7 @@
 ---
 title: What if the API returns a 429 at item 36? How to build a batch that can resume midway
 description: Using an example where shipping-rate lookups for 47 regions stop at the 36th item, we confirm how to resume only when the input conditions are unchanged, and compare the difference in call counts.
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:

@@ -1,7 +1,7 @@
 ---
 title: "Когда SQL в Durable Objects читает слишком много: поиск последней истории по товару с помощью индекса"
 description: Мы сравниваем план поиска SQLite до и после добавления индекса. В статье объясняется, почему на синтетических данных для 477 товаров уменьшилось чтение и какие места нужно измерять в Durable Objects.
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

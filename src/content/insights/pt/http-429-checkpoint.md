@@ -1,7 +1,7 @@
 ---
 title: E se a API retornar 429 no item 36? Como criar um job em lote que pode ser retomado do ponto onde parou
 description: Usando um exemplo em que a consulta de frete das 47 regiões para no item 36, verificamos um método para retomar do ponto interrompido apenas quando as condições de entrada são as mesmas, bem como a diferença no número de chamadas.
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:

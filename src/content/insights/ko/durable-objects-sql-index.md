@@ -1,7 +1,7 @@
 ---
 title: Durable Objects의 SQL이 과도하게 읽을 때, 상품별 최신 이력을 인덱스로 조회하기
 description: SQLite 검색 계획을 인덱스 추가 전후로 비교합니다. 477상품의 합성 데이터로 읽기가 줄어든 이유와, Durable Objects에서 측정할 부분을 설명합니다.
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

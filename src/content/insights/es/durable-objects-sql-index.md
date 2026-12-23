@@ -1,7 +1,7 @@
 ---
 title: Cuando el SQL de Durable Objects lee demasiado, recupera el historial más reciente de cada producto con un índice
 description: Comparamos el plan de búsqueda de SQLite antes y después de añadir un índice. Explicamos por qué disminuyeron las lecturas con datos sintéticos de 477 productos y qué debe medir en Durable Objects.
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

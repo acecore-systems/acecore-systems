@@ -1,7 +1,7 @@
 ---
 title: ¿Qué ocurre si la API, en el elemento 36, devuelve un 429? Cómo crear un lote que se puede reanudar desde donde quedó
 description: Utilizando un ejemplo en el que una consulta de tarifas de envío de 47 regiones se detiene en el elemento 36, comprobamos cómo reanudar desde el punto de interrupción solo cuando las condiciones de entrada no cambian y cuál es la diferencia en el número de llamadas.
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:

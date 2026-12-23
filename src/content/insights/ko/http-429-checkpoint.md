@@ -1,7 +1,7 @@
 ---
 title: API가 36번째 항목에서 429를 반환하면? 중간부터 재개할 수 있는 배치 만들기
 description: 47개 지역 배송비 조회가 36번째 항목에서 멈추는 사례를 사용해, 입력 조건이 동일할 때만 이어서 재개하는 방법과 호출 횟수의 차이를 확인합니다.
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:

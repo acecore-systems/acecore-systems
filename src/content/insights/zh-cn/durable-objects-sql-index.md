@@ -1,7 +1,7 @@
 ---
 title: 当 Durable Objects 的 SQL 读取过多时：使用索引获取每个商品的最新历史记录
 description: 对比添加索引前后的 SQLite 查询计划。解释使用包含 477 个商品的合成数据时读取量减少的原因，以及在 Durable Objects 中进行测量的位置。
-date: 2026-12-23T11:30:00+09:00
+date: "2026-12-23T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/astro-performance-tuning-cover-v2.webp
 tags:

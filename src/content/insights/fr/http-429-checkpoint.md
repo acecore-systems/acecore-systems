@@ -1,7 +1,7 @@
 ---
 title: Que faire si l'API renvoie 429 dès l'entrée 36 ? Comment créer un traitement par lots pouvant reprendre en cours de route
 description: À partir d'un exemple où la vérification des frais de port de 47 régions s'arrête à l'entrée 36, nous examinons comment reprendre là où le traitement s'était arrêté uniquement lorsque les conditions d'entrée sont identiques, ainsi que la différence du nombre d'appels.
-date: 2026-12-22T11:30:00+09:00
+date: "2026-12-22T11:30:00+09:00"
 author: gui
 image: /images/insights/covers/public-image-cache-and-api-rate-limits-cover-v1.webp
 tags:
