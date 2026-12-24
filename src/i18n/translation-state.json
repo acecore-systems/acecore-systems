@@ -329,5 +329,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "css-catalog-regression": {
+      "sourceHash": "bf3bea4e64c7f38622d61a357c3d0376d7c51ce2e3b4cc367d93b1cf7bc9e9c6",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
