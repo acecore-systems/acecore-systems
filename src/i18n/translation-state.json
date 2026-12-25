@@ -334,6 +334,10 @@
     "css-catalog-regression": {
       "sourceHash": "bf3bea4e64c7f38622d61a357c3d0376d7c51ce2e3b4cc367d93b1cf7bc9e9c6",
       "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    },
+    "gift-checkout-two-devices": {
+      "sourceHash": "a78335cfd365d8bd72f1c9fd8760a927be88ccdd2f19025c3e61a21c8329df17",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
