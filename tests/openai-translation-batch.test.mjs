@@ -18,7 +18,6 @@ import {
   applyBatchTranslations,
   rebindRevision,
   assertAutomaticRepair,
-  localRepairResults,
   heldForReview,
   checkRepairBudget,
   assertRetryBatch,
@@ -1890,9 +1889,67 @@ import {
   prepareBatchTranslations,
   historicalInterface,
   inspectEntries,
+  restoreEditorialRows,
 } from "../scripts/openai-translation-batch.mjs";
 import { ui } from "../src/i18n/ui.ts";
 import { contactFormCopy } from "../src/i18n/contact-form.ts";
+
+test("確認日と欠落した関連記事を保存応答から復元し、正常な訳と数字・URLの検査を維持する", () => {
+  const date = { id: "/body/2", source: "確認日　2026年12月21日" };
+  const tokens = [...protectTranslationText(date.source).tokens.keys()];
+  const good = { id: "/body/0", text: "Reviewed" };
+  for (const [id, slug] of [
+    ["/body/23", "astro-accessibility-guide"],
+    ["/body/25", "cloudflare-payment-event-boundaries"],
+  ]) {
+    const related = {
+      id,
+      source: "関連記事　[ガイド](/insights/" + slug + "/)",
+    };
+    for (const locale of translatedLocales) {
+      const plan = {
+        locale,
+        entries: [{ id: good.id, source: "確認" }, date, related],
+      };
+      const rows = [
+        good,
+        { id: date.id, text: tokens.slice().reverse().join(".") },
+      ];
+      if (id === "/body/25") rows.push({ id, text: "" });
+      assert.equal(inspectEntries(plan, rows).invalid.length, 2);
+      const result = restoreEditorialRows(plan, rows);
+      assert.equal(result[0], good);
+      const checked = inspectEntries(plan, result);
+      assert.deepEqual(checked.reasons, []);
+      assert.match(checked.valid.get(date.id), /2026-12-21$/u);
+      assert.ok(checked.valid.get(id).endsWith("](/insights/" + slug + "/)"));
+      assert.equal(restoreEditorialRows(plan, result), result);
+      const duplicate = [...rows, good];
+      assert.equal(restoreEditorialRows(plan, duplicate), duplicate);
+      assert.deepEqual(restoreEditorialRows(plan, []), []);
+    }
+  }
+});
+
+test("通常の段落、不正な日付、存在しない翻訳先、外部リンクは自動で補わない", () => {
+  for (const source of [
+    "確認日　2026年2月30日",
+    "確認日　2026年12月21日（暫定）",
+    "関連記事　[紹介](/insights/nonexistent-article/)",
+    "関連記事　[紹介](https://example.com/)",
+    "本文",
+  ]) {
+    const plan = {
+      locale: "de",
+      entries: [
+        { id: "/body/0", source: "はじめに" },
+        { id: "/body/1", source },
+      ],
+    };
+    const rows = [{ id: "/body/0", text: "Einleitung" }];
+    assert.deepEqual(restoreEditorialRows(plan, rows), rows);
+  }
+});
 
 const doc = (title, body, date = "2026-03-25") =>
   "---\ntitle: " + title + "\nlastUpdated: " + date + "\n---\n\n" + body + "\n";
@@ -2373,55 +2430,6 @@ test("予約日時はAstroのタイムスタンプ解決後もオフセット付
   }
 });
 
-test("既知の不正12項目のみを無送信で補正し、日付の数値とリンクを検証する", () => {
-  const requests = [],
-    plans = [];
-  for (const [file, locales, last] of [
-    ["css-catalog-regression", ["zh-cn", "pt", "ko", "de", "ru"], 23],
-    ["gift-checkout-two-devices", ["fr", "ko", "de", "ru"], 25],
-  ]) {
-    const sourcePath = "src/content/insights/" + file + ".md";
-    const link =
-      last === 23
-        ? "関連記事　[キーボード操作の検証](/insights/astro-accessibility-guide/)"
-        : "関連記事　[決済イベントの処理](/insights/cloudflare-payment-event-boundaries/)";
-    for (const locale of locales) {
-      const date = locale === "de" || (locale === "ru" && last === 25);
-      const entries = [{ id: "/body/" + last, source: link }];
-      if (date)
-        entries.push({ id: "/body/2", source: "確認日　2026年12月21日" });
-      const plan = { locale, entries, digest: sourceHash };
-      plans.push(plan);
-      requests.push(
-        createDeltaRequest(
-          { ...metadata, kind: "insight", locale, sourcePath },
-          plan,
-        ),
-      );
-    }
-  }
-  const input = { requests, partialCount: 9 };
-  const fixes = localRepairResults(input);
-  assert.equal(fixes.length, 9);
-  let count = 0;
-  for (const [i, fix] of fixes.entries()) {
-    const { translations } = JSON.parse(
-      fix.response.body.output[0].content[0].text,
-    );
-    const result = inspectEntries(plans[i], translations);
-    assert.deepEqual(result.invalid, []);
-    count += result.valid.size;
-  }
-  assert.equal(count, 12);
-  assert.equal(localRepairResults({ ...input, partialCount: 8 }), null);
-  const changed = structuredClone(input);
-  changed.requests[0].body.input = changed.requests[0].body.input.replace(
-    "astro-accessibility-guide",
-    "changed",
-  );
-  assert.equal(localRepairResults(changed), null);
-});
-
 test("上限超過は初回に失敗し同じ親だけ定期回収を保留、手動・再投入は対象外", async () => {
   const request = createDeltaRequest(metadata, {
     digest: sourceHash,
@@ -2451,46 +2459,9 @@ test("上限超過は初回に失敗し同じ親だけ定期回収を保留、�
     /limit exceeded/u,
   );
   assert.equal(saved.length, 1);
-});
-
-test("補正を元の応答に統合し、既に成功した段落を保持する", () => {
-  const source = doc("題", "維持\n\n旧文\n\n旧リンク");
-  const target = doc("Titel", "Behalten\n\nAlt\n\nLink");
-  const next = doc(
-    "題",
-    "維持\n\n新しい段落\n\n関連記事　[キーボード操作の検証](/insights/astro-accessibility-guide/)",
+  await assert.rejects(
+    checkRepairBudget([{}], { ...plan, partialCount: 0 }, store, ledger),
+    /partial result/u,
   );
-  const plan = {
-    ...insightPlan(source, target, next),
-    locale: "de",
-    digest: "b".repeat(64),
-  };
-  const request = createDeltaRequest(
-    {
-      ...metadata,
-      sourcePath: "src/content/insights/astro-performance-tuning.md",
-      locale: "de",
-    },
-    plan,
-  );
-  const readers = { delta: () => plan };
-  const output = batchResult(request, {
-    translations: [
-      { id: "/body/1", text: "Neuer Absatz" },
-      { id: "/body/2", text: "" },
-    ],
-  });
-  const retry = planBatchRetry([output], sourceHash, readers);
-  const merged = mergeBatchRetry(
-    [output],
-    localRepairResults(retry),
-    sourceHash,
-    retry.identitiesHash,
-    readers,
-  );
-  const files = prepareBatchTranslations(merged, sourceHash, readers);
-  assert.match(
-    [...files.values()][0],
-    /Behalten\n\nNeuer Absatz\n\nWeiterführender Artikel/u,
-  );
+  assert.equal(saved.length, 1);
 });

@@ -942,16 +942,102 @@ export function rebindRevision(custom, sourceHash) {
   return encodeMetadata({ ...metadata, sourceHash });
 }
 
-function pollParent(ledger, key) {
-  return pollGroup(ledger.parent, key, fetch, (custom, prior) => {
-    const metadata = decodeMetadata(custom);
-    assertRetryIdentity(metadata, ledger.sourceHash);
-    const plan = makePlan(metadata, { readFile: readFileSync, getSourceValue });
-    return {
-      request: createDeltaRequest(metadata, plan, metaRoute()),
-      custom: rebindRevision(custom, prior),
-    };
-  });
+// Keep submitted payloads and receipt hashes intact. Rebuild only standalone
+// editorial fields from local sources after verifying provider responses.
+const editorialLabels = new Map([
+  ["en", ["Verified on", "Related article"]],
+  ["zh-cn", ["验证日期", "相关文章"]],
+  ["es", ["Fecha de verificación", "Artículo relacionado"]],
+  ["pt", ["Data de verificação", "Artigo relacionado"]],
+  ["fr", ["Date de vérification", "Article associé"]],
+  ["ko", ["확인일", "관련 글"]],
+  ["de", ["Geprüft am", "Verwandter Artikel"]],
+  ["ru", ["Дата проверки", "Статья по теме"]],
+]);
+
+function editorialText(source, locale) {
+  const labels = editorialLabels.get(locale);
+  if (!labels) return;
+  const date = /^確認日　(\d{4})年(\d{1,2})月(\d{1,2})日$/u.exec(source);
+  if (date) {
+    const [year, month, day] = date.slice(1).map(Number);
+    const value = new Date(Date.UTC(year, month - 1, day));
+    if (
+      value.getUTCFullYear() !== year ||
+      value.getUTCMonth() + 1 !== month ||
+      value.getUTCDate() !== day
+    )
+      return;
+    const tokens = [...protectTranslationText(source).tokens.keys()];
+    return labels[0] + ": " + tokens.join("-");
+  }
+  const link =
+    /^関連記事　\[[^\[\]\r\n]+\]\((\/insights\/([a-z][a-z0-9-]*)\/)\)$/u.exec(
+      source,
+    );
+  if (!link || protectTranslationText(source).tokens.size) return;
+  const file = path.join("src/content/insights", locale, link[2] + ".md");
+  if (!existsSync(file)) return;
+  const title = getScalar(readFileSync(file, "utf8"), "title")?.trim();
+  if (!title || /[\\[\]\x60*_<>{}\d\r\n]/u.test(title)) return;
+  return labels[1] + ": [" + title + "](" + link[1] + ")";
+}
+
+export function restoreEditorialRows(plan, rows) {
+  const expected = new Set(plan.entries.map((e) => e.id));
+  if (!rows.length || rows.some((row) => !expected.delete(row?.id)))
+    return rows;
+  const { valid, invalid } = inspectEntries(plan, rows);
+  if (!valid.size || !invalid.length) return rows;
+  const restored = new Map(rows.map((row) => [row.id, row]));
+  for (const entry of invalid) {
+    if (!entry.id.startsWith("/body/")) continue;
+    const text = editorialText(entry.source, plan.locale);
+    if (!text) continue;
+    const row = { id: entry.id, text };
+    if (inspectEntries({ ...plan, entries: [entry] }, [row]).valid.size) {
+      restored.set(entry.id, row);
+      console.log("Restored editorial field:", plan.locale, entry.id);
+    }
+  }
+  return [...restored.values()];
+}
+
+async function pollParent(ledger, key) {
+  const outputs = await pollGroup(
+    ledger.parent,
+    key,
+    fetch,
+    (custom, prior) => {
+      const metadata = decodeMetadata(custom);
+      assertRetryIdentity(metadata, ledger.sourceHash);
+      const plan = makePlan(metadata, {
+        readFile: readFileSync,
+        getSourceValue,
+      });
+      return {
+        request: createDeltaRequest(metadata, plan, metaRoute()),
+        custom: rebindRevision(custom, prior),
+      };
+    },
+  );
+  return (
+    outputs?.map((output) => {
+      const metadata = decodeMetadata(output.custom_id);
+      if (metadata.kind !== "insight" || !metadata.delta) return output;
+      assertRetryIdentity(metadata, ledger.sourceHash);
+      const rows = translationRows(output);
+      if (!rows.length) return output;
+      const plan = makePlan(metadata, {
+        readFile: readFileSync,
+        getSourceValue,
+      });
+      const restored = restoreEditorialRows(plan, rows);
+      return restored === rows
+        ? output
+        : resultLine(output.custom_id, restored);
+    }) ?? null
+  );
 }
 
 function currentStore(sourceHash) {
@@ -984,55 +1070,6 @@ function currentStore(sourceHash) {
     }
   };
   return store;
-}
-
-// Only exact, reviewed strings. Never infer a missing paragraph, numeric
-// token or URL from model output. These replacements need no API submission.
-const reviewedText = new Map([
-  [
-    "関連記事　[キーボード操作の検証](/insights/astro-accessibility-guide/)",
-    {
-      "zh-cn": "相关文章：[键盘操作测试](/insights/astro-accessibility-guide/)",
-      pt: "Artigo relacionado: [Testes de navegação pelo teclado](/insights/astro-accessibility-guide/)",
-      ko: "관련 글: [키보드 조작 테스트](/insights/astro-accessibility-guide/)",
-      de: "Weiterführender Artikel: [Tastaturbedienung testen](/insights/astro-accessibility-guide/)",
-      ru: "Статья по теме: [Проверка управления с клавиатуры](/insights/astro-accessibility-guide/)",
-    },
-  ],
-  [
-    "関連記事　[決済イベントの処理](/insights/cloudflare-payment-event-boundaries/)",
-    {
-      fr: "Article associé : [Traitement des événements de paiement](/insights/cloudflare-payment-event-boundaries/)",
-      ko: "관련 글: [결제 이벤트 처리](/insights/cloudflare-payment-event-boundaries/)",
-      de: "Weiterführender Artikel: [Zahlungsereignisse verarbeiten](/insights/cloudflare-payment-event-boundaries/)",
-      ru: "Статья по теме: [Обработка событий оплаты](/insights/cloudflare-payment-event-boundaries/)",
-    },
-  ],
-]);
-const checkDate = protectTranslationText("確認日　2026年12月21日");
-const isoDate = [...checkDate.tokens.keys()].join("-");
-reviewedText.set(checkDate.text, {
-  de: "Geprüft am " + isoDate,
-  ru: "Дата проверки: " + isoDate,
-});
-
-export function localRepairResults(plan) {
-  if (!plan.requests.length || plan.partialCount !== plan.requests.length)
-    return null;
-  const results = [];
-  for (const request of plan.requests) {
-    const metadata = decodeMetadata(request.custom_id);
-    if (!metadata.delta || metadata.kind !== "insight") return null;
-    const { entries } = JSON.parse(request.body.input);
-    const rows = [];
-    for (const { id, source } of entries) {
-      const text = reviewedText.get(source)?.[metadata.locale];
-      if (!id.startsWith("/body/") || typeof text !== "string") return null;
-      rows.push({ id, text });
-    }
-    results.push(resultLine(request.custom_id, rows));
-  }
-  return results;
 }
 
 export function heldForReview(ledger, event) {
@@ -1775,7 +1812,7 @@ export function mergeBatchRetry(
       if (metadata.delta !== failure.metadata.delta)
         throw Error("Retry delta changed");
       const rows = translationRows(output);
-      const { invalid, raw } = inspectEntries(failure.partial, rows);
+      const { invalid, raw, reasons } = inspectEntries(failure.partial, rows);
       if (invalid.length || raw.length !== rows.length)
         throw Error(
           "Retry entries differ from failed set: " +
@@ -1783,7 +1820,7 @@ export function mergeBatchRetry(
             " " +
             metadata.sourcePath +
             " " +
-            invalid.map((e) => e.id).join(","),
+            reasons.map((e) => e.id + " (" + e.reason + ")").join(","),
         );
       replacements.set(
         identity,
@@ -2254,7 +2291,7 @@ export async function collectBatch(options, store) {
         );
         return;
       }
-      let original = await pollParent(ledger, key);
+      const original = await pollParent(ledger, key);
       if (!original) return console.log("Meta translations pending", metaId);
       if (!ledger.retry && process.env.META_AUTO_REPAIR === "true") {
         const plan = planBatchRetry(
@@ -2266,46 +2303,35 @@ export async function collectBatch(options, store) {
         if (plan.requests.length) {
           for (const failure of plan.failures)
             console.log("Meta validation:", failure.error);
-          const localFixes = localRepairResults(plan);
-          if (localFixes) {
-            original = mergeBatchRetry(
-              original,
-              localFixes,
-              currentSourceHash,
-              plan.identitiesHash,
-            );
-            console.log("Validated local repairs", localFixes.length);
-          } else {
-            await checkRepairBudget(original, plan, store, ledger);
-            const state = JSON.parse(
-              readFileSync("src/i18n/translation-state.json", "utf8"),
-            );
-            const paths = pendingTranslationSourcePaths(process.cwd(), state);
-            const { local } = planSources(
-              paths,
-              state,
-              currentSourceHash,
-              metaRoute(),
-            );
-            assertPendingTranslationCoverage(
-              [...original, ...local],
-              paths,
-              state,
-            );
-            await submitGroup(
-              store,
-              ledger,
-              currentSourceHash,
-              plan.requests,
-              key,
-              plan.identitiesHash,
-            );
-            return console.log(
-              "Meta repair submitted",
-              metaId,
-              plan.requests.length,
-            );
-          }
+          await checkRepairBudget(original, plan, store, ledger);
+          const state = JSON.parse(
+            readFileSync("src/i18n/translation-state.json", "utf8"),
+          );
+          const paths = pendingTranslationSourcePaths(process.cwd(), state);
+          const { local } = planSources(
+            paths,
+            state,
+            currentSourceHash,
+            metaRoute(),
+          );
+          assertPendingTranslationCoverage(
+            [...original, ...local],
+            paths,
+            state,
+          );
+          await submitGroup(
+            store,
+            ledger,
+            currentSourceHash,
+            plan.requests,
+            key,
+            plan.identitiesHash,
+          );
+          return console.log(
+            "Meta repair submitted",
+            metaId,
+            plan.requests.length,
+          );
         }
       }
       if (ledger.retry) {
