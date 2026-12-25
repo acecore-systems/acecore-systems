@@ -1887,9 +1887,67 @@ import {
   prepareBatchTranslations,
   historicalInterface,
   inspectEntries,
+  restoreEditorialRows,
 } from "../scripts/openai-translation-batch.mjs";
 import { ui } from "../src/i18n/ui.ts";
 import { contactFormCopy } from "../src/i18n/contact-form.ts";
+
+test("確認日と欠落した関連記事を保存応答から復元し、正常な訳と数字・URLの検査を維持する", () => {
+  const date = { id: "/body/2", source: "確認日　2026年12月21日" };
+  const tokens = [...protectTranslationText(date.source).tokens.keys()];
+  const good = { id: "/body/0", text: "Reviewed" };
+  for (const [id, slug] of [
+    ["/body/23", "astro-accessibility-guide"],
+    ["/body/25", "cloudflare-payment-event-boundaries"],
+  ]) {
+    const related = {
+      id,
+      source: "関連記事　[ガイド](/insights/" + slug + "/)",
+    };
+    for (const locale of translatedLocales) {
+      const plan = {
+        locale,
+        entries: [{ id: good.id, source: "確認" }, date, related],
+      };
+      const rows = [
+        good,
+        { id: date.id, text: tokens.slice().reverse().join(".") },
+      ];
+      if (id === "/body/25") rows.push({ id, text: "" });
+      assert.equal(inspectEntries(plan, rows).invalid.length, 2);
+      const result = restoreEditorialRows(plan, rows);
+      assert.equal(result[0], good);
+      const checked = inspectEntries(plan, result);
+      assert.deepEqual(checked.reasons, []);
+      assert.match(checked.valid.get(date.id), /2026-12-21$/u);
+      assert.ok(checked.valid.get(id).endsWith("](/insights/" + slug + "/)"));
+      assert.equal(restoreEditorialRows(plan, result), result);
+      const duplicate = [...rows, good];
+      assert.equal(restoreEditorialRows(plan, duplicate), duplicate);
+      assert.deepEqual(restoreEditorialRows(plan, []), []);
+    }
+  }
+});
+
+test("通常の段落、不正な日付、存在しない翻訳先、外部リンクは自動で補わない", () => {
+  for (const source of [
+    "確認日　2026年2月30日",
+    "確認日　2026年12月21日（暫定）",
+    "関連記事　[紹介](/insights/nonexistent-article/)",
+    "関連記事　[紹介](https://example.com/)",
+    "本文",
+  ]) {
+    const plan = {
+      locale: "de",
+      entries: [
+        { id: "/body/0", source: "はじめに" },
+        { id: "/body/1", source },
+      ],
+    };
+    const rows = [{ id: "/body/0", text: "Einleitung" }];
+    assert.deepEqual(restoreEditorialRows(plan, rows), rows);
+  }
+});
 
 const doc = (title, body, date = "2026-03-25") =>
   "---\ntitle: " + title + "\nlastUpdated: " + date + "\n---\n\n" + body + "\n";

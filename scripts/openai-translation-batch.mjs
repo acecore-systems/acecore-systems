@@ -942,16 +942,102 @@ export function rebindRevision(custom, sourceHash) {
   return encodeMetadata({ ...metadata, sourceHash });
 }
 
-function pollParent(ledger, key) {
-  return pollGroup(ledger.parent, key, fetch, (custom, prior) => {
-    const metadata = decodeMetadata(custom);
-    assertRetryIdentity(metadata, ledger.sourceHash);
-    const plan = makePlan(metadata, { readFile: readFileSync, getSourceValue });
-    return {
-      request: createDeltaRequest(metadata, plan, metaRoute()),
-      custom: rebindRevision(custom, prior),
-    };
-  });
+// Keep submitted payloads and receipt hashes intact. Rebuild only standalone
+// editorial fields from local sources after verifying provider responses.
+const editorialLabels = new Map([
+  ["en", ["Verified on", "Related article"]],
+  ["zh-cn", ["验证日期", "相关文章"]],
+  ["es", ["Fecha de verificación", "Artículo relacionado"]],
+  ["pt", ["Data de verificação", "Artigo relacionado"]],
+  ["fr", ["Date de vérification", "Article associé"]],
+  ["ko", ["확인일", "관련 글"]],
+  ["de", ["Geprüft am", "Verwandter Artikel"]],
+  ["ru", ["Дата проверки", "Статья по теме"]],
+]);
+
+function editorialText(source, locale) {
+  const labels = editorialLabels.get(locale);
+  if (!labels) return;
+  const date = /^確認日　(\d{4})年(\d{1,2})月(\d{1,2})日$/u.exec(source);
+  if (date) {
+    const [year, month, day] = date.slice(1).map(Number);
+    const value = new Date(Date.UTC(year, month - 1, day));
+    if (
+      value.getUTCFullYear() !== year ||
+      value.getUTCMonth() + 1 !== month ||
+      value.getUTCDate() !== day
+    )
+      return;
+    const tokens = [...protectTranslationText(source).tokens.keys()];
+    return labels[0] + ": " + tokens.join("-");
+  }
+  const link =
+    /^関連記事　\[[^\[\]\r\n]+\]\((\/insights\/([a-z][a-z0-9-]*)\/)\)$/u.exec(
+      source,
+    );
+  if (!link || protectTranslationText(source).tokens.size) return;
+  const file = path.join("src/content/insights", locale, link[2] + ".md");
+  if (!existsSync(file)) return;
+  const title = getScalar(readFileSync(file, "utf8"), "title")?.trim();
+  if (!title || /[\\[\]\x60*_<>{}\d\r\n]/u.test(title)) return;
+  return labels[1] + ": [" + title + "](" + link[1] + ")";
+}
+
+export function restoreEditorialRows(plan, rows) {
+  const expected = new Set(plan.entries.map((e) => e.id));
+  if (!rows.length || rows.some((row) => !expected.delete(row?.id)))
+    return rows;
+  const { valid, invalid } = inspectEntries(plan, rows);
+  if (!valid.size || !invalid.length) return rows;
+  const restored = new Map(rows.map((row) => [row.id, row]));
+  for (const entry of invalid) {
+    if (!entry.id.startsWith("/body/")) continue;
+    const text = editorialText(entry.source, plan.locale);
+    if (!text) continue;
+    const row = { id: entry.id, text };
+    if (inspectEntries({ ...plan, entries: [entry] }, [row]).valid.size) {
+      restored.set(entry.id, row);
+      console.log("Restored editorial field:", plan.locale, entry.id);
+    }
+  }
+  return [...restored.values()];
+}
+
+async function pollParent(ledger, key) {
+  const outputs = await pollGroup(
+    ledger.parent,
+    key,
+    fetch,
+    (custom, prior) => {
+      const metadata = decodeMetadata(custom);
+      assertRetryIdentity(metadata, ledger.sourceHash);
+      const plan = makePlan(metadata, {
+        readFile: readFileSync,
+        getSourceValue,
+      });
+      return {
+        request: createDeltaRequest(metadata, plan, metaRoute()),
+        custom: rebindRevision(custom, prior),
+      };
+    },
+  );
+  return (
+    outputs?.map((output) => {
+      const metadata = decodeMetadata(output.custom_id);
+      if (metadata.kind !== "insight" || !metadata.delta) return output;
+      assertRetryIdentity(metadata, ledger.sourceHash);
+      const rows = translationRows(output);
+      if (!rows.length) return output;
+      const plan = makePlan(metadata, {
+        readFile: readFileSync,
+        getSourceValue,
+      });
+      const restored = restoreEditorialRows(plan, rows);
+      return restored === rows
+        ? output
+        : resultLine(output.custom_id, restored);
+    }) ?? null
+  );
 }
 
 function currentStore(sourceHash) {
@@ -1703,7 +1789,7 @@ export function mergeBatchRetry(
       if (metadata.delta !== failure.metadata.delta)
         throw Error("Retry delta changed");
       const rows = translationRows(output);
-      const { invalid, raw } = inspectEntries(failure.partial, rows);
+      const { invalid, raw, reasons } = inspectEntries(failure.partial, rows);
       if (invalid.length || raw.length !== rows.length)
         throw Error(
           "Retry entries differ from failed set: " +
@@ -1711,7 +1797,7 @@ export function mergeBatchRetry(
             " " +
             metadata.sourcePath +
             " " +
-            invalid.map((e) => e.id).join(","),
+            reasons.map((e) => e.id + " (" + e.reason + ")").join(","),
         );
       replacements.set(
         identity,
