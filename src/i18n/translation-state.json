@@ -1,8 +1,8 @@
 {
-  "sourceHash": "95475df3d1a1398f7342c890255fcc98d12ece715a4fa96004bd96a6bd0a18da",
+  "sourceHash": "1105caf68fbf29ba61ad1725169f371d011cb66f8e6900874a42584165c3ceeb",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "95475df3d1a1398f7342c890255fcc98d12ece715a4fa96004bd96a6bd0a18da",
+    "sourceHash": "1105caf68fbf29ba61ad1725169f371d011cb66f8e6900874a42584165c3ceeb",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -188,6 +188,11 @@
         "translations": "e2af761c4a582b0dd8d127e8e9d0198d5a6853cababd802dada5a76fe92db56d",
         "lastUpdated": "2026-12-21T17:54:00+09:00"
       },
+      "src/content/insights/css-catalog-regression.md": {
+        "source": "bf3bea4e64c7f38622d61a357c3d0376d7c51ce2e3b4cc367d93b1cf7bc9e9c6",
+        "translations": "ef0c56688561019df4c51c72b95c0a8aade162c39ee4d856d1aa3932aa990dbb",
+        "lastUpdated": null
+      },
       "src/content/insights/desktop-automation-shared-lock.md": {
         "source": "e1ed6dc176f41d3ea5346333db18bcc058840b169675358e8945814f418a93bb",
         "translations": "7348e2df089283d110ec7552c5dac27fbf42948243a69c24b87ca1f6b0d0c12d",
@@ -207,6 +212,11 @@
         "source": "3f35ac7cbb823ad65cc8cfceb3d8cbcb10b511ec45815f3a33ab01f4c8deed9f",
         "translations": "ebec5ef3b6714608149c4a41f44939e4b7e43d444c49ab86f70a5e9251ec1c48",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
+      },
+      "src/content/insights/gift-checkout-two-devices.md": {
+        "source": "a78335cfd365d8bd72f1c9fd8760a927be88ccdd2f19025c3e61a21c8329df17",
+        "translations": "b7d95596180b52e01af20985c7ffa85ee3108e3d1cceff1f01ef74a3fc4bdaa4",
+        "lastUpdated": null
       },
       "src/content/insights/git-dvc-creative-restore.md": {
         "source": "d57f2704968c20d70b5169f270e8dd1232a27d8d396823e9d160ab620b27fd14",
@@ -328,16 +338,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "css-catalog-regression": {
-      "sourceHash": "bf3bea4e64c7f38622d61a357c3d0376d7c51ce2e3b4cc367d93b1cf7bc9e9c6",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
-    },
-    "gift-checkout-two-devices": {
-      "sourceHash": "a78335cfd365d8bd72f1c9fd8760a927be88ccdd2f19025c3e61a21c8329df17",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
