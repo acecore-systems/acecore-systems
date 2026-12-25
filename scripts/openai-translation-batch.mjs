@@ -986,6 +986,78 @@ function currentStore(sourceHash) {
   return store;
 }
 
+// Only exact, reviewed strings. Never infer a missing paragraph, numeric
+// token or URL from model output. These replacements need no API submission.
+const reviewedText = new Map([
+  [
+    "関連記事　[キーボード操作の検証](/insights/astro-accessibility-guide/)",
+    {
+      "zh-cn": "相关文章：[键盘操作测试](/insights/astro-accessibility-guide/)",
+      pt: "Artigo relacionado: [Testes de navegação pelo teclado](/insights/astro-accessibility-guide/)",
+      ko: "관련 글: [키보드 조작 테스트](/insights/astro-accessibility-guide/)",
+      de: "Weiterführender Artikel: [Tastaturbedienung testen](/insights/astro-accessibility-guide/)",
+      ru: "Статья по теме: [Проверка управления с клавиатуры](/insights/astro-accessibility-guide/)",
+    },
+  ],
+  [
+    "関連記事　[決済イベントの処理](/insights/cloudflare-payment-event-boundaries/)",
+    {
+      fr: "Article associé : [Traitement des événements de paiement](/insights/cloudflare-payment-event-boundaries/)",
+      ko: "관련 글: [결제 이벤트 처리](/insights/cloudflare-payment-event-boundaries/)",
+      de: "Weiterführender Artikel: [Zahlungsereignisse verarbeiten](/insights/cloudflare-payment-event-boundaries/)",
+      ru: "Статья по теме: [Обработка событий оплаты](/insights/cloudflare-payment-event-boundaries/)",
+    },
+  ],
+]);
+const checkDate = protectTranslationText("確認日　2026年12月21日");
+const isoDate = [...checkDate.tokens.keys()].join("-");
+reviewedText.set(checkDate.text, {
+  de: "Geprüft am " + isoDate,
+  ru: "Дата проверки: " + isoDate,
+});
+
+export function localRepairResults(plan) {
+  if (!plan.requests.length || plan.partialCount !== plan.requests.length)
+    return null;
+  const results = [];
+  for (const request of plan.requests) {
+    const metadata = decodeMetadata(request.custom_id);
+    if (!metadata.delta || metadata.kind !== "insight") return null;
+    const { entries } = JSON.parse(request.body.input);
+    const rows = [];
+    for (const { id, source } of entries) {
+      const text = reviewedText.get(source)?.[metadata.locale];
+      if (!id.startsWith("/body/") || typeof text !== "string") return null;
+      rows.push({ id, text });
+    }
+    results.push(resultLine(request.custom_id, rows));
+  }
+  return results;
+}
+
+export function heldForReview(ledger, event) {
+  return (
+    event === "schedule" &&
+    !ledger.retry &&
+    ledger.reviewParent === hashText(JSON.stringify(ledger.parent))
+  );
+}
+
+export async function checkRepairBudget(original, plan, store, ledger) {
+  try {
+    assertAutomaticRepair(original, plan);
+  } catch (error) {
+    // First occurrence fails visibly. Do not re-poll immutable results on every
+    // tick. Manual checks, a changed parent and explicit retries still run.
+    if (error.message === "Automatic repair limit exceeded") {
+      const reviewParent = hashText(JSON.stringify(ledger.parent));
+      if (ledger.reviewParent !== reviewParent)
+        await store.save({ ...ledger, reviewParent });
+    }
+    throw error;
+  }
+}
+
 // Scheduled collection may repair isolated validation errors once. Unreadable
 // responses, full-file replacements and larger incidents require manual review.
 export function assertAutomaticRepair(original, plan) {
@@ -2175,7 +2247,14 @@ export async function collectBatch(options, store) {
     if (ledger) {
       if (ledger.parent.id !== metaId) throw Error("Stale Meta group");
       const key = process.env.META_TRANSLATION_API_KEY;
-      const original = await pollParent(ledger, key);
+      if (heldForReview(ledger, process.env.GITHUB_EVENT_NAME)) {
+        console.warn(
+          "::warning::Meta repair awaits manual review. Parent unchanged; not processed.",
+          metaId,
+        );
+        return;
+      }
+      let original = await pollParent(ledger, key);
       if (!original) return console.log("Meta translations pending", metaId);
       if (!ledger.retry && process.env.META_AUTO_REPAIR === "true") {
         const plan = planBatchRetry(
@@ -2187,35 +2266,46 @@ export async function collectBatch(options, store) {
         if (plan.requests.length) {
           for (const failure of plan.failures)
             console.log("Meta validation:", failure.error);
-          assertAutomaticRepair(original, plan);
-          const state = JSON.parse(
-            readFileSync("src/i18n/translation-state.json", "utf8"),
-          );
-          const paths = pendingTranslationSourcePaths(process.cwd(), state);
-          const { local } = planSources(
-            paths,
-            state,
-            currentSourceHash,
-            metaRoute(),
-          );
-          assertPendingTranslationCoverage(
-            [...original, ...local],
-            paths,
-            state,
-          );
-          await submitGroup(
-            store,
-            ledger,
-            currentSourceHash,
-            plan.requests,
-            key,
-            plan.identitiesHash,
-          );
-          return console.log(
-            "Meta repair submitted",
-            metaId,
-            plan.requests.length,
-          );
+          const localFixes = localRepairResults(plan);
+          if (localFixes) {
+            original = mergeBatchRetry(
+              original,
+              localFixes,
+              currentSourceHash,
+              plan.identitiesHash,
+            );
+            console.log("Validated local repairs", localFixes.length);
+          } else {
+            await checkRepairBudget(original, plan, store, ledger);
+            const state = JSON.parse(
+              readFileSync("src/i18n/translation-state.json", "utf8"),
+            );
+            const paths = pendingTranslationSourcePaths(process.cwd(), state);
+            const { local } = planSources(
+              paths,
+              state,
+              currentSourceHash,
+              metaRoute(),
+            );
+            assertPendingTranslationCoverage(
+              [...original, ...local],
+              paths,
+              state,
+            );
+            await submitGroup(
+              store,
+              ledger,
+              currentSourceHash,
+              plan.requests,
+              key,
+              plan.identitiesHash,
+            );
+            return console.log(
+              "Meta repair submitted",
+              metaId,
+              plan.requests.length,
+            );
+          }
         }
       }
       if (ledger.retry) {

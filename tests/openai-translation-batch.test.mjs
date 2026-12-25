@@ -18,6 +18,9 @@ import {
   applyBatchTranslations,
   rebindRevision,
   assertAutomaticRepair,
+  localRepairResults,
+  heldForReview,
+  checkRepairBudget,
   assertRetryBatch,
   createBatch,
   collectBatch,
@@ -2368,4 +2371,126 @@ test("予約日時はAstroのタイムスタンプ解決後もオフセット付
     assert.equal(data.date, date);
     assert.equal(data.lastUpdated, updated);
   }
+});
+
+test("既知の不正12項目のみを無送信で補正し、日付の数値とリンクを検証する", () => {
+  const requests = [],
+    plans = [];
+  for (const [file, locales, last] of [
+    ["css-catalog-regression", ["zh-cn", "pt", "ko", "de", "ru"], 23],
+    ["gift-checkout-two-devices", ["fr", "ko", "de", "ru"], 25],
+  ]) {
+    const sourcePath = "src/content/insights/" + file + ".md";
+    const link =
+      last === 23
+        ? "関連記事　[キーボード操作の検証](/insights/astro-accessibility-guide/)"
+        : "関連記事　[決済イベントの処理](/insights/cloudflare-payment-event-boundaries/)";
+    for (const locale of locales) {
+      const date = locale === "de" || (locale === "ru" && last === 25);
+      const entries = [{ id: "/body/" + last, source: link }];
+      if (date)
+        entries.push({ id: "/body/2", source: "確認日　2026年12月21日" });
+      const plan = { locale, entries, digest: sourceHash };
+      plans.push(plan);
+      requests.push(
+        createDeltaRequest(
+          { ...metadata, kind: "insight", locale, sourcePath },
+          plan,
+        ),
+      );
+    }
+  }
+  const input = { requests, partialCount: 9 };
+  const fixes = localRepairResults(input);
+  assert.equal(fixes.length, 9);
+  let count = 0;
+  for (const [i, fix] of fixes.entries()) {
+    const { translations } = JSON.parse(
+      fix.response.body.output[0].content[0].text,
+    );
+    const result = inspectEntries(plans[i], translations);
+    assert.deepEqual(result.invalid, []);
+    count += result.valid.size;
+  }
+  assert.equal(count, 12);
+  assert.equal(localRepairResults({ ...input, partialCount: 8 }), null);
+  const changed = structuredClone(input);
+  changed.requests[0].body.input = changed.requests[0].body.input.replace(
+    "astro-accessibility-guide",
+    "changed",
+  );
+  assert.equal(localRepairResults(changed), null);
+});
+
+test("上限超過は初回に失敗し同じ親だけ定期回収を保留、手動・再投入は対象外", async () => {
+  const request = createDeltaRequest(metadata, {
+    digest: sourceHash,
+    entries: Array.from({ length: 11 }, (_, i) => ({
+      id: "/body/" + i,
+      source: "本文",
+    })),
+  });
+  const plan = { requests: [request], partialCount: 1, originalCount: 1 };
+  const ledger = { parent: { id: "current" } };
+  const saved = [];
+  const store = { save: async (data) => saved.push(data) };
+  await assert.rejects(
+    checkRepairBudget([{}], plan, store, ledger),
+    /limit exceeded/u,
+  );
+  assert.equal(saved.length, 1);
+  assert.equal(heldForReview(saved[0], "schedule"), true);
+  assert.equal(heldForReview(saved[0], "workflow_dispatch"), false);
+  assert.equal(
+    heldForReview({ ...saved[0], parent: { id: "changed" } }, "schedule"),
+    false,
+  );
+  assert.equal(heldForReview({ ...saved[0], retry: {} }, "schedule"), false);
+  await assert.rejects(
+    checkRepairBudget([{}], plan, store, saved[0]),
+    /limit exceeded/u,
+  );
+  assert.equal(saved.length, 1);
+});
+
+test("補正を元の応答に統合し、既に成功した段落を保持する", () => {
+  const source = doc("題", "維持\n\n旧文\n\n旧リンク");
+  const target = doc("Titel", "Behalten\n\nAlt\n\nLink");
+  const next = doc(
+    "題",
+    "維持\n\n新しい段落\n\n関連記事　[キーボード操作の検証](/insights/astro-accessibility-guide/)",
+  );
+  const plan = {
+    ...insightPlan(source, target, next),
+    locale: "de",
+    digest: "b".repeat(64),
+  };
+  const request = createDeltaRequest(
+    {
+      ...metadata,
+      sourcePath: "src/content/insights/astro-performance-tuning.md",
+      locale: "de",
+    },
+    plan,
+  );
+  const readers = { delta: () => plan };
+  const output = batchResult(request, {
+    translations: [
+      { id: "/body/1", text: "Neuer Absatz" },
+      { id: "/body/2", text: "" },
+    ],
+  });
+  const retry = planBatchRetry([output], sourceHash, readers);
+  const merged = mergeBatchRetry(
+    [output],
+    localRepairResults(retry),
+    sourceHash,
+    retry.identitiesHash,
+    readers,
+  );
+  const files = prepareBatchTranslations(merged, sourceHash, readers);
+  assert.match(
+    [...files.values()][0],
+    /Behalten\n\nNeuer Absatz\n\nWeiterführender Artikel/u,
+  );
 });
