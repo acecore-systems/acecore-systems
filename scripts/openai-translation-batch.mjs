@@ -1072,6 +1072,29 @@ function currentStore(sourceHash) {
   return store;
 }
 
+export function heldForReview(ledger, event) {
+  return (
+    event === "schedule" &&
+    !ledger.retry &&
+    ledger.reviewParent === hashText(JSON.stringify(ledger.parent))
+  );
+}
+
+export async function checkRepairBudget(original, plan, store, ledger) {
+  try {
+    assertAutomaticRepair(original, plan);
+  } catch (error) {
+    // First occurrence fails visibly. Do not re-poll immutable results on every
+    // tick. Manual checks, a changed parent and explicit retries still run.
+    if (error.message === "Automatic repair limit exceeded") {
+      const reviewParent = hashText(JSON.stringify(ledger.parent));
+      if (ledger.reviewParent !== reviewParent)
+        await store.save({ ...ledger, reviewParent });
+    }
+    throw error;
+  }
+}
+
 // Scheduled collection may repair isolated validation errors once. Unreadable
 // responses, full-file replacements and larger incidents require manual review.
 export function assertAutomaticRepair(original, plan) {
@@ -2261,6 +2284,13 @@ export async function collectBatch(options, store) {
     if (ledger) {
       if (ledger.parent.id !== metaId) throw Error("Stale Meta group");
       const key = process.env.META_TRANSLATION_API_KEY;
+      if (heldForReview(ledger, process.env.GITHUB_EVENT_NAME)) {
+        console.warn(
+          "::warning::Meta repair awaits manual review. Parent unchanged; not processed.",
+          metaId,
+        );
+        return;
+      }
       const original = await pollParent(ledger, key);
       if (!original) return console.log("Meta translations pending", metaId);
       if (!ledger.retry && process.env.META_AUTO_REPAIR === "true") {
@@ -2273,7 +2303,7 @@ export async function collectBatch(options, store) {
         if (plan.requests.length) {
           for (const failure of plan.failures)
             console.log("Meta validation:", failure.error);
-          assertAutomaticRepair(original, plan);
+          await checkRepairBudget(original, plan, store, ledger);
           const state = JSON.parse(
             readFileSync("src/i18n/translation-state.json", "utf8"),
           );

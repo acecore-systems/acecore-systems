@@ -18,6 +18,8 @@ import {
   applyBatchTranslations,
   rebindRevision,
   assertAutomaticRepair,
+  heldForReview,
+  checkRepairBudget,
   assertRetryBatch,
   createBatch,
   collectBatch,
@@ -2426,4 +2428,40 @@ test("予約日時はAstroのタイムスタンプ解決後もオフセット付
     assert.equal(data.date, date);
     assert.equal(data.lastUpdated, updated);
   }
+});
+
+test("上限超過は初回に失敗し同じ親だけ定期回収を保留、手動・再投入は対象外", async () => {
+  const request = createDeltaRequest(metadata, {
+    digest: sourceHash,
+    entries: Array.from({ length: 11 }, (_, i) => ({
+      id: "/body/" + i,
+      source: "本文",
+    })),
+  });
+  const plan = { requests: [request], partialCount: 1, originalCount: 1 };
+  const ledger = { parent: { id: "current" } };
+  const saved = [];
+  const store = { save: async (data) => saved.push(data) };
+  await assert.rejects(
+    checkRepairBudget([{}], plan, store, ledger),
+    /limit exceeded/u,
+  );
+  assert.equal(saved.length, 1);
+  assert.equal(heldForReview(saved[0], "schedule"), true);
+  assert.equal(heldForReview(saved[0], "workflow_dispatch"), false);
+  assert.equal(
+    heldForReview({ ...saved[0], parent: { id: "changed" } }, "schedule"),
+    false,
+  );
+  assert.equal(heldForReview({ ...saved[0], retry: {} }, "schedule"), false);
+  await assert.rejects(
+    checkRepairBudget([{}], plan, store, saved[0]),
+    /limit exceeded/u,
+  );
+  assert.equal(saved.length, 1);
+  await assert.rejects(
+    checkRepairBudget([{}], { ...plan, partialCount: 0 }, store, ledger),
+    /partial result/u,
+  );
+  assert.equal(saved.length, 1);
 });
