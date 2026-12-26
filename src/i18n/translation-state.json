@@ -339,5 +339,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "dynmap-tile-regression": {
+      "sourceHash": "eb19aa25cad130dcf434026f00a91078668351c1b840eb417a0e2a80af1e8103",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
