@@ -1,8 +1,8 @@
 {
-  "sourceHash": "1105caf68fbf29ba61ad1725169f371d011cb66f8e6900874a42584165c3ceeb",
+  "sourceHash": "845254e294c6301df9d78b915c41753d3b000c07d3e91848d00bc3504806317d",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "1105caf68fbf29ba61ad1725169f371d011cb66f8e6900874a42584165c3ceeb",
+    "sourceHash": "845254e294c6301df9d78b915c41753d3b000c07d3e91848d00bc3504806317d",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -213,6 +213,11 @@
         "translations": "ebec5ef3b6714608149c4a41f44939e4b7e43d444c49ab86f70a5e9251ec1c48",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
+      "src/content/insights/dynmap-tile-regression.md": {
+        "source": "eb19aa25cad130dcf434026f00a91078668351c1b840eb417a0e2a80af1e8103",
+        "translations": "07777898454a6dce4de5962f947c351a4a7317d9289e9d86d2804229e184457c",
+        "lastUpdated": null
+      },
       "src/content/insights/gift-checkout-two-devices.md": {
         "source": "a78335cfd365d8bd72f1c9fd8760a927be88ccdd2f19025c3e61a21c8329df17",
         "translations": "b7d95596180b52e01af20985c7ffa85ee3108e3d1cceff1f01ef74a3fc4bdaa4",
@@ -338,12 +343,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "dynmap-tile-regression": {
-      "sourceHash": "eb19aa25cad130dcf434026f00a91078668351c1b840eb417a0e2a80af1e8103",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
