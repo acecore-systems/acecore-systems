@@ -1,8 +1,8 @@
 {
-  "sourceHash": "845254e294c6301df9d78b915c41753d3b000c07d3e91848d00bc3504806317d",
+  "sourceHash": "ad0031fec94c54609486367e5fb51ac58e0eddb9df9653d860111fcb141b4eec",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "845254e294c6301df9d78b915c41753d3b000c07d3e91848d00bc3504806317d",
+    "sourceHash": "ad0031fec94c54609486367e5fb51ac58e0eddb9df9653d860111fcb141b4eec",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -102,6 +102,11 @@
         "source": "5a284f57ca62453ac5f9fecf13171ef2d1f3cfccac149e317767aff5e8440643",
         "translations": "0e07e1f20a84a3de42699e4a025df6b3ea19a30021b76373a634d7c76b2a873b",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
+      },
+      "src/content/insights/ardour-sfizz-cc11.md": {
+        "source": "64daec6e7c7028abecc38a14974fe7f20ca5320163deda0ae8b637936a5ca095",
+        "translations": "b5164277492863310dcfa3b9a2d0347b91712400a8a4e81c4ceac158136659bc",
+        "lastUpdated": null
       },
       "src/content/insights/astro-accessibility-guide.md": {
         "source": "5140d8d00a80e98e1638696ebf49c72d41f9ef93b1473093ffec85e9aeeab3a7",
@@ -215,7 +220,7 @@
       },
       "src/content/insights/dynmap-tile-regression.md": {
         "source": "eb19aa25cad130dcf434026f00a91078668351c1b840eb417a0e2a80af1e8103",
-        "translations": "07777898454a6dce4de5962f947c351a4a7317d9289e9d86d2804229e184457c",
+        "translations": "00c3e357f5fc3509379035703c905c688a029df6ffbd1cbece5d1cd46b46d7a6",
         "lastUpdated": null
       },
       "src/content/insights/gift-checkout-two-devices.md": {
@@ -343,12 +348,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "ardour-sfizz-cc11": {
-      "sourceHash": "64daec6e7c7028abecc38a14974fe7f20ca5320163deda0ae8b637936a5ca095",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
