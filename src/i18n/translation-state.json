@@ -1,8 +1,8 @@
 {
-  "sourceHash": "ad0031fec94c54609486367e5fb51ac58e0eddb9df9653d860111fcb141b4eec",
+  "sourceHash": "26c4c98a75a6348f08fa5464759dd332bc37a7ee7f04d87105ed9e97006422c5",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "ad0031fec94c54609486367e5fb51ac58e0eddb9df9653d860111fcb141b4eec",
+    "sourceHash": "26c4c98a75a6348f08fa5464759dd332bc37a7ee7f04d87105ed9e97006422c5",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -328,6 +328,11 @@
         "translations": "34c0a81bd79f5977742d174ed0316b7b59e51014a6e8b709dd5de72841299c25",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
+      "src/content/insights/vectorize-published-revisions.md": {
+        "source": "9a5585a99e6cf7f189706242031032ba812b10faa8b8e713855c5d6961cdc3b9",
+        "translations": "e5b8a3c4e7df2c62b45bd7c79193d8ffb1bd3b5ae11f26ca830228dd45460ac3",
+        "lastUpdated": null
+      },
       "src/content/insights/vitepress-to-starlight-migration.md": {
         "source": "fa3dedd88ace45032ef56b26221dd0d152ba923f3f46a4e40e7f24d71d23b8a0",
         "translations": "3c5462d0bbe9c77a8886e54c31ee4134e0b2ec88d5a75f42c13ba914d63f1b86",
@@ -348,12 +353,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "vectorize-published-revisions": {
-      "sourceHash": "9a5585a99e6cf7f189706242031032ba812b10faa8b8e713855c5d6961cdc3b9",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
