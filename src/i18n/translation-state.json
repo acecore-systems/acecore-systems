@@ -349,5 +349,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "vectorize-published-revisions": {
+      "sourceHash": "9a5585a99e6cf7f189706242031032ba812b10faa8b8e713855c5d6961cdc3b9",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
