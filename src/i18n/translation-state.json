@@ -1,8 +1,8 @@
 {
-  "sourceHash": "26c4c98a75a6348f08fa5464759dd332bc37a7ee7f04d87105ed9e97006422c5",
+  "sourceHash": "aa8f27ecfb9b40379242a17b6ca9d82682aa6f67dfc7a99415b7e3551e538bb7",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "26c4c98a75a6348f08fa5464759dd332bc37a7ee7f04d87105ed9e97006422c5",
+    "sourceHash": "aa8f27ecfb9b40379242a17b6ca9d82682aa6f67dfc7a99415b7e3551e538bb7",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -198,6 +198,11 @@
         "translations": "ef0c56688561019df4c51c72b95c0a8aade162c39ee4d856d1aa3932aa990dbb",
         "lastUpdated": null
       },
+      "src/content/insights/delta-sync-business-keys.md": {
+        "source": "8d52f751ff094fdfe6fffd592181529fe88dd17936ce9521a3c7a4a1d3319f03",
+        "translations": "aca5e05da4c7a9acaec45face2841e399b6be34b009d72625ab7df3b28408628",
+        "lastUpdated": null
+      },
       "src/content/insights/desktop-automation-shared-lock.md": {
         "source": "e1ed6dc176f41d3ea5346333db18bcc058840b169675358e8945814f418a93bb",
         "translations": "7348e2df089283d110ec7552c5dac27fbf42948243a69c24b87ca1f6b0d0c12d",
@@ -353,12 +358,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "delta-sync-business-keys": {
-      "sourceHash": "8d52f751ff094fdfe6fffd592181529fe88dd17936ce9521a3c7a4a1d3319f03",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
