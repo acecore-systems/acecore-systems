@@ -354,5 +354,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "delta-sync-business-keys": {
+      "sourceHash": "8d52f751ff094fdfe6fffd592181529fe88dd17936ce9521a3c7a4a1d3319f03",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
