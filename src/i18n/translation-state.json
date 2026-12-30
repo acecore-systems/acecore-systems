@@ -359,5 +359,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "discord-polling-recovery": {
+      "sourceHash": "a69a7fa6021188604344693f67dd31cd5319f966c62f335ac6c57ecb0de33b24",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
