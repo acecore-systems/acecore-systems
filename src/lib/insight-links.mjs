@@ -2,6 +2,7 @@ import translationState from "../i18n/translation-state.json" with { type: "json
 import { getAvailableContentRouteLocales } from "./pending-content.mjs";
 
 export const insightSlugs = Object.freeze([
+  "queues-cron-image-jobs",
   "discord-polling-recovery",
   "delta-sync-business-keys",
   "vectorize-published-revisions",
