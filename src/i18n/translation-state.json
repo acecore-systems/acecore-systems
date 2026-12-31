@@ -1,8 +1,8 @@
 {
-  "sourceHash": "8abfaebb78b3156028e84a6bd8504cdb7ef1835a52e46ea0ae2426190239f63b",
+  "sourceHash": "c7db9758e6f1545e975b1abfecb3f7d792445817095a4c5e0d0d413e8d526c4d",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "8abfaebb78b3156028e84a6bd8504cdb7ef1835a52e46ea0ae2426190239f63b",
+    "sourceHash": "c7db9758e6f1545e975b1abfecb3f7d792445817095a4c5e0d0d413e8d526c4d",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -308,6 +308,11 @@
         "translations": "216921e00480ab05113a7c3b90ee65518e042702dee47a753ee7624928f6d18e",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
+      "src/content/insights/queues-cron-image-jobs.md": {
+        "source": "9e601c98742be266c2c52ab395c2cc2e3e8ca2789a14b135b997774b275e9789",
+        "translations": "f180bfd546831efd70aa4effcde4702d133cf7649cf8f78957e8d3967a29b352",
+        "lastUpdated": null
+      },
       "src/content/insights/restic-r2-backup-verification.md": {
         "source": "8b7db89d9bcf6dde0143013442a3368119b15e61a144f949ad04de6d20c1bdb5",
         "translations": "fd1560284df1bdde6b785f04a1a717b6dc2534eb412642a3a8a2cf34e5b94d7d",
@@ -363,12 +368,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "queues-cron-image-jobs": {
-      "sourceHash": "9e601c98742be266c2c52ab395c2cc2e3e8ca2789a14b135b997774b275e9789",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
