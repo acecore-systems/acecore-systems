@@ -364,5 +364,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "queues-cron-image-jobs": {
+      "sourceHash": "9e601c98742be266c2c52ab395c2cc2e3e8ca2789a14b135b997774b275e9789",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
