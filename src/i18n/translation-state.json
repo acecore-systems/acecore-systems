@@ -369,5 +369,11 @@
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
     }
+  },
+  "pendingInsights": {
+    "station-stop-resolution": {
+      "sourceHash": "97eb24316ce897115d6f9646f356f666cc899960cf1064dfee63cbe14273beee",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    }
   }
 }
