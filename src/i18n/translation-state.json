@@ -374,6 +374,10 @@
     "station-stop-resolution": {
       "sourceHash": "97eb24316ce897115d6f9646f356f666cc899960cf1064dfee63cbe14273beee",
       "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
+    },
+    "ios-business-card-ocr": {
+      "sourceHash": "1b31bb89f41e26735d9b8275de21dcd8d5a92cf10de9dbb06e9cb83129fb8eb4",
+      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
