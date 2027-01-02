@@ -148,19 +148,23 @@ jobs:
           path: ${{ steps.collector.outputs.validation_report_path }}
           retention-days: 30
 
-      - name: Update translation state
-        if: steps.collector.outputs.has_changes == 'true'
-        env:
-          DEFERRED_INSIGHTS: ${{ steps.collector.outputs.deferred_insights }}
-        run: npm run update:i18n-state
-
+      # The baseline must match the files the bot commits, including any
+      # Markdown/YAML normalization applied by Prettier.
       - name: Format collected translation files
         if: steps.collector.outputs.has_changes == 'true'
         run: |
           {
-            git diff --name-only --diff-filter=ACMRT -z -- src/i18n/content src/content/insights src/i18n/ui.ts src/i18n/contact-form.ts src/i18n/translation-state.json
-            git ls-files --others --exclude-standard -z -- src/i18n/content src/content/insights src/i18n/ui.ts src/i18n/contact-form.ts src/i18n/translation-state.json
+            git diff --name-only --diff-filter=ACMRT -z -- src/i18n/content src/content/insights src/i18n/ui.ts src/i18n/contact-form.ts
+            git ls-files --others --exclude-standard -z -- src/i18n/content src/content/insights src/i18n/ui.ts src/i18n/contact-form.ts
           } | sort -zu | xargs -0 -r npx prettier --write --
+
+      - name: Update translation state
+        if: steps.collector.outputs.has_changes == 'true'
+        env:
+          DEFERRED_INSIGHTS: ${{ steps.collector.outputs.deferred_insights }}
+        run: |
+          npm run update:i18n-state
+          npx prettier --write src/i18n/translation-state.json
 
       - name: Check translation Bot configuration
         id: bot
