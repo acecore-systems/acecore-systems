@@ -8,6 +8,7 @@ on:
       - scripts/openai-translation-batch.mjs
       - scripts/meta-translation-background.mjs
       - scripts/translation-protected-text.mjs
+      - scripts/reviewed-insight-translations.mjs
       - .github/workflows/collect-openai-translation-batch.yml
   schedule:
     - cron: "2 * * * *"
@@ -121,7 +122,8 @@ jobs:
           OPENAI_TRANSLATION_API_KEY: ${{ secrets.OPENAI_TRANSLATION_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          META_AUTO_REPAIR: ${{ github.ref == 'refs/heads/main' && vars.META_AUTO_REPAIR == 'true' }}
+          # A code push or manual collection may only reuse existing responses.
+          META_AUTO_REPAIR: ${{ github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.META_AUTO_REPAIR == 'true' }}
         run: |
           if [ -z "$OPENAI_TRANSLATION_API_KEY" ] && [ -z "$META_TRANSLATION_API_KEY" ]; then
             echo "::warning::No translation credential available; no result collected."
@@ -148,6 +150,8 @@ jobs:
 
       - name: Update translation state
         if: steps.collector.outputs.has_changes == 'true'
+        env:
+          DEFERRED_INSIGHTS: ${{ steps.collector.outputs.deferred_insights }}
         run: npm run update:i18n-state
 
       - name: Format collected translation files
