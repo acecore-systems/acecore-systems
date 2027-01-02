@@ -120,7 +120,9 @@ export function isEligiblePullRequest(
       (pullRequest.title ===
         "[translation] Meta Responses " +
           pullRequest.head.ref.slice("translation/openai/".length) &&
-        /^translation\/openai\/meta-[a-f0-9]{64}$/u.test(pullRequest.head.ref)))
+        /^translation\/openai\/meta-[a-f0-9]{64}(?:-partial-[a-f0-9]{64})?$/u.test(
+          pullRequest.head.ref,
+        )))
   );
 }
 

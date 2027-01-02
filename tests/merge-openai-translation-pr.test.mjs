@@ -92,6 +92,25 @@ test("専用Botと同一repositoryの翻訳PRだけを対象にする", () => {
   );
 });
 
+test("部分回収は元のグループと完了範囲の完全なハッシュと専用Botを要求する", () => {
+  const id = "meta-" + SOURCE_HASH + "-partial-" + "c".repeat(64);
+  const pr = createPullRequest();
+  pr.head.ref = "translation/openai/" + id;
+  pr.title = "[translation] Meta Responses " + id;
+  assert.equal(isEligiblePullRequest(pr, REPOSITORY), true);
+  assert.equal(
+    isEligiblePullRequest({ ...pr, user: { login: "other" } }, REPOSITORY),
+    false,
+  );
+  assert.equal(
+    isEligiblePullRequest({ ...pr, title: pr.title.slice(0, -1) }, REPOSITORY),
+    false,
+  );
+  pr.head.ref = pr.head.ref.slice(0, -1);
+  pr.title = pr.title.slice(0, -1);
+  assert.equal(isEligiblePullRequest(pr, REPOSITORY), false);
+});
+
 test("翻訳PRは所定の翻訳ファイルだけを変更できる", () => {
   assert.equal(
     hasOnlyAllowedTranslationFiles([

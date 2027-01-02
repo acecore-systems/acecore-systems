@@ -7,6 +7,7 @@ import {
 } from "./meta-translation-background.mjs";
 import { parse } from "yaml";
 import { insightPlan } from "./translation-delta.mjs";
+import { reviewedInsightText } from "./reviewed-insight-translations.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,6 +31,7 @@ import {
 
 import { getPendingContentSourcePaths } from "./pending-content.mjs";
 import {
+  assertHeldArticleUnchanged,
   pendingArticleRevisions,
   pendingFixedRevisionPaths,
 } from "./translation-baseline.mjs";
@@ -983,29 +985,109 @@ function editorialText(source, locale) {
   return labels[1] + ": [" + title + "](" + link[1] + ")";
 }
 
-export function restoreEditorialRows(plan, rows) {
+// Record the type of residue without logging the provider text. This is a
+// diagnostic only, never a reason to exempt a string from the validators.
+export function residueKind(source, text) {
+  const runs = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu;
+  const examples = new Set(
+    [...source.matchAll(/「([^」]+)」/gu)].flatMap(
+      (m) => m[1].match(runs) ?? [],
+    ),
+  );
+  const residues = text.match(runs) ?? [];
+  return residues.length && residues.every((s) => examples.has(s))
+    ? "quoted-example-only"
+    : "other-residue";
+}
+
+export function restoreEditorialRows(plan, rows, sourcePath) {
   const expected = new Set(plan.entries.map((e) => e.id));
   if (!rows.length || rows.some((row) => !expected.delete(row?.id)))
     return rows;
-  const { valid, invalid } = inspectEntries(plan, rows);
+  const { valid, invalid, reasons } = inspectEntries(plan, rows);
   if (!valid.size || !invalid.length) return rows;
   const restored = new Map(rows.map((row) => [row.id, row]));
-  for (const entry of invalid) {
-    if (!entry.id.startsWith("/body/")) continue;
-    const text = editorialText(entry.source, plan.locale);
+  for (const [index, entry] of invalid.entries()) {
+    const reviewed =
+      reasons[index]?.reason === "Untranslated text"
+        ? reviewedInsightText(sourcePath, plan.locale, entry)
+        : undefined;
+    const text =
+      reviewed ??
+      (entry.id.startsWith("/body/")
+        ? editorialText(entry.source, plan.locale)
+        : undefined);
     if (!text) continue;
     const row = { id: entry.id, text };
     if (inspectEntries({ ...plan, entries: [entry] }, [row]).valid.size) {
+      const reason = reviewed
+        ? residueKind(entry.source, restored.get(entry.id).text)
+        : "editorial";
       restored.set(entry.id, row);
-      console.log("Restored editorial field:", plan.locale, entry.id);
+      console.log(
+        reviewed ? "Restored reviewed field:" : "Restored editorial field:",
+        plan.locale,
+        sourcePath ?? "",
+        entry.id,
+        reason,
+      );
     }
   }
   return [...restored.values()];
 }
 
+// A partial PR keeps the original source hash and every receipt. Once it has
+// landed, never run an old delta against the newly translated file. Until it
+// lands, the paths are still pending, so the exact same PR can be recovered.
+function partialPendingPaths(ledger) {
+  const { parent, releasedPaths, reviewParent } = ledger;
+  if (
+    !releasedPaths?.length ||
+    reviewParent !== hashText(JSON.stringify(parent))
+  )
+    return null;
+  const state = JSON.parse(
+    readFileSync("src/i18n/translation-state.json", "utf8"),
+  );
+  return new Set(pendingTranslationSourcePaths(process.cwd(), state));
+}
+
+function remainingGroup(ledger, group) {
+  const { releasedPaths } = ledger;
+  const pending = partialPendingPaths(ledger);
+  if (!pending) return group;
+  const entries = group.entries.filter(({ custom }) => {
+    const metadata = decodeMetadata(custom);
+    assertRetryIdentity(metadata, ledger.sourceHash);
+    return (
+      !releasedPaths.includes(metadata.sourcePath) ||
+      pending.has(metadata.sourcePath)
+    );
+  });
+  if (entries.length === group.entries.length) return group;
+  if (group === ledger.retry) {
+    const digest = (rows) =>
+      hashText(
+        JSON.stringify(
+          rows
+            .map(({ custom }) => translationIdentity(decodeMetadata(custom)))
+            .sort(),
+        ),
+      );
+    // Verify the complete immutable retry before reducing it to pending rows.
+    if (
+      ledger.reviewRetry !== hashText(JSON.stringify(group)) ||
+      digest(group.entries) !== group.retryHash
+    )
+      throw Error("Changed retry after partial publication");
+    return { ...group, entries, retryHash: digest(entries) };
+  }
+  return { ...group, entries };
+}
+
 async function pollParent(ledger, key) {
   const outputs = await pollGroup(
-    ledger.parent,
+    remainingGroup(ledger, ledger.parent),
     key,
     fetch,
     (custom, prior) => {
@@ -1032,7 +1114,7 @@ async function pollParent(ledger, key) {
         readFile: readFileSync,
         getSourceValue,
       });
-      const restored = restoreEditorialRows(plan, rows);
+      const restored = restoreEditorialRows(plan, rows, metadata.sourcePath);
       return restored === rows
         ? output
         : resultLine(output.custom_id, restored);
@@ -1075,22 +1157,57 @@ function currentStore(sourceHash) {
 export function heldForReview(ledger, event) {
   return (
     event === "schedule" &&
-    !ledger.retry &&
+    (!ledger.retry ||
+      ledger.reviewRetry === hashText(JSON.stringify(ledger.retry))) &&
     ledger.reviewParent === hashText(JSON.stringify(ledger.parent))
   );
 }
 
-export async function checkRepairBudget(original, plan, store, ledger) {
+class RepairBudgetError extends Error {}
+class RejectedRetryEntries extends Error {
+  #combined;
+  constructor(message, combined) {
+    super(message);
+    this.#combined = combined;
+  }
+  get combined() {
+    return this.#combined;
+  }
+}
+
+async function recordReview(store, ledger, ready = []) {
+  const next = {
+    ...ledger,
+    reviewParent: hashText(JSON.stringify(ledger.parent)),
+    ...(ledger.retry
+      ? { reviewRetry: hashText(JSON.stringify(ledger.retry)) }
+      : {}),
+    ...(ready.length
+      ? {
+          releasedPaths: [
+            ...new Set([...(ledger.releasedPaths ?? []), ...ready]),
+          ].sort(),
+        }
+      : {}),
+  };
+  if (JSON.stringify(next) !== JSON.stringify(ledger)) await store.save(next);
+}
+
+export async function checkRepairBudget(
+  original,
+  plan,
+  store,
+  ledger,
+  isolate,
+) {
   try {
     assertAutomaticRepair(original, plan);
   } catch (error) {
-    // First occurrence fails visibly. Do not re-poll immutable results on every
-    // tick. Manual checks, a changed parent and explicit retries still run.
-    if (error.message === "Automatic repair limit exceeded") {
-      const reviewParent = hashText(JSON.stringify(ledger.parent));
-      if (ledger.reviewParent !== reviewParent)
-        await store.save({ ...ledger, reviewParent });
-    }
+    if (!(error instanceof RepairBudgetError)) throw error;
+    const partial = isolate?.();
+    if (partial) return partial;
+    if (isolate || error.message === "Automatic repair limit exceeded")
+      await recordReview(store, ledger);
     throw error;
   }
 }
@@ -1102,17 +1219,21 @@ export function assertAutomaticRepair(original, plan) {
     plan.originalCount !== original.length ||
     plan.partialCount !== plan.requests.length
   )
-    throw Error("Automatic repair requires a readable partial result");
+    throw new RepairBudgetError(
+      "Automatic repair requires a readable partial result",
+    );
   let count = 0;
   for (const request of plan.requests) {
     const input = JSON.parse(request.body.input);
     const failed = new Set(input.entries.map((e) => e.id));
     if (!decodeMetadata(request.custom_id).delta || !failed.size)
-      throw Error("Automatic repair requires a readable partial result");
+      throw new RepairBudgetError(
+        "Automatic repair requires a readable partial result",
+      );
     count += failed.size;
   }
   if (count > 10 || plan.requests.length > 10)
-    throw Error("Automatic repair limit exceeded");
+    throw new RepairBudgetError("Automatic repair limit exceeded");
 }
 
 export async function retryMeta(options, store) {
@@ -1801,11 +1922,12 @@ export function mergeBatchRetry(
   }
   const expected = new Set(identities);
   const replacements = new Map();
+  const rejected = [];
   for (const output of retryOutputs) {
     const metadata = decodeMetadata(output.custom_id);
     assertRetryIdentity(metadata, sourceHash);
     const identity = translationIdentity(metadata);
-    if (!expected.has(identity) || replacements.has(identity))
+    if (!expected.delete(identity))
       throw new Error("Retry contains an unexpected or duplicate result");
     const failure = failures.find((x) => x.identity === identity);
     if (failure.partial) {
@@ -1813,8 +1935,8 @@ export function mergeBatchRetry(
         throw Error("Retry delta changed");
       const rows = translationRows(output);
       const { invalid, raw, reasons } = inspectEntries(failure.partial, rows);
-      if (invalid.length || raw.length !== rows.length)
-        throw Error(
+      if (invalid.length || raw.length !== rows.length) {
+        rejected.push(
           "Retry entries differ from failed set: " +
             metadata.locale +
             " " +
@@ -1822,6 +1944,8 @@ export function mergeBatchRetry(
             " " +
             reasons.map((e) => e.id + " (" + e.reason + ")").join(","),
         );
+        continue;
+      }
       replacements.set(
         identity,
         resultLine(output.custom_id, [...failure.partial.raw, ...raw]),
@@ -1833,6 +1957,11 @@ export function mergeBatchRetry(
       replacements.get(translationIdentity(decodeMetadata(output.custom_id))) ??
       output,
   );
+  if (rejected.length) {
+    // No writes here. A rejected identity keeps its original result so the
+    // collector can revalidate the complete set and isolate only those files.
+    throw new RejectedRetryEntries(rejected.join("\n"), combined);
+  }
   // This is still a read-only preparation. Nothing is written unless the entire
   // combined original batch passes the existing strict validators.
   prepareBatchTranslations(combined, sourceHash, readers);
@@ -2184,7 +2313,7 @@ export function selectCompletedBatch(
   );
 }
 
-function makePullRequestBody(batchId, sourceHash) {
+function makePullRequestBody(batchId, sourceHash, deferred = []) {
   return [
     `${BATCH_MARKER_PREFIX}${batchId}${BATCH_MARKER_SUFFIX}`,
     getSourceMarker(sourceHash),
@@ -2196,6 +2325,12 @@ function makePullRequestBody(batchId, sourceHash) {
         ? "- Meta Responses で日本語原稿の変更箇所を翻訳しました。"
         : "- OpenAI Batchで最新の日本語 source を翻訳しました。",
     "- sourceHash が現在の source と一致する結果だけを含めています。",
+    ...(deferred.length
+      ? [
+          "- 必要な言語の検証が完了した原稿だけを反映します。次の原稿は手動確認待ちです。",
+          ...deferred.map((file) => "  - " + file),
+        ]
+      : []),
     "",
     "## 確認",
     "- CI と必須checkが成功すると、squashで自動マージされます。",
@@ -2252,6 +2387,62 @@ export function assertPendingTranslationCoverage(
   }
 }
 
+// Isolation is allowed only for a known validation failure. Never suppress
+// transport, identity, receipt, stale source or missing-coverage errors.
+function partitionInsights(original, plan, sourceHash) {
+  const state = JSON.parse(
+    readFileSync("src/i18n/translation-state.json", "utf8"),
+  );
+  const paths = pendingTranslationSourcePaths(process.cwd(), state);
+  const { local } = planSources(paths, state, sourceHash, metaRoute());
+  const all = [...original, ...local];
+  assertPendingTranslationCoverage(all, paths, state);
+  const rejected = new Set(
+    plan.requests.map(({ custom_id }) => decodeMetadata(custom_id).sourcePath),
+  );
+  const deferred = [...rejected].sort();
+  const ready = paths.filter((file) => !rejected.has(file));
+  if (
+    !ready.length ||
+    !deferred.length ||
+    deferred.some(
+      (file) =>
+        !paths.includes(file) ||
+        !/^src\/content\/insights\/[^/]+\.md$/u.test(file),
+    )
+  )
+    return null;
+  const selected = all.filter(({ custom_id }) =>
+    ready.includes(decodeMetadata(custom_id).sourcePath),
+  );
+  assertPendingTranslationCoverage(selected, ready, state);
+  prepareBatchTranslations(selected, sourceHash);
+  console.warn(
+    "::warning::Translation review required for " +
+      deferred.join(", ") +
+      ". Collecting only complete sources: " +
+      ready.join(", "),
+  );
+  return { ready, deferred, selected };
+}
+
+// For a held revision, keep both the previous source and its existing localized
+// baseline. A brand new Insight is already excluded by pendingInsights.
+export function deferredSourceOverrides(state, deferred) {
+  const overrides = new Map();
+  if (!deferred.length) return overrides;
+  const initial = state.pendingInsights ?? {};
+  for (const file of deferred) {
+    const slug = /^src\/content\/insights\/([^/]+)\.md$/u.exec(file)?.[1];
+    if (!slug || !translationSourcePaths.includes(file))
+      throw Error("Unexpected deferred Insight");
+    if (Object.hasOwn(initial, slug)) continue;
+    const prior = assertHeldArticleUnchanged(process.cwd(), state, file);
+    overrides.set(file, previousSource(file, prior));
+  }
+  return overrides;
+}
+
 export async function collectBatch(options, store) {
   const currentSourceHash = calculateTranslationSourceHash(process.cwd());
   const translationsCurrent = areTranslationsCurrent(currentSourceHash);
@@ -2271,20 +2462,25 @@ export async function collectBatch(options, store) {
     options.processedBatches,
     { currentSourceHash, translationsCurrent, publishedBatchIds },
   );
-  let localOnly, metaResults;
+  let localOnly, metaResults, partial;
   const metaId = groupId(currentSourceHash);
   if (
     !batch &&
     !translationsCurrent &&
     process.env.META_TRANSLATION_API_KEY &&
-    !publishedBatchIds.has(metaId)
+    !publishedBatchIds.has(metaId) &&
+    ![...publishedBatchIds].some((id) => id?.startsWith(metaId + "-partial-"))
   ) {
     store ??= currentStore(currentSourceHash);
     const ledger = await store.read();
     if (ledger) {
       if (ledger.parent.id !== metaId) throw Error("Stale Meta group");
       const key = process.env.META_TRANSLATION_API_KEY;
-      if (heldForReview(ledger, process.env.GITHUB_EVENT_NAME)) {
+      const pending = partialPendingPaths(ledger);
+      if (
+        heldForReview(ledger, process.env.GITHUB_EVENT_NAME) &&
+        !ledger.releasedPaths?.some((file) => pending?.has(file))
+      ) {
         console.warn(
           "::warning::Meta repair awaits manual review. Parent unchanged; not processed.",
           metaId,
@@ -2293,7 +2489,7 @@ export async function collectBatch(options, store) {
       }
       const original = await pollParent(ledger, key);
       if (!original) return console.log("Meta translations pending", metaId);
-      if (!ledger.retry && process.env.META_AUTO_REPAIR === "true") {
+      if (!ledger.retry) {
         const plan = planBatchRetry(
           original,
           currentSourceHash,
@@ -2303,43 +2499,52 @@ export async function collectBatch(options, store) {
         if (plan.requests.length) {
           for (const failure of plan.failures)
             console.log("Meta validation:", failure.error);
-          await checkRepairBudget(original, plan, store, ledger);
-          const state = JSON.parse(
-            readFileSync("src/i18n/translation-state.json", "utf8"),
+          partial = await checkRepairBudget(original, plan, store, ledger, () =>
+            partitionInsights(original, plan, currentSourceHash),
           );
-          const paths = pendingTranslationSourcePaths(process.cwd(), state);
-          const { local } = planSources(
-            paths,
-            state,
-            currentSourceHash,
-            metaRoute(),
-          );
-          assertPendingTranslationCoverage(
-            [...original, ...local],
-            paths,
-            state,
-          );
-          await submitGroup(
-            store,
-            ledger,
-            currentSourceHash,
-            plan.requests,
-            key,
-            plan.identitiesHash,
-          );
-          return console.log(
-            "Meta repair submitted",
-            metaId,
-            plan.requests.length,
-          );
+          if (
+            !partial &&
+            process.env.META_AUTO_REPAIR === "true" &&
+            !heldForReview(ledger, "schedule")
+          ) {
+            const state = JSON.parse(
+              readFileSync("src/i18n/translation-state.json", "utf8"),
+            );
+            const paths = pendingTranslationSourcePaths(process.cwd(), state);
+            const { local } = planSources(
+              paths,
+              state,
+              currentSourceHash,
+              metaRoute(),
+            );
+            assertPendingTranslationCoverage(
+              [...original, ...local],
+              paths,
+              state,
+            );
+            await submitGroup(
+              store,
+              ledger,
+              currentSourceHash,
+              plan.requests,
+              key,
+              plan.identitiesHash,
+            );
+            return console.log(
+              "Meta repair submitted",
+              metaId,
+              plan.requests.length,
+            );
+          }
         }
       }
       if (ledger.retry) {
         if (ledger.retry.id !== metaId + "-retry")
           throw Error("Unexpected Meta retry group");
         let repair;
+        const remaining = remainingGroup(ledger, ledger.retry);
         const fixes = await pollGroup(
-          ledger.retry,
+          remaining,
           key,
           fetch,
           (custom, prior) => {
@@ -2361,20 +2566,45 @@ export async function collectBatch(options, store) {
             );
           return console.log("Meta retry pending", metaId);
         }
-        metaResults = mergeBatchRetry(
-          original,
-          fixes,
-          currentSourceHash,
-          ledger.retry.retryHash,
-        );
+        try {
+          metaResults = mergeBatchRetry(
+            original,
+            fixes,
+            currentSourceHash,
+            remaining.retryHash,
+          );
+        } catch (error) {
+          if (!(error instanceof RejectedRetryEntries)) throw error;
+          const unresolved = planBatchRetry(
+            error.combined,
+            currentSourceHash,
+            undefined,
+            metaRoute(),
+          );
+          partial = partitionInsights(
+            error.combined,
+            unresolved,
+            currentSourceHash,
+          );
+          if (!partial) {
+            await recordReview(store, ledger);
+            throw error;
+          }
+        }
       } else metaResults = original;
+      if (partial) {
+        metaResults = partial.selected;
+        await recordReview(store, ledger, partial.ready);
+      }
       const total = metaResults.length;
       batch = {
-        id: metaId,
+        id: partial
+          ? metaId + "-partial-" + hashText(JSON.stringify(partial.ready))
+          : metaId,
         metadata: { source_hash: currentSourceHash },
         request_counts: { total, completed: total, failed: 0 },
       };
-      console.log("Collecting Meta translation group", metaId);
+      console.log("Collecting Meta translation group", batch.id);
     }
   }
   if (!batch && !translationsCurrent) {
@@ -2524,6 +2754,7 @@ export async function collectBatch(options, store) {
     );
     if (
       !localOnly &&
+      !partial &&
       outputLines.some((line) => decodeMetadata(line.custom_id).delta)
     ) {
       const paths = pendingTranslationSourcePaths(process.cwd(), state);
@@ -2537,7 +2768,7 @@ export async function collectBatch(options, store) {
     }
     assertPendingTranslationCoverage(
       outputLines,
-      pendingTranslationSourcePaths(process.cwd(), state),
+      partial?.ready ?? pendingTranslationSourcePaths(process.cwd(), state),
       state,
     );
     const translationsChanged = applyBatchTranslations(
@@ -2568,7 +2799,12 @@ export async function collectBatch(options, store) {
     : null;
   if (bodyPath) {
     mkdirSync(path.dirname(bodyPath), { recursive: true });
-    writeFileSync(bodyPath, makePullRequestBody(batch.id, currentSourceHash));
+    writeFileSync(
+      bodyPath,
+      makePullRequestBody(batch.id, currentSourceHash, partial?.deferred),
+    );
+    if (partial)
+      writeOutput("deferred_insights", JSON.stringify(partial.deferred));
   }
   writeCollectedOutputs({
     batchId: batch.id,

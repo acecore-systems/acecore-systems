@@ -46,6 +46,25 @@ function articleTranslationHash(root, path) {
   );
 }
 
+export function assertHeldArticleUnchanged(root, state, path) {
+  const entry = readBaseline(state)?.insights[path];
+  assert.ok(
+    insightPaths.includes(path) && entry,
+    "Missing held Insight baseline",
+  );
+  assert.notEqual(
+    hash(normalized(read(root, path))),
+    entry.source,
+    "Expected a pending revision",
+  );
+  assert.equal(
+    articleTranslationHash(root, path),
+    entry.translations,
+    "Held translations differ from their published baseline",
+  );
+  return entry.source;
+}
+
 function publishedInsightPaths(pendingInsights) {
   const excluded = new Set(
     Object.keys(pendingInsights).map(

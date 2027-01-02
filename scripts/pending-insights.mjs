@@ -78,7 +78,11 @@ export function validatePendingInsights(root, state) {
   return pendingInsights;
 }
 
-export function createTranslationState(root, previousState) {
+export function createTranslationState(
+  root,
+  previousState,
+  deferred = new Map(),
+) {
   const previousPending = previousState.pendingInsights ?? {};
   validatePendingDeclaration(previousPending);
   const pendingInsights = {};
@@ -97,7 +101,10 @@ export function createTranslationState(root, previousState) {
   const pendingContent = createPendingContentState(root, previousState);
   const options = {
     excludedInsightSlugs: Object.keys(pendingInsights),
-    sourceOverrides: pendingSourceOverrides(root),
+    sourceOverrides: new Map([
+      ...pendingSourceOverrides(root, deferred),
+      ...deferred,
+    ]),
   };
   const sourceHash = calculateTranslationSourceHash(root, options);
   return {
