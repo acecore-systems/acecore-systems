@@ -224,6 +224,23 @@ test("fails closed when no eligible public page remains", async () => {
   );
 });
 
+test("refuses excess chunks even when one page fits the page limit", async () => {
+  const fixture = await createFixture();
+  await writePage(
+    fixture.distDirectory,
+    "index.html",
+    html({
+      canonical: SITE_ORIGIN + "/",
+      body: "長い記事の段落です。".repeat(140 * MAX_VECTOR_COUNT),
+    }),
+  );
+  await assert.rejects(
+    buildSearchCorpus(fixture),
+    new RegExp(`vectors; maximum is ${MAX_VECTOR_COUNT}`, "u"),
+  );
+  await assert.rejects(readFile(fixture.outputPath), { code: "ENOENT" });
+});
+
 test("enforces the small-site source-page upper bound", async () => {
   const fixture = await createFixture();
   for (let index = 0; index <= MAX_SOURCE_PAGES; index += 1) {

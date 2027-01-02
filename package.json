@@ -17,6 +17,7 @@
     "postbuild": "node scripts/enrich-sitemap-i18n.mjs && npm run validate:seo && npm run validate:i18n:dist",
     "preview": "astro preview",
     "validate:content": "node scripts/validate-content.mjs",
+    "validate:series-capacity": "node scripts/validate-series-capacity.mjs",
     "validate:i18n": "node scripts/validate-i18n.mjs",
     "validate:i18n:dist": "node scripts/validate-i18n.mjs --dist",
     "validate:seo": "node scripts/validate-seo.mjs",

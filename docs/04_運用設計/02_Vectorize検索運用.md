@@ -44,6 +44,12 @@ Acecore Systems の検索は、利用者が明示的に実行した場合に Voy
 
 ## 制約
 
+### 予約記事を含む検索データの確認
+
+CI は通常のビルド後に `npm run validate:series-capacity` を実行します。未公開の連載原稿があれば作業用のコピーにだけ仮配置し、最終日までの日本語ページを Astro で生成します。公開時と同じ分割・同期前検査で、各予約記事が検索対象に入り、全体が 88 ページ、560 件の範囲内かを確認します。公開用の `dist` や検索索引、予約内容は変更しません。
+
+ページ数が同じでも、本文の長さや関連記事の変更で分割数が増えることがあります。超過時は重複や公開対象外の混入を確認し、対象が妥当なら実測値を添えて上限の変更をレビューします。自動で上限を引き上げたり、超過した記事を除外したりしません。
+
 ### 同期の安全境界
 
 `.github/workflows/sync-vectorize.yml` はProduction専用です。保護された `main` のtoolingと、GitHub連携のPagesで公開中のcommitを照合し、その公開commitと同じsourceからcorpusを生成します。repository variable `SYSTEMS_VECTORIZE_PRODUCTION_ENABLED=true` と `main` branchの両方を満たさない場合は同期しません。
