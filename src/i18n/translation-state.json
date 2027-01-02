@@ -1,8 +1,8 @@
 {
-  "sourceHash": "c7db9758e6f1545e975b1abfecb3f7d792445817095a4c5e0d0d413e8d526c4d",
+  "sourceHash": "d8b1a11444961267621f74b13010b56a6cad63f68dfbc59c2b1b3d7f2fd4ecc2",
   "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"],
   "translationBaseline": {
-    "sourceHash": "c7db9758e6f1545e975b1abfecb3f7d792445817095a4c5e0d0d413e8d526c4d",
+    "sourceHash": "d8b1a11444961267621f74b13010b56a6cad63f68dfbc59c2b1b3d7f2fd4ecc2",
     "fixed": {
       "src/data/contact.json": {
         "source": "390407413542d8ecb8731381a8d32063427dae331ec57e0c13df08d902335bd2",
@@ -263,6 +263,11 @@
         "translations": "4767b3ccaed36eb854b282dd1811caf2114fc953a3473d870c8be3194b1f4a4b",
         "lastUpdated": null
       },
+      "src/content/insights/ios-business-card-ocr.md": {
+        "source": "1b31bb89f41e26735d9b8275de21dcd8d5a92cf10de9dbb06e9cb83129fb8eb4",
+        "translations": "95d9a3e641a6e506927a4c564d7c2b9ec040185ef10789da686dc4fed4d3fdb5",
+        "lastUpdated": null
+      },
       "src/content/insights/minecraft-latency-investigation.md": {
         "source": "66a7e2f017ab54ceb2281aa87ca7bc7e09f7a051cd70094103da3cb1c67a507b",
         "translations": "d8648a101b902e40ccfa01025d71fab9386bf80d95d3b61db8ef2af77bbb33fe",
@@ -328,6 +333,11 @@
         "translations": "9e6e3c1b33cc5c7b44afe47eeed629dc0d6e0618e2b04e7421a99aee6c436952",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       },
+      "src/content/insights/station-stop-resolution.md": {
+        "source": "97eb24316ce897115d6f9646f356f666cc899960cf1064dfee63cbe14273beee",
+        "translations": "4cbaca42b6541692b8589e6f444fdaae7acfe7240b887e95f5922a212aa371f8",
+        "lastUpdated": null
+      },
       "src/content/insights/tax-return-with-copilot.md": {
         "source": "efa921589bf07834f99914485a7b39a33ae75e00dda22b6edae32e24ec1b6d4c",
         "translations": "fb34853d1fe37c2ec05f9ec254a3a82474181fa52aaf8c494bde52bec96f1453",
@@ -368,16 +378,6 @@
         "translations": "fac7f07bd4bfc41106f20942e0c151bd984b9f84b3983ece3bcbecb06d6387b1",
         "lastUpdated": "2026-12-21T09:45:00+09:00"
       }
-    }
-  },
-  "pendingInsights": {
-    "station-stop-resolution": {
-      "sourceHash": "97eb24316ce897115d6f9646f356f666cc899960cf1064dfee63cbe14273beee",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
-    },
-    "ios-business-card-ocr": {
-      "sourceHash": "1b31bb89f41e26735d9b8275de21dcd8d5a92cf10de9dbb06e9cb83129fb8eb4",
-      "locales": ["en", "zh-cn", "es", "pt", "fr", "ko", "de", "ru"]
     }
   }
 }
