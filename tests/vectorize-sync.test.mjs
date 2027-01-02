@@ -189,6 +189,7 @@ test("validates only a non-empty ja corpus with matching content hashes", () => 
 });
 
 test("enforces the small-site vector upper bound", () => {
+  assert.doesNotThrow(() => validateCorpus(makeCorpus(MAX_VECTOR_COUNT)));
   const corpus = makeCorpus(MAX_VECTOR_COUNT + 1);
   assert.throws(
     () => validateCorpus(corpus),

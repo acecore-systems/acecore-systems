@@ -60,3 +60,6 @@ jobs:
 
       - name: Build site
         run: npm run build
+
+      - name: Check search capacity through the final scheduled article
+        run: npm run validate:series-capacity

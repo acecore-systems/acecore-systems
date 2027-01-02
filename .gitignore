@@ -3,6 +3,7 @@ dist/
 .astro/
 .wrangler/
 .vectorize/
+/.series-capacity-*/
 .DS_Store
 .dev.vars
 .dev.vars.*
