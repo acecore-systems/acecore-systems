@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { parse as parseYaml } from "yaml";
 import {
   calculateTranslationSourceHash,
   translatedLocales,
@@ -53,6 +54,51 @@ const fields = new Set([
   "/body/12",
 ]);
 const affected = ["fr", "ko", "ru"];
+
+test("回収処理は訳文を整形した後に台帳を作成し、その後は台帳だけを整形する", () => {
+  const workflow = parseYaml(
+    readFileSync(
+      ".github/workflows/collect-openai-translation-batch.yml",
+      "utf8",
+    ),
+  );
+  const steps = workflow.jobs.collect.steps;
+  const format = steps.findIndex(
+    (s) => s.name === "Format collected translation files",
+  );
+  const update = steps.findIndex((s) =>
+    s.run?.includes("npm run update:i18n-state"),
+  );
+  const commit = steps.findIndex((s) => s.id === "commit");
+  assert.ok(format !== -1 && format < update && update < commit);
+  assert.match(steps[format].run, /git ls-files --others/u);
+  assert.match(steps[format].run, /src\/content\/insights/u);
+  assert.match(steps[format].run, /prettier --write/u);
+  assert.equal(
+    steps[update].env.DEFERRED_INSIGHTS,
+    "${{ steps.collector.outputs.deferred_insights }}",
+  );
+  assert.match(
+    steps[update].run,
+    /update:i18n-state\s+npx prettier --write src\/i18n\/translation-state\.json\s*$/u,
+  );
+  assert.ok(
+    steps.slice(update + 1, commit).every((s) => !s.run?.includes("prettier")),
+  );
+});
+
+test("各記事の翻訳台帳はコミットする8言語のファイルと一致する", () => {
+  const state = JSON.parse(readFileSync(stateFile, "utf8"));
+  for (const [file, entry] of Object.entries(
+    state.translationBaseline.insights,
+  )) {
+    const slug = file.split("/").at(-1).slice(0, -3);
+    const texts = translatedLocales.map((locale) =>
+      readFileSync(outputFile(slug, locale), "utf8").replaceAll("\r\n", "\n"),
+    );
+    assert.equal(entry.translations, hashText(JSON.stringify(texts)), file);
+  }
+});
 
 test("原文の検索例だけが残った場合を本文の未翻訳と区別して記録する", () => {
   const source = "「JR 船橋駅」で検索して「駅」を除く";
